@@ -39,7 +39,8 @@ class GlassAudioDetailPage extends StatelessWidget {
     const space = SizedBox(height: 12.0);
 
     final coverSize = isMobile ? 120.0 : 200.0;
-    final styleTitle = TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface);
+    final styleTitle =
+        TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface);
     final styleContent = TextStyle(fontSize: 16, color: scheme.onSurface);
     final placeholder = Icon(
       Symbols.broken_image,
@@ -101,11 +102,15 @@ class GlassAudioDetailPage extends StatelessWidget {
                                   const SizedBox(height: 8),
                                   if (audio.artist.isNotEmpty)
                                     Text(audio.artist,
-                                        style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            color: scheme.onSurfaceVariant)),
                                   if (audio.album.isNotEmpty) ...[
                                     const SizedBox(height: 4),
                                     Text(audio.album,
-                                        style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                                        style: TextStyle(
+                                            fontSize: 13,
+                                            color: scheme.onSurfaceVariant)),
                                   ],
                                 ],
                               ),
@@ -145,7 +150,8 @@ class GlassAudioDetailPage extends StatelessWidget {
                   _AudioDetailTile(
                     title: "音轨",
                     isMobile: isMobile,
-                    detail: Text(audio.track > 0 ? audio.track.toString() : "—"),
+                    detail:
+                        Text(audio.track > 0 ? audio.track.toString() : "—"),
                   ),
                   if (audio.genre.isNotEmpty)
                     _AudioDetailTile(
@@ -274,7 +280,9 @@ class _AudioDetailTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface)),
+          Text(title,
+              style: TextStyle(
+                  fontSize: isMobile ? 20 : 22, color: scheme.onSurface)),
           const SizedBox(height: 4.0),
           detail,
         ],

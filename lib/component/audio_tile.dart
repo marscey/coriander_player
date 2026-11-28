@@ -394,7 +394,8 @@ class _AudioTileState extends State<AudioTile> {
                   // 多选模式下长按：直接切换选中状态，不再弹底部菜单
                   // 非多选模式下长按：弹出底部操作菜单（含"多选"项可进入多选模式）
                   if (widget.multiSelectController!.enableMultiSelectView) {
-                    if (widget.multiSelectController!.selected.contains(audio)) {
+                    if (widget.multiSelectController!.selected
+                        .contains(audio)) {
                       widget.multiSelectController!.unselect(audio);
                     } else {
                       widget.multiSelectController!
@@ -514,6 +515,7 @@ class _AudioTileState extends State<AudioTile> {
                                 style:
                                     TextStyle(color: textColor, fontSize: 16),
                                 scrollSpeed: AppSettings.instance.marqueeSpeed,
+                                autoScroll: _isNowPlaying,
                               ),
                             ),
                             if (audio.isCloudAudio)
@@ -532,6 +534,7 @@ class _AudioTileState extends State<AudioTile> {
                           text: audio.subtitleText,
                           style: TextStyle(color: textColor, fontSize: 13),
                           scrollSpeed: AppSettings.instance.marqueeSpeed,
+                          autoScroll: _isNowPlaying,
                         ),
                       ],
                     ),
@@ -678,8 +681,7 @@ class _AudioTileState extends State<AudioTile> {
           if (!widget.multiSelectController!.enableMultiSelectView) {
             widget.multiSelectController!.useMultiSelectView(true);
           }
-          widget.multiSelectController!
-              .selectAtIndex(audio, widget.audioIndex);
+          widget.multiSelectController!.selectAtIndex(audio, widget.audioIndex);
         },
       ),
       _ContextMenuEntry(
@@ -1061,7 +1063,8 @@ class _AudioTileState extends State<AudioTile> {
                   itemCount: playlists.length,
                   itemBuilder: (ctx, i) {
                     final playlist = playlists[i];
-                    final alreadyAdded = playlist.audios.containsKey(audio.path);
+                    final alreadyAdded =
+                        playlist.audios.containsKey(audio.path);
                     return ListTile(
                       leading: Icon(Symbols.queue_music,
                           color: alreadyAdded ? scheme.outline : null),

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/metadata/media_cache.dart';
 import 'package:coriander_player/metadata/metadata_scraper.dart';
 import 'package:coriander_player/metadata/metadata_service.dart';
@@ -41,7 +42,8 @@ class ScraperOrchestrator {
   /// 注册刮削源
   void registerScraper(MetadataScraper scraper) {
     _scrapers[scraper.id] = scraper;
-    LOGGER.i("[ScraperOrchestrator] Registered scraper: ${scraper.id} (${scraper.name})");
+    LOGGER.i(
+        "[ScraperOrchestrator] Registered scraper: ${scraper.id} (${scraper.name})");
   }
 
   /// 获取已注册的刮削源
@@ -53,11 +55,13 @@ class ScraperOrchestrator {
 
     // 从数据库读取配置
     final configs = await MetadataStore.instance.getScraperConfigs();
-    LOGGER.i("[ScraperOrchestrator] Loaded ${configs.length} scraper configs from DB");
+    LOGGER.i(
+        "[ScraperOrchestrator] Loaded ${configs.length} scraper configs from DB");
 
     // 如果没有配置，插入默认配置
     if (configs.isEmpty) {
-      LOGGER.i("[ScraperOrchestrator] No configs found, using hardcoded defaults");
+      LOGGER.i(
+          "[ScraperOrchestrator] No configs found, using hardcoded defaults");
       // 直接注册所有默认刮削源
       registerScraper(NeteaseScraper());
       registerScraper(QQScraper());
@@ -82,7 +86,8 @@ class ScraperOrchestrator {
       }
     }
 
-    LOGGER.i("[ScraperOrchestrator] Initialized with ${_scrapers.length} scrapers: ${_scrapers.keys.toList()}");
+    LOGGER.i(
+        "[ScraperOrchestrator] Initialized with ${_scrapers.length} scrapers: ${_scrapers.keys.toList()}");
   }
 
   /// 搜索元数据
@@ -105,7 +110,8 @@ class ScraperOrchestrator {
       if (scraper == null) continue;
 
       try {
-        final results = await scraper.search(query, artist: artist, album: album);
+        final results =
+            await scraper.search(query, artist: artist, album: album);
         allResults.addAll(results);
       } catch (e) {
         LOGGER.e("[ScraperOrchestrator] ${config.type} search failed: $e");
@@ -130,6 +136,7 @@ class ScraperOrchestrator {
     required String query,
     String? artist,
     String? album,
+    Audio? audio,
     bool fetchLyric = true,
     bool fetchCover = true,
   }) async {
@@ -141,7 +148,8 @@ class ScraperOrchestrator {
     }
 
     final bestMatch = results.first;
-    LOGGER.i("[ScraperOrchestrator] Best match: ${bestMatch.title} by ${bestMatch.artist} "
+    LOGGER.i(
+        "[ScraperOrchestrator] Best match: ${bestMatch.title} by ${bestMatch.artist} "
         "(score: ${bestMatch.score.toStringAsFixed(3)}, source: ${bestMatch.source})");
 
     // 2. 获取歌词
@@ -150,8 +158,10 @@ class ScraperOrchestrator {
       lyricText = await _fetchLyricWithFallback(bestMatch, results);
       if (lyricText != null) {
         // 缓存歌词
-        await MediaCache.instance.saveLyric(audioId, lyricText, synced: true);
-        await MetadataStore.instance.updateLyric(audioId, lyricText, synced: true);
+        await MediaCache.instance
+            .saveLyric(audioId, lyricText, synced: true, audio: audio);
+        await MetadataStore.instance
+            .updateLyric(audioId, lyricText, synced: true);
         LOGGER.i("[ScraperOrchestrator] Lyric cached for: $audioId");
       }
     }
@@ -166,10 +176,15 @@ class ScraperOrchestrator {
         coverMimeType = coverResult.$2;
         // 缓存封面
         final coverPath = await MediaCache.instance.saveCover(
-          audioId, coverData, mimeType: coverMimeType,
+          audioId,
+          coverData,
+          mimeType: coverMimeType,
+          audio: audio,
         );
-        await MetadataStore.instance.updateCoverCache(audioId, coverPath, coverMimeType);
-        LOGGER.i("[ScraperOrchestrator] Cover cached for: $audioId (${coverData.length} bytes)");
+        await MetadataStore.instance
+            .updateCoverCache(audioId, coverPath, coverMimeType);
+        LOGGER.i(
+            "[ScraperOrchestrator] Cover cached for: $audioId (${coverData.length} bytes)");
       }
     }
 

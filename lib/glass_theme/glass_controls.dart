@@ -172,21 +172,38 @@ class AppSlider extends StatelessWidget {
               constraints.hasBoundedWidth ? constraints.maxWidth : 140.0;
           final usable = math.max(1.0, trackWidth - knobRadius * 2);
 
+          // 记录拖动过程中的最新值：onChangeEnd 必须上报「拖到的位置」，
+          // 而不是 build 时的旧 value（旧写法等于把进度条又 seek 回原处）。
+          var lastValue = value.clamp(min, max);
+
           void update(double dx) {
             final ratio = ((dx - knobRadius) / usable).clamp(0.0, 1.0);
-            onChanged?.call(min + ratio * (max - min));
+            final next = min + ratio * (max - min);
+            lastValue = next.clamp(min, max);
+            onChanged?.call(lastValue);
           }
 
           return SizedBox(
             width: trackWidth,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: enabled ? (d) => update(d.localPosition.dx) : null,
+              onTapDown: enabled
+                  ? (d) {
+                      onChangeStart?.call(lastValue);
+                      update(d.localPosition.dx);
+                    }
+                  : null,
+              onTapUp: enabled ? (_) => onChangeEnd?.call(lastValue) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      onChangeStart?.call(lastValue);
+                      update(d.localPosition.dx);
+                    }
+                  : null,
               onHorizontalDragUpdate:
                   enabled ? (d) => update(d.localPosition.dx) : null,
-              onHorizontalDragEnd: enabled
-                  ? (_) => onChangeEnd?.call(value.clamp(min, max))
-                  : null,
+              onHorizontalDragEnd:
+                  enabled ? (_) => onChangeEnd?.call(lastValue) : null,
               child: Opacity(
                 opacity: enabled ? 1.0 : 0.5,
                 child: Stack(
@@ -236,7 +253,7 @@ class AppSlider extends StatelessWidget {
                           borderRadius: knobRadius,
                         ),
                         useOwnLayer: true,
-            settings: navButtonSettings(glassIsDark(context)),
+                        settings: navButtonSettings(glassIsDark(context)),
                         child: Center(
                           child: Container(
                             width: 6,

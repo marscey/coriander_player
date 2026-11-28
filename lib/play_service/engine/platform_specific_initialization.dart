@@ -65,7 +65,8 @@ class PlatformSpecificInitialization {
 
       // 验证激活状态
       if (PlatformHelper.isIOS) {
-        LOGGER.i("[PlatformInit] AudioSession isConfigured=${session.isConfigured}");
+        LOGGER.i(
+            "[PlatformInit] AudioSession isConfigured=${session.isConfigured}");
       }
     } catch (e) {
       // 音频会话配置失败不应阻止应用启动

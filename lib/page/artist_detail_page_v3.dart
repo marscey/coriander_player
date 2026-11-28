@@ -371,9 +371,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
               ),
               const GlassMenuDivider(),
               GlassMenuItem(
-                title: currContentView == ContentView.list
-                    ? '列表视图'
-                    : '表格视图',
+                title: currContentView == ContentView.list ? '列表视图' : '表格视图',
                 icon: Icon(
                   currContentView == ContentView.list
                       ? Symbols.list
@@ -468,12 +466,10 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         AnimatedPositioned(
           duration: const Duration(milliseconds: 420),
           curve: Curves.easeInOutCubic,
-          bottom: (_isMiniMode && !_isSearching)
-              ? miniBarBottom
-              : aboveBarBottom,
+          bottom:
+              (_isMiniMode && !_isSearching) ? miniBarBottom : aboveBarBottom,
           left: (_isMiniMode && !_isSearching) ? miniPlayLeft : _kPaddingH,
-          right:
-              (_isMiniMode && !_isSearching) ? miniPlayRight : _kPaddingH,
+          right: (_isMiniMode && !_isSearching) ? miniPlayRight : _kPaddingH,
           height: 50.0,
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
@@ -531,185 +527,183 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     return Transform.translate(
       offset: Offset(0, _dragOffsetY),
       child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            // 顶部留白（导航栏高度）
-            SliverToBoxAdapter(
-              child: SizedBox(height: statusBarHeight + navBarHeight + 4.0),
-            ),
+        controller: _scrollController,
+        slivers: [
+          // 顶部留白（导航栏高度）
+          SliverToBoxAdapter(
+            child: SizedBox(height: statusBarHeight + navBarHeight + 4.0),
+          ),
 
-            // 大标题（快速淡出：offset 0→70）
-            SliverToBoxAdapter(
-              child: ValueListenableBuilder<double>(
-                valueListenable: _scrollNotifier,
-                builder: (context, offset, _) {
-                  final progress = (offset / 70.0).clamp(0.0, 1.0);
-                  return Opacity(
-                    opacity: 1.0 - progress,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
-                      child: Text(
-                        widget.artist.name,
-                        style: TextStyle(
-                          fontSize: 28.0,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSurface,
+          // 大标题（快速淡出：offset 0→70）
+          SliverToBoxAdapter(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrollNotifier,
+              builder: (context, offset, _) {
+                final progress = (offset / 70.0).clamp(0.0, 1.0);
+                return Opacity(
+                  opacity: 1.0 - progress,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
+                    child: Text(
+                      widget.artist.name,
+                      style: TextStyle(
+                        fontSize: 28.0,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // 艺术家信息区
+          SliverToBoxAdapter(child: _buildArtistInfo(scheme)),
+
+          // 播放按钮组
+          SliverToBoxAdapter(
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+              child: SizedBox(
+                width: double.infinity,
+                child: GlassButtonGroup(
+                  showDividers: true,
+                  borderRadius: 22.0,
+                  useOwnLayer: true,
+                  settings: navButtonSettings(glassIsDark(context)),
+                  children: [
+                    Expanded(
+                      child: GlassButton.custom(
+                        onTap: () {
+                          PlayService.instance.playbackService.shuffle.value =
+                              false;
+                          PlayService.instance.playbackService
+                              .play(0, secondaryContent);
+                        },
+                        style: GlassButtonStyle.transparent,
+                        height: 48,
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.play_arrow_solid, size: 18),
+                            SizedBox(width: 6),
+                            Text('顺序播放',
+                                style: TextStyle(
+                                    fontSize: 15, fontWeight: FontWeight.w500)),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                },
+                    Expanded(
+                      child: GlassButton.custom(
+                        onTap: () {
+                          PlayService.instance.playbackService.shuffle.value =
+                              true;
+                          PlayService.instance.playbackService
+                              .play(0, secondaryContent);
+                        },
+                        style: GlassButtonStyle.transparent,
+                        height: 48,
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.shuffle, size: 18),
+                            SizedBox(width: 6),
+                            Text('随机播放',
+                                style: TextStyle(
+                                    fontSize: 15, fontWeight: FontWeight.w500)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
+          ),
 
-            // 艺术家信息区
-            SliverToBoxAdapter(child: _buildArtistInfo(scheme)),
+          // 曲目列表
+          switch (currContentView) {
+            ContentView.list => SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                sliver: SliverFixedExtentList.builder(
+                  itemExtent: 64,
+                  itemCount: secondaryContent.length,
+                  itemBuilder: (context, i) =>
+                      multiSelectController.enableMultiSelectView
+                          ? _buildMultiSelectTile(i, scheme)
+                          : AudioTile(
+                              audioIndex: i,
+                              playlist: secondaryContent,
+                              multiSelectController: multiSelectController,
+                            ),
+                ),
+              ),
+            ContentView.table => SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisExtent: 72.0,
+                    crossAxisSpacing: 8.0,
+                    mainAxisSpacing: 4.0,
+                  ),
+                  itemCount: secondaryContent.length,
+                  itemBuilder: (context, i) =>
+                      multiSelectController.enableMultiSelectView
+                          ? _buildMultiSelectTile(i, scheme)
+                          : AudioTile(
+                              audioIndex: i,
+                              playlist: secondaryContent,
+                              multiSelectController: multiSelectController,
+                            ),
+                ),
+              ),
+          },
 
-            // 播放按钮组
+          // 专辑列表标题
+          if (widget.artist.albumsMap.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0, vertical: 14.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: GlassButtonGroup(
-                    showDividers: true,
-                    borderRadius: 22.0,
-                    useOwnLayer: true,
-                    settings: navButtonSettings(glassIsDark(context)),
-                    children: [
-                      Expanded(
-                        child: GlassButton.custom(
-                          onTap: () {
-                            PlayService.instance.playbackService.shuffle.value =
-                                false;
-                            PlayService.instance.playbackService
-                                .play(0, secondaryContent);
-                          },
-                          style: GlassButtonStyle.transparent,
-                          height: 48,
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(CupertinoIcons.play_arrow_solid, size: 18),
-                              SizedBox(width: 6),
-                              Text('顺序播放',
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w500)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GlassButton.custom(
-                          onTap: () {
-                            PlayService.instance.playbackService.shuffle.value =
-                                true;
-                            PlayService.instance.playbackService
-                                .play(0, secondaryContent);
-                          },
-                          style: GlassButtonStyle.transparent,
-                          height: 48,
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(CupertinoIcons.shuffle, size: 18),
-                              SizedBox(width: 6),
-                              Text('随机播放',
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w500)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
+                child: Text(
+                  "专辑",
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 18.0,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ),
 
-            // 曲目列表
-            switch (currContentView) {
-              ContentView.list => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  sliver: SliverFixedExtentList.builder(
-                    itemExtent: 64,
-                    itemCount: secondaryContent.length,
-                    itemBuilder: (context, i) =>
-                        multiSelectController.enableMultiSelectView
-                            ? _buildMultiSelectTile(i, scheme)
-                            : AudioTile(
-                                audioIndex: i,
-                                playlist: secondaryContent,
-                                multiSelectController: multiSelectController,
-                              ),
-                  ),
-                ),
-              ContentView.table => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  sliver: SliverGrid.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisExtent: 72.0,
-                      crossAxisSpacing: 8.0,
-                      mainAxisSpacing: 4.0,
-                    ),
-                    itemCount: secondaryContent.length,
-                    itemBuilder: (context, i) =>
-                        multiSelectController.enableMultiSelectView
-                            ? _buildMultiSelectTile(i, scheme)
-                            : AudioTile(
-                                audioIndex: i,
-                                playlist: secondaryContent,
-                                multiSelectController: multiSelectController,
-                              ),
-                  ),
-                ),
-            },
-
-            // 专辑列表标题
-            if (widget.artist.albumsMap.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
-                  child: Text(
-                    "专辑",
-                    style: TextStyle(
-                      color: scheme.onSurface,
-                      fontSize: 18.0,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-
-            // 专辑列表
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              sliver: SliverList.separated(
-                itemCount: widget.artist.albumsMap.values.length,
-                separatorBuilder: (_, i) => const SizedBox(height: 6.0),
-                itemBuilder: (context, i) {
-                  final album = widget.artist.albumsMap.values.elementAt(i);
-                  return _AlbumTile(
-                    album: album,
-                    scheme: scheme,
-                    onTap: () => context.push(app_paths.ALBUM_DETAIL_PAGE_NEW,
-                        extra: album),
-                  );
-                },
-              ),
+          // 专辑列表
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            sliver: SliverList.separated(
+              itemCount: widget.artist.albumsMap.values.length,
+              separatorBuilder: (_, i) => const SizedBox(height: 6.0),
+              itemBuilder: (context, i) {
+                final album = widget.artist.albumsMap.values.elementAt(i);
+                return _AlbumTile(
+                  album: album,
+                  scheme: scheme,
+                  onTap: () => context.push(app_paths.ALBUM_DETAIL_PAGE_NEW,
+                      extra: album),
+                );
+              },
             ),
+          ),
 
-            // 底部间距（导航栏 + 播放条）
-            SliverPadding(padding: EdgeInsets.only(bottom: bottomPad)),
-          ],
-        ),
-      );
+          // 底部间距（导航栏 + 播放条）
+          SliverPadding(padding: EdgeInsets.only(bottom: bottomPad)),
+        ],
+      ),
+    );
   }
 
   // ─── 艺术家信息区 ───────────────────────────────────

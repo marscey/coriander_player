@@ -28,11 +28,13 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
     super.initState();
     // 获取当前平台支持的播放器引擎
     _supportedEngines = dependencyManager.getSupportedPlayerEngines();
-    
+
     // 检查当前设置的引擎是否受支持，如果不支持则设置为推荐引擎
     if (settings.playerEngineType != null &&
-        !dependencyManager.isPlayerEngineSupported(settings.playerEngineType!)) {
-      settings.playerEngineType = dependencyManager.getRecommendedPlayerEngine();
+        !dependencyManager
+            .isPlayerEngineSupported(settings.playerEngineType!)) {
+      settings.playerEngineType =
+          dependencyManager.getRecommendedPlayerEngine();
       settings.saveSettings();
     }
   }
@@ -40,7 +42,8 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
   @override
   Widget build(BuildContext context) {
     // 如果没有设置播放器引擎类型，则使用推荐的引擎
-    final currentEngine = settings.playerEngineType ?? dependencyManager.getRecommendedPlayerEngine();
+    final currentEngine = settings.playerEngineType ??
+        dependencyManager.getRecommendedPlayerEngine();
 
     // 构建支持的引擎按钮段
     final segments = _supportedEngines.map((engine) {
@@ -101,20 +104,22 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
 
           try {
             LOGGER.i("[EngineSelector] Calling switchEngine...");
-            await PlayService.instance.playbackService.switchEngine(newSelection.first);
+            await PlayService.instance.playbackService
+                .switchEngine(newSelection.first);
             LOGGER.i("[EngineSelector] switchEngine returned successfully");
-            
+
             setState(() {});
           } catch (e) {
             LOGGER.e("[EngineSelector] switchEngine failed: $e");
             showTextOnSnackBar('切换播放器引擎失败: $e');
           } finally {
-            LOGGER.i("[EngineSelector] Closing dialog, context.mounted=${context.mounted}");
+            LOGGER.i(
+                "[EngineSelector] Closing dialog, context.mounted=${context.mounted}");
             if (context.mounted) {
               Navigator.of(context).pop();
             }
           }
-          
+
           // 显示切换成功提示
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(

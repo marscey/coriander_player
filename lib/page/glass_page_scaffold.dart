@@ -1,5 +1,6 @@
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/glass_theme/glass_presets.dart';
+import 'package:coriander_player/ui_page_tracker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +20,7 @@ class _ScrollOffsetScope extends InheritedWidget {
 
   final ValueNotifier<double> scrollNotifier;
   final ValueNotifier<double> fadeStartNotifier; // 大标题开始淡出 / 小标题开始淡入的 offset
-  final ValueNotifier<double> fadeEndNotifier;   // 大标题完全消失 / 小标题完全显示的 offset
+  final ValueNotifier<double> fadeEndNotifier; // 大标题完全消失 / 小标题完全显示的 offset
 
   static _ScrollOffsetScope of(BuildContext context) {
     final scope =
@@ -144,8 +145,10 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     }
     allMenuItems.addAll(widget.menuItems);
 
-    // 胶囊 settings：统一走 searchPillSettings 预设
-    final pillSettings = searchPillSettings(glassIsDark(context));
+    // 顶部标题胶囊与右侧「⋯」按钮保持同一套玻璃质感：
+    // 之前胶囊用 searchPillSettings（80% 白）显得发白，和旁边 16% 白的
+    // 玻璃按钮两种观感；统一走 navButtonSettings 后整条顶栏是一个体系。
+    final pillSettings = navButtonSettings(glassIsDark(context));
 
     final hasLeading = widget.isSelectionMode
         ? true
@@ -153,49 +156,52 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
 
     final hasTrailing = allMenuItems.isNotEmpty;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: widget.customBackground ?? buildGlassBackground(scheme),
-          ),
-          Positioned.fill(
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScroll,
-              child: _ScrollOffsetScope(
-                scrollNotifier: _scrollNotifier,
-                fadeStartNotifier: _fadeStartNotifier,
-                fadeEndNotifier: _fadeEndNotifier,
-                // 玻璃页面没有 Material 祖先，TextField / InkWell / ListTile
-                // 等 Material 组件会抛 "No Material widget found"，这里透明补一层。
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: widget.body,
+    return PageVisitTracker(
+      name: widget.title,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: widget.customBackground ?? buildGlassBackground(scheme),
+            ),
+            Positioned.fill(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: _ScrollOffsetScope(
+                  scrollNotifier: _scrollNotifier,
+                  fadeStartNotifier: _fadeStartNotifier,
+                  fadeEndNotifier: _fadeEndNotifier,
+                  // 玻璃页面没有 Material 祖先，TextField / InkWell / ListTile
+                  // 等 Material 组件会抛 "No Material widget found"，这里透明补一层。
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: widget.body,
+                  ),
                 ),
               ),
             ),
-          ),
-          // 悬浮胶囊导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ValueListenableBuilder<double>(
-              valueListenable: _scrollNotifier,
-              builder: (context, pixels, child) {
-                return _buildFloatingPillNavBar(
-                  scheme,
-                  pillSettings,
-                  allMenuItems,
-                  hasLeading,
-                  hasTrailing,
-                  pixels,
-                );
-              },
+            // 悬浮胶囊导航栏
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ValueListenableBuilder<double>(
+                valueListenable: _scrollNotifier,
+                builder: (context, pixels, child) {
+                  return _buildFloatingPillNavBar(
+                    scheme,
+                    pillSettings,
+                    allMenuItems,
+                    hasLeading,
+                    hasTrailing,
+                    pixels,
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -224,6 +230,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
         height: 44,
         useOwnLayer: true,
         quality: navButtonQuality,
+        settings: navButtonSettings(glassIsDark(context)),
         onTap: widget.onExitSelection ?? () {},
       );
     } else if (widget.showCloseButton) {
@@ -267,6 +274,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
               height: 44,
               useOwnLayer: true,
               quality: navButtonQuality,
+              settings: navButtonSettings(glassIsDark(context)),
             ),
             items: menuItems,
           )
@@ -601,8 +609,7 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                   Opacity(
                     opacity: 1.0 - progress,
                     child: Padding(
-                      padding:
-                          const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
+                      padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
                       child: Text(
                         widget.title,
                         style: TextStyle(

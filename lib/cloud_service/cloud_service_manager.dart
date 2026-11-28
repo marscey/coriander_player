@@ -93,7 +93,8 @@ class CloudServiceManager extends ChangeNotifier {
     }
   }
 
-  Future<String?> _loadPassword(String connectionId, {String? jsonFallback}) async {
+  Future<String?> _loadPassword(String connectionId,
+      {String? jsonFallback}) async {
     final securePassword = await _trySecureStorageRead(
       'cloud_password_$connectionId',
     );
@@ -182,17 +183,19 @@ class CloudServiceManager extends ChangeNotifier {
 
   Future<void> _saveConnections() async {
     final prefs = await SharedPreferences.getInstance();
-    final jsonList = _connections.map((conn) => {
-      'id': conn.id,
-      'name': conn.name,
-      'type': conn.type.toString().split('.').last,
-      'serverUrl': conn.serverUrl,
-      'username': conn.username,
-      'password': conn.password,
-      'displayName': conn.displayName,
-      'lastSync': conn.lastSync.toIso8601String(),
-      'isActive': conn.isActive,
-    }).toList();
+    final jsonList = _connections
+        .map((conn) => {
+              'id': conn.id,
+              'name': conn.name,
+              'type': conn.type.toString().split('.').last,
+              'serverUrl': conn.serverUrl,
+              'username': conn.username,
+              'password': conn.password,
+              'displayName': conn.displayName,
+              'lastSync': conn.lastSync.toIso8601String(),
+              'isActive': conn.isActive,
+            })
+        .toList();
 
     await prefs.setString(_storageKey, jsonEncode(jsonList));
 
@@ -261,11 +264,13 @@ class CloudServiceManager extends ChangeNotifier {
 
     if (connection.type != CloudServiceType.webdav) return null;
 
-    return _services.putIfAbsent(connectionId, () => WebDavService(
-      serverUrl: connection.serverUrl,
-      username: connection.username,
-      password: connection.password,
-    ));
+    return _services.putIfAbsent(
+        connectionId,
+        () => WebDavService(
+              serverUrl: connection.serverUrl,
+              username: connection.username,
+              password: connection.password,
+            ));
   }
 
   CloudConnection? getConnection(String id) {

@@ -11,7 +11,8 @@ import 'package:window_manager/window_manager.dart';
 // 数据目录与日志目录的路径规则统一收敛到 app_storage.dart，
 // 旧调用点仍从本文件导入 getAppDataDir / migrateAppData。
 import 'package:coriander_player/app_storage.dart';
-export 'package:coriander_player/app_storage.dart' show getAppDataDir, getLogsDir, migrateAppData;
+export 'package:coriander_player/app_storage.dart'
+    show getAppDataDir, getLogsDir, migrateAppData;
 
 class AppSettings extends ChangeNotifier {
   static final github = GitHub();
@@ -25,6 +26,11 @@ class AppSettings extends ChangeNotifier {
 
   /// 跟随歌曲封面的动态主题
   bool dynamicTheme = true;
+
+  /// 上一次由封面生成的动态主题色（light / dark 各一份），
+  /// 用于冷启动时先把主题恢复成上次那样，而不是退回默认色。
+  int? dynamicThemeLightSeed;
+  int? dynamicThemeDarkSeed;
 
   /// 跟随系统主题色
   bool useSystemTheme = true;
@@ -65,6 +71,11 @@ class AppSettings extends ChangeNotifier {
 
   /// 跑马灯开关（默认关闭，后续再优化性能后可改为默认开）
   bool marqueeEnabled = false;
+
+  /// 迷你播放条是否显示当前歌词行。
+  /// 默认关闭：手机端胶囊宽度有限，显示歌词意义不大，
+  /// 而且歌词行每次切换都会让播放条和玻璃层重绘一次。
+  bool playBarLyric = false;
 
   bool _showTrackIndex = !PlatformHelper.isMobile;
 
@@ -192,6 +203,9 @@ class AppSettings extends ChangeNotifier {
         _instance.dynamicTheme = dt;
       }
 
+      _instance.dynamicThemeLightSeed = settingsMap["DynamicThemeLight"];
+      _instance.dynamicThemeDarkSeed = settingsMap["DynamicThemeDark"];
+
       final as = settingsMap["ArtistSeparator"];
       if (as != null) {
         _instance.artistSeparator = as;
@@ -272,6 +286,11 @@ class AppSettings extends ChangeNotifier {
       final me = settingsMap["MarqueeEnabled"];
       if (me != null) {
         _instance.marqueeEnabled = me;
+
+        final pbl = settingsMap["PlayBarLyric"];
+        if (pbl != null) {
+          _instance.playBarLyric = pbl == true || pbl == 1;
+        }
       }
     } catch (err, trace) {
       LOGGER.e(err, stackTrace: trace);
@@ -299,6 +318,8 @@ class AppSettings extends ChangeNotifier {
         "UseSystemTheme": useSystemTheme,
         "UseSystemThemeMode": useSystemThemeMode,
         "DefaultTheme": defaultTheme,
+        "DynamicThemeLight": dynamicThemeLightSeed,
+        "DynamicThemeDark": dynamicThemeDarkSeed,
         "ArtistSeparator": artistSeparator,
         "LocalLyricFirst": localLyricFirst,
         "IsWindowMaximized": isMaximized,
@@ -313,6 +334,7 @@ class AppSettings extends ChangeNotifier {
         "AutoTestConfig": autoTestConfig,
         "MarqueeSpeed": marqueeSpeed,
         "MarqueeEnabled": marqueeEnabled,
+        "PlayBarLyric": playBarLyric,
       };
 
       // 只有桌面端保存窗口尺寸

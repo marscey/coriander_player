@@ -23,7 +23,29 @@ class ThemeProvider extends ChangeNotifier {
 
   static ThemeProvider? _instance;
 
-  ThemeProvider._();
+  ThemeProvider._() {
+    // 冷启动时先用上次封面生成的主题色兜底，避免一进来退回默认色再跳变。
+    _restoreDynamicTheme();
+  }
+
+  void _restoreDynamicTheme() {
+    final settings = AppSettings.instance;
+    if (!settings.dynamicTheme) return;
+    final lightSeed = settings.dynamicThemeLightSeed;
+    final darkSeed = settings.dynamicThemeDarkSeed;
+    if (lightSeed != null) {
+      lightScheme = ColorScheme.fromSeed(
+        seedColor: Color(lightSeed),
+        brightness: Brightness.light,
+      );
+    }
+    if (darkSeed != null) {
+      darkScheme = ColorScheme.fromSeed(
+        seedColor: Color(darkSeed),
+        brightness: Brightness.dark,
+      );
+    }
+  }
 
   static ThemeProvider get instance {
     _instance ??= ThemeProvider._();
@@ -70,6 +92,15 @@ class ThemeProvider extends ChangeNotifier {
             darkScheme = value;
             break;
         }
+
+        // 记住这次封面主题的主色，下次冷启动直接恢复成同一套配色。
+        final settings = AppSettings.instance;
+        if (brightness == Brightness.light) {
+          settings.dynamicThemeLightSeed = value.primary.toARGB32();
+        } else {
+          settings.dynamicThemeDarkSeed = value.primary.toARGB32();
+        }
+        settings.saveSettings();
 
         if (themeMode == this.themeMode) {
           notifyListeners();

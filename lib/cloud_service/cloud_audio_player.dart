@@ -172,7 +172,8 @@ class CloudAudioPlayer {
           return;
         }
         // 只缺封面，从缓存文件获取
-        LOGGER.i('[CloudAudioPlayer] metadata complete, fetching cover only: $webdavPath');
+        LOGGER.i(
+            '[CloudAudioPlayer] metadata complete, fetching cover only: $webdavPath');
         await _fetchCoverFromCacheFile(np, webdavPath);
         if (playbackService.nowPlaying?.path != webdavPath) return;
         playbackService.refreshNowPlaying();
@@ -228,7 +229,8 @@ class CloudAudioPlayer {
     try {
       final audioId = await MetadataService.instance.computeAudioId(audio);
       if (audioId != null) {
-        await MediaCache.instance.saveCover(audioId, picBytes, mimeType: 'image/png');
+        await MediaCache.instance
+            .saveCover(audioId, picBytes, mimeType: 'image/png', audio: audio);
         await MetadataStore.instance.updateCoverSource(audioId, 'embedded');
       }
     } catch (_) {}
@@ -243,7 +245,8 @@ class CloudAudioPlayer {
     String webdavPath,
   ) async {
     try {
-      final cachedPath = CloudCacheManager.instance.getCachedFilePath(webdavPath);
+      final cachedPath =
+          CloudCacheManager.instance.getCachedFilePath(webdavPath);
       if (cachedPath != null) {
         final pic = await getPictureFromPath(
           path: cachedPath,
@@ -317,7 +320,9 @@ class CloudAudioPlayer {
 
       // 使用与 CloudCoverPrefetcher 一致的 head/tail 大小，确保能提取封面
       final headSize = (256 * 1024).clamp(0, fileSize);
-      final tailSize = isMp4 ? (256 * 1024).clamp(0, fileSize) : (128 * 1024).clamp(0, fileSize);
+      final tailSize = isMp4
+          ? (256 * 1024).clamp(0, fileSize)
+          : (128 * 1024).clamp(0, fileSize);
       final tailStart = (fileSize - tailSize).clamp(0, fileSize - 1);
 
       // 并行下载头尾
@@ -347,8 +352,10 @@ class CloudAudioPlayer {
           final complete = headProbe['complete'] as bool;
           if (!complete && moovEnd > headBytes.length) {
             final downloadEnd = moovEnd.clamp(headBytes.length, fileSize);
-            LOGGER.i('[CloudAudioPlayer] M4A moov in head incomplete, re-downloading 0~${downloadEnd - 1}');
-            final newHeadBytes = await service.downloadRange(webdavPath, 0, downloadEnd - 1);
+            LOGGER.i(
+                '[CloudAudioPlayer] M4A moov in head incomplete, re-downloading 0~${downloadEnd - 1}');
+            final newHeadBytes =
+                await service.downloadRange(webdavPath, 0, downloadEnd - 1);
             if (newHeadBytes != null && newHeadBytes.isNotEmpty) {
               headBytes = newHeadBytes;
             }
@@ -366,8 +373,10 @@ class CloudAudioPlayer {
               final complete = probe['complete'] as bool;
               if (!complete && moovSize > 0) {
                 final newTailStart = moovAbsOffset.clamp(0, fileSize - 1);
-                LOGGER.i('[CloudAudioPlayer] M4A moov in tail incomplete, re-downloading from $newTailStart');
-                final newTailBytes = await service.downloadRange(webdavPath, newTailStart, fileSize - 1);
+                LOGGER.i(
+                    '[CloudAudioPlayer] M4A moov in tail incomplete, re-downloading from $newTailStart');
+                final newTailBytes = await service.downloadRange(
+                    webdavPath, newTailStart, fileSize - 1);
                 if (newTailBytes != null && newTailBytes.isNotEmpty) {
                   tailBytes = newTailBytes;
                 }
@@ -683,7 +692,8 @@ class CloudAudioPlayer {
       final initialTailSize = isMp4
           ? (256 * 1024).clamp(0, fileSize)
           : (128 * 1024).clamp(0, fileSize);
-      final initialTailStart = (fileSize - initialTailSize).clamp(0, fileSize - 1);
+      final initialTailStart =
+          (fileSize - initialTailSize).clamp(0, fileSize - 1);
       LOGGER.i(
           '[DEBUG] _createAudioViaRange: headSize=$headSize, initialTailSize=$initialTailSize, initialTailStart=$initialTailStart, fileSize=$fileSize, isMp4=$isMp4');
 
@@ -712,14 +722,12 @@ class CloudAudioPlayer {
           LOGGER.i(
               '[DEBUG] _createAudioViaRange: probeMoovInHead result=$headProbeJson');
         } catch (e) {
-          LOGGER.w(
-              '[DEBUG] _createAudioViaRange: probeMoovInHead failed: $e');
+          LOGGER.w('[DEBUG] _createAudioViaRange: probeMoovInHead failed: $e');
         }
 
         if (headProbeJson != null) {
           // moov 在 head 中
-          final headProbe =
-              json.decode(headProbeJson) as Map<String, dynamic>;
+          final headProbe = json.decode(headProbeJson) as Map<String, dynamic>;
           final moovEnd = headProbe['moov_end'] as int;
           final complete = headProbe['complete'] as bool;
 
@@ -759,8 +767,7 @@ class CloudAudioPlayer {
                 '[DEBUG] _createAudioViaRange: probeMoovInTail result=$tailProbeJson');
 
             if (tailProbeJson != null) {
-              final probe =
-                  json.decode(tailProbeJson) as Map<String, dynamic>;
+              final probe = json.decode(tailProbeJson) as Map<String, dynamic>;
               final moovAbsOffset = probe['moov_abs_offset'] as int;
               final moovSize = probe['moov_size'] as int;
               final complete = probe['complete'] as bool;
@@ -792,8 +799,8 @@ class CloudAudioPlayer {
                   '[DEBUG] _createAudioViaRange: moov NOT found in tail either');
             }
           } catch (e) {
-            LOGGER.w(
-                '[DEBUG] _createAudioViaRange: probeMoovInTail failed: $e');
+            LOGGER
+                .w('[DEBUG] _createAudioViaRange: probeMoovInTail failed: $e');
           }
         }
       }
@@ -837,8 +844,7 @@ class CloudAudioPlayer {
             jsonStr = retryJsonStr;
           }
         } else {
-          LOGGER.w(
-              '[DEBUG] _createAudioViaRange: full file download failed');
+          LOGGER.w('[DEBUG] _createAudioViaRange: full file download failed');
         }
       }
 

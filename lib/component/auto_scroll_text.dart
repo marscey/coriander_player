@@ -3,11 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 class AutoScrollText extends StatefulWidget {
+  /// 当前正在跑马灯的文本数量（性能探针用）
+  static int activeTickers = 0;
   final String text;
   final TextStyle style;
   final double scrollSpeed;
   final Duration pauseDuration;
   final double blankSpace;
+
+  /// 是否允许跑马灯。列表里几十行文字全都跑起来会让整页每帧重绘（玻璃主题下
+  /// 等于每秒 60 次重新光栅化整层玻璃，是发烫主因），所以列表默认只让当前
+  /// 播放的那一行滚动，其余用省略号。
+  final bool autoScroll;
 
   const AutoScrollText({
     super.key,
@@ -16,6 +23,7 @@ class AutoScrollText extends StatefulWidget {
     this.scrollSpeed = 40.0,
     this.pauseDuration = const Duration(seconds: 2),
     this.blankSpace = 40.0,
+    this.autoScroll = true,
   });
 
   @override
@@ -55,6 +63,12 @@ class _AutoScrollTextState extends State<AutoScrollText>
 
   void _checkOverflow() {
     if (!mounted) return;
+    // 跑马灯全局关掉、或本行不允许滚动时，不要起 ticker：
+    // 之前只在 build 里跳过绘制，ticker 照样 60fps 跑，等于白白耗电发热。
+    if (!AppSettings.instance.marqueeEnabled || !widget.autoScroll) {
+      _stopTicker();
+      return;
+    }
 
     final textPainter = TextPainter(
       text: TextSpan(text: widget.text, style: widget.style),
@@ -69,7 +83,7 @@ class _AutoScrollTextState extends State<AutoScrollText>
 
     _containerWidth = renderBox.size.width;
 
-    final shouldScroll = _textWidth > _containerWidth;
+    final shouldScroll = widget.autoScroll && _textWidth > _containerWidth;
 
     if (shouldScroll && !_needsScroll) {
       setState(() {
@@ -94,6 +108,7 @@ class _AutoScrollTextState extends State<AutoScrollText>
     _stopTicker();
     _lastElapsed = null;
     _ticker = createTicker(_onTick)..start();
+    AutoScrollText.activeTickers++;
   }
 
   void _onTick(Duration elapsed) {
@@ -118,6 +133,9 @@ class _AutoScrollTextState extends State<AutoScrollText>
   }
 
   void _stopTicker() {
+    if (_ticker != null && AutoScrollText.activeTickers > 0) {
+      AutoScrollText.activeTickers--;
+    }
     _ticker?.stop();
     _ticker?.dispose();
     _ticker = null;
@@ -131,8 +149,12 @@ class _AutoScrollTextState extends State<AutoScrollText>
 
   @override
   Widget build(BuildContext context) {
-    // 全局跑马灯开关：关闭时直接渲染普通 Text（性能与体验更好）
-    if (!AppSettings.instance.marqueeEnabled) {
+    // 页面被盖住（TickerMode 关闭）时不要继续跑：否则看不见的列表页也在 60fps 重绘
+    if (_ticker != null && !TickerMode.valuesOf(context).enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _stopTicker());
+    }
+    // 全局跑马灯开关 / 本行不允许滚动时，直接渲染普通 Text（性能更好）
+    if (!AppSettings.instance.marqueeEnabled || !widget.autoScroll) {
       return Text(
         widget.text,
         style: widget.style,

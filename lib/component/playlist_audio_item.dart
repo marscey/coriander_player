@@ -163,11 +163,13 @@ class _PlaylistAudioItemState extends State<PlaylistAudioItem> {
                       text: widget.audio.title,
                       style: TextStyle(color: itemTextColor, fontSize: 14),
                       scrollSpeed: AppSettings.instance.marqueeSpeed,
+                      autoScroll: isNowPlaying,
                     ),
                     AutoScrollText(
                       text: widget.audio.subtitleText,
                       style: TextStyle(color: itemTextColor, fontSize: 12),
                       scrollSpeed: AppSettings.instance.marqueeSpeed,
+                      autoScroll: isNowPlaying,
                     ),
                   ],
                 ),

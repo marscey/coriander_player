@@ -26,7 +26,10 @@ class LyricSource {
   int offsetMs;
 
   LyricSource(this.source,
-      {this.qqSongId, this.kugouSongHash, this.neteaseSongId, this.offsetMs = 0});
+      {this.qqSongId,
+      this.kugouSongHash,
+      this.neteaseSongId,
+      this.offsetMs = 0});
 
   static LyricSource fromMap(Map map) {
     final offsetMs = map["offsetMs"] as int? ?? 0;
@@ -63,7 +66,8 @@ Map<String, LyricSource> LYRIC_SOURCES = {};
 Future<void> readLyricSources() async {
   try {
     final supportPath = (await getAppDataDir()).path;
-    final lyricSourcePath = PlatformHelper.joinPaths([supportPath, "lyric_source.json"]);
+    final lyricSourcePath =
+        PlatformHelper.joinPaths([supportPath, "lyric_source.json"]);
 
     final lyricSourceStr = File(lyricSourcePath).readAsStringSync();
     final Map lyricSourceJson = json.decode(lyricSourceStr);
@@ -83,7 +87,8 @@ Future<void> readLyricSources() async {
 Future<void> saveLyricSources() async {
   try {
     final supportPath = (await getAppDataDir()).path;
-    final lyricSourcePath = PlatformHelper.joinPaths([supportPath, "lyric_source.json"]);
+    final lyricSourcePath =
+        PlatformHelper.joinPaths([supportPath, "lyric_source.json"]);
 
     Map<String, Map> lyricSourceMaps = {};
     for (final item in LYRIC_SOURCES.entries) {

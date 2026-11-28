@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:coriander_player/app_storage.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 
@@ -67,21 +68,45 @@ class CloudCacheManager {
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
+    await _instance._migrateLegacyCache();
     await _instance._loadIndex();
   }
 
-  static Future<String> _getAppDataDir() async {
-    if (PlatformHelper.isWindows) {
-      final dir = Directory(path.join(
-        Platform.environment['USERPROFILE'] ?? 'C:\\Users',
-        'Documents',
-        'coriander_player',
+  /// 旧版本把云音频缓存放在 Application Support/cloud_cache，
+  /// 现在统一到应用数据目录；这里做一次性搬运，避免用户已缓存的歌曲被丢弃。
+  Future<void> _migrateLegacyCache() async {
+    try {
+      if (_customCacheDir.isNotEmpty) return;
+      final indexFile = File(path.join(cacheDir, 'cache_index.json'));
+      if (await indexFile.exists()) return;
+      final legacy = Directory(path.join(
+        (await getApplicationSupportDirectory()).path,
+        'cloud_cache',
       ));
-      if (await dir.exists()) return dir.path;
+      if (!await legacy.exists()) return;
+      await for (final entity in legacy.list()) {
+        if (entity is! File) continue;
+        if (path.basename(entity.path) == 'cache_index.json') continue;
+        final target = File(path.join(cacheDir, path.basename(entity.path)));
+        if (!await target.exists()) {
+          await entity.copy(target.path);
+        }
+      }
+      final legacyIndex = File(path.join(legacy.path, 'cache_index.json'));
+      if (await legacyIndex.exists()) {
+        await legacyIndex.copy(indexFile.path);
+      }
+      LOGGER.i('[CloudCache] migrated legacy cache from ${legacy.path}');
+    } catch (e) {
+      LOGGER.w('[CloudCache] legacy migration skipped: $e');
     }
+  }
 
-    final appDir = await getApplicationSupportDirectory();
-    return appDir.path;
+  static Future<String> _getAppDataDir() async {
+    // 与应用其它数据（索引、数据库、日志）同一个根目录：
+    // iOS 为 <Documents>/coriander_player，macOS 为 ~/Library/Application Support/coriander_player
+    final dir = await getAppDataDir();
+    return dir.path;
   }
 
   static Future<File> _getConfigFile() async {
@@ -263,21 +288,29 @@ class CloudCacheManager {
     return md5.convert(utf8.encode(webdavPath)).toString();
   }
 
+  /// 这条路径被 UI 每帧调用（封面/播放条会在 build 里查询），
+  /// 所以不能每次都打日志 + 全量 stat：日志 I/O 和同步文件检查本身就是发热源。
+  /// 文件存在性校验改为 30 秒一次，其余直接命中内存索引。
+  final Map<String, DateTime> _verifiedAt = {};
+  static const _verifyInterval = Duration(seconds: 30);
+
   String? getCachedFilePath(String webdavPath) {
     final key = _cacheKey(webdavPath);
     final entry = _cacheEntries[key];
-    debugLog("[DEBUG-CACHE] getCachedFilePath: webdavPath=$webdavPath, key=$key, entryExists=${entry != null}, totalEntries=${_cacheEntries.length}");
     if (entry == null) return null;
 
-    final file = File(entry.filePath);
-    final fileExists = file.existsSync();
-    debugLog("[DEBUG-CACHE] getCachedFilePath: filePath=${entry.filePath}, fileExists=$fileExists");
-    if (!fileExists) {
-      _cacheEntries.remove(key);
-      return null;
+    final verified = _verifiedAt[key];
+    final now = DateTime.now();
+    if (verified == null || now.difference(verified) > _verifyInterval) {
+      if (!File(entry.filePath).existsSync()) {
+        _cacheEntries.remove(key);
+        _verifiedAt.remove(key);
+        return null;
+      }
+      _verifiedAt[key] = now;
     }
 
-    entry.lastAccessed = DateTime.now();
+    entry.lastAccessed = now;
     return entry.filePath;
   }
 
@@ -285,8 +318,61 @@ class CloudCacheManager {
     return getCachedFilePath(webdavPath) != null;
   }
 
+  /// 非法文件名字符替换（Windows/macOS/iOS 取交集）
+  static String _sanitizeSegment(String s) {
+    var out = s.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
+    if (out.isEmpty) out = '_';
+    // 长度兜底，避免单段过长导致路径超过文件系统限制
+    if (out.length > 60) {
+      final dot = out.lastIndexOf('.');
+      final ext = dot > 0 ? out.substring(dot) : '';
+      final base = dot > 0 ? out.substring(0, dot) : out;
+      out = '${base.substring(0, base.length > 50 ? 50 : base.length)}$ext';
+    }
+    return out;
+  }
+
+  /// 按 WebDAV 原始层级生成缓存路径：
+  /// 歌手/专辑/歌手 - 歌名.flac → <cache>/歌手/专辑/歌手 - 歌名.flac
+  /// 这样缓存目录本身就是一棵可读的音乐树，用户可以直接打开浏览。
+  /// 路径过长或层级异常时退回 md5 平铺命名。
+  String _cacheFilePath(String webdavPath, String key, String? originalName,
+      {String? scope}) {
+    try {
+      final parts =
+          webdavPath.split('/').where((e) => e.trim().isNotEmpty).toList();
+      if (parts.isEmpty) return path.join(cacheDir, '$key.audio');
+
+      final segments = <String>[];
+      for (var i = 0; i < parts.length; i++) {
+        final isLast = i == parts.length - 1;
+        final raw = isLast ? (originalName ?? parts[i]) : parts[i];
+        segments.add(_sanitizeSegment(raw));
+      }
+
+      final baseSegments = <String>[];
+      if (scope != null && scope.trim().isNotEmpty) {
+        for (final part in scope.split('/')) {
+          if (part.trim().isEmpty) continue;
+          baseSegments.add(_sanitizeSegment(part));
+        }
+      }
+      final rel = path.joinAll([...baseSegments, ...segments]);
+      // 单条路径限制在 180 字符以内（各平台 filename 上限 255，留足余量）
+      if (rel.length > 180) {
+        return path.join(
+            cacheDir,
+            '${_sanitizeSegment(key)}'
+            '${path.extension(originalName ?? parts.last)}');
+      }
+      return path.join(cacheDir, rel);
+    } catch (_) {
+      return path.join(cacheDir, '$key.audio');
+    }
+  }
+
   Future<String> saveToCache(String webdavPath, List<int> bytes,
-      {String? originalName}) async {
+      {String? originalName, String? scope}) async {
     final key = _cacheKey(webdavPath);
 
     final existing = _cacheEntries[key];
@@ -298,11 +384,11 @@ class CloudCacheManager {
       _cacheEntries.remove(key);
     }
 
-    final ext = originalName != null ? path.extension(originalName) : '.audio';
-    final cacheFileName = '$key$ext';
-    final cacheFilePath = path.join(cacheDir, cacheFileName);
+    final cacheFilePath =
+        _cacheFilePath(webdavPath, key, originalName, scope: scope);
 
     final cacheFile = File(cacheFilePath);
+    await cacheFile.parent.create(recursive: true);
     await cacheFile.writeAsBytes(bytes);
 
     _cacheEntries[key] = _CacheEntry(
@@ -320,7 +406,7 @@ class CloudCacheManager {
   }
 
   Future<String> saveStreamToCache(String webdavPath, Stream<List<int>> stream,
-      {String? originalName}) async {
+      {String? originalName, String? scope}) async {
     final key = _cacheKey(webdavPath);
 
     final existing = _cacheEntries[key];
@@ -332,11 +418,11 @@ class CloudCacheManager {
       _cacheEntries.remove(key);
     }
 
-    final ext = originalName != null ? path.extension(originalName) : '.audio';
-    final cacheFileName = '$key$ext';
-    final cacheFilePath = path.join(cacheDir, cacheFileName);
+    final cacheFilePath =
+        _cacheFilePath(webdavPath, key, originalName, scope: scope);
 
     final cacheFile = File(cacheFilePath);
+    await cacheFile.parent.create(recursive: true);
     final sink = cacheFile.openWrite();
     int totalBytes = 0;
     await for (final chunk in stream) {
@@ -362,7 +448,8 @@ class CloudCacheManager {
   Future<void> _evictIfNeeded() async {
     if (_maxCacheSizeBytes == noLimit) return;
 
-    final totalSize = _cacheEntries.values.fold<int>(0, (sum, e) => sum + e.fileSize);
+    final totalSize =
+        _cacheEntries.values.fold<int>(0, (sum, e) => sum + e.fileSize);
     if (totalSize <= _maxCacheSizeBytes) return;
 
     final sorted = _cacheEntries.entries.toList()
@@ -380,16 +467,19 @@ class CloudCacheManager {
           await file.delete();
         }
       } catch (e) {
-        LOGGER.w('[CloudCache] failed to delete evicted file: ${entry.value.filePath}: $e');
+        LOGGER.w(
+            '[CloudCache] failed to delete evicted file: ${entry.value.filePath}: $e');
       }
 
       currentSize -= entry.value.fileSize;
       _cacheEntries.remove(entry.key);
-      LOGGER.i('[CloudCache] evicted: ${entry.key} (${formatSize(entry.value.fileSize)})');
+      LOGGER.i(
+          '[CloudCache] evicted: ${entry.key} (${formatSize(entry.value.fileSize)})');
     }
 
     await _saveIndex();
-    LOGGER.i('[CloudCache] eviction complete, cache size: ${formatSize(currentSize)}');
+    LOGGER.i(
+        '[CloudCache] eviction complete, cache size: ${formatSize(currentSize)}');
   }
 
   Future<void> evictIfNeeded() async => await _evictIfNeeded();
@@ -443,7 +533,8 @@ class CloudCacheManager {
     final dir = Directory(cacheDir);
     if (await dir.exists()) {
       await for (final entity in dir.list()) {
-        if (entity is File && path.basename(entity.path) != 'cache_index.json') {
+        if (entity is File &&
+            path.basename(entity.path) != 'cache_index.json') {
           await entity.delete();
         }
       }

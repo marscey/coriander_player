@@ -363,6 +363,35 @@ class _MarqueeEnabledSwitchState extends State<MarqueeEnabledSwitch> {
   }
 }
 
+/// 播放条显示歌词开关
+class PlayBarLyricSwitch extends StatefulWidget {
+  const PlayBarLyricSwitch({super.key});
+
+  @override
+  State<PlayBarLyricSwitch> createState() => _PlayBarLyricSwitchState();
+}
+
+class _PlayBarLyricSwitchState extends State<PlayBarLyricSwitch> {
+  final settings = AppSettings.instance;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsTile(
+      description: "播放条显示歌词",
+      subtitle: "在迷你播放条上显示当前歌词行（默认关闭；手机端宽度有限，开启后胶囊会更频繁重绘）",
+      action: AppSwitch(
+        value: settings.playBarLyric,
+        onChanged: (value) async {
+          setState(() {
+            settings.playBarLyric = value;
+          });
+          await settings.saveSettings();
+        },
+      ),
+    );
+  }
+}
+
 /// 跑马灯滚动速度
 class MarqueeSpeedControl extends StatefulWidget {
   const MarqueeSpeedControl({super.key});

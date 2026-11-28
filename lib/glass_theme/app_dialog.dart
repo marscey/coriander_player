@@ -61,7 +61,8 @@ class AdaptiveDialog extends StatelessWidget {
       child: content ?? const SizedBox.shrink(),
       actions: [
         for (int i = 0; i < actionWidgets.length; i++)
-          _adaptAction(actionWidgets[i], primary: i == actionWidgets.length - 1),
+          _adaptAction(actionWidgets[i],
+              primary: i == actionWidgets.length - 1),
       ],
     );
   }
@@ -121,9 +122,8 @@ Future<T?> showAdaptiveSheet<T>({
     routeSettings: routeSettings,
     clipBehavior: clipBehavior,
     shape: glass ? null : shape,
-    builder: (ctx) => glass
-        ? GlassBottomSheetBody(child: builder(ctx))
-        : builder(ctx),
+    builder: (ctx) =>
+        glass ? GlassBottomSheetBody(child: builder(ctx)) : builder(ctx),
   );
 }
 

@@ -43,7 +43,8 @@ class PlaybackStateService {
       final output = await File(statePath).create(recursive: true);
       output.writeAsStringSync(stateStr);
     } catch (err, trace) {
-      LOGGER.e("[PlaybackStateService] Failed to save state", stackTrace: trace);
+      LOGGER.e("[PlaybackStateService] Failed to save state",
+          stackTrace: trace);
     }
   }
 
@@ -85,7 +86,8 @@ class PlaybackStateService {
         durationSeconds: duration,
       );
     } catch (err, trace) {
-      LOGGER.e("[PlaybackStateService] Failed to load state", stackTrace: trace);
+      LOGGER.e("[PlaybackStateService] Failed to load state",
+          stackTrace: trace);
       return null;
     }
   }

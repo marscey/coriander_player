@@ -12,7 +12,8 @@ class RecentPlayEntry {
   final int playedAt; // secs since UNIX EPOCH
   Audio? audioRef; // 内存中的Audio引用，不序列化
 
-  RecentPlayEntry({required this.audioPath, required this.playedAt, this.audioRef});
+  RecentPlayEntry(
+      {required this.audioPath, required this.playedAt, this.audioRef});
 
   Map toMap() => {
         'audioPath': audioPath,

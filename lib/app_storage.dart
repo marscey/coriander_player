@@ -116,7 +116,8 @@ Future<void> migrateAppData() async {
 
     // 旧版元数据库（sqflite 默认落在 Documents）
     try {
-      final oldDb = File(p.join(p.dirname(legacy.path), 'coriander_metadata.db'));
+      final oldDb =
+          File(p.join(p.dirname(legacy.path), 'coriander_metadata.db'));
       final newDb = File(p.join(target.path, 'coriander_metadata.db'));
       if (oldDb.existsSync() && !newDb.existsSync()) {
         oldDb.copySync(newDb.path);

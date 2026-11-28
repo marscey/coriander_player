@@ -657,7 +657,8 @@ class Audio {
     try {
       final audioId = await MetadataService.instance.computeAudioId(this);
       if (audioId != null) {
-        _coverSourceCache = await MetadataStore.instance.getCoverSource(audioId);
+        _coverSourceCache =
+            await MetadataStore.instance.getCoverSource(audioId);
       }
     } catch (e) {
       LOGGER.e("[Audio] Failed to query cover_source: $e");

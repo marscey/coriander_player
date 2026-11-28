@@ -215,161 +215,171 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
 
     final nowPlaying = PlayService.instance.playbackService.nowPlaying;
     return Semantics(
-      label: '迷你播放器 - ${nowPlaying != null ? nowPlaying.title : "Coriander Player"}',
+      label:
+          '迷你播放器 - ${nowPlaying != null ? nowPlaying.title : "Coriander Player"}',
       child: Material(
-      type: MaterialType.transparency,
-      borderRadius: BorderRadius.circular(8.0),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: ListenableBuilder(
-          listenable: PlayService.instance.playbackService,
-          builder: (context, _) {
-            final playbackService = PlayService.instance.playbackService;
-            final nowPlaying = playbackService.nowPlaying;
-            final placeholder = Icon(
-              Symbols.broken_image,
-              size: 48.0,
-              color: scheme.onSecondaryContainer,
-            );
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(8.0),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          child: ListenableBuilder(
+            listenable: PlayService.instance.playbackService,
+            builder: (context, _) {
+              final playbackService = PlayService.instance.playbackService;
+              final nowPlaying = playbackService.nowPlaying;
+              final placeholder = Icon(
+                Symbols.broken_image,
+                size: 48.0,
+                color: scheme.onSecondaryContainer,
+              );
 
-            return Row(
-              children: [
-                // 封面 + 文字区域：点击跳转到正在播放页
-                Expanded(
-                  child: InkWell(
-                    onTap: () => context.push(app_paths.NOW_PLAYING_PAGE),
-                    borderRadius: BorderRadius.circular(8.0),
-                    child: Row(
-                      children: [
-                        nowPlaying != null
-                            ? FutureBuilder(
-                                future: nowPlaying.cover,
-                                builder: (context, snapshot) =>
-                                    switch (snapshot.connectionState) {
-                                  ConnectionState.done => snapshot.data == null
-                                      ? placeholder
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.circular(8.0),
-                                          child: Image(
-                                            image: snapshot.data!,
-                                            width: 48.0,
-                                            height: 48.0,
-                                            errorBuilder: (_, __, ___) => placeholder,
-                                          ),
+              return Row(
+                children: [
+                  // 封面 + 文字区域：点击跳转到正在播放页
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => context.push(app_paths.NOW_PLAYING_PAGE),
+                      borderRadius: BorderRadius.circular(8.0),
+                      child: Row(
+                        children: [
+                          nowPlaying != null
+                              ? FutureBuilder(
+                                  future: nowPlaying.cover,
+                                  builder: (context, snapshot) =>
+                                      switch (snapshot.connectionState) {
+                                    ConnectionState.done =>
+                                      snapshot.data == null
+                                          ? placeholder
+                                          : ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(8.0),
+                                              child: Image(
+                                                image: snapshot.data!,
+                                                width: 48.0,
+                                                height: 48.0,
+                                                errorBuilder: (_, __, ___) =>
+                                                    placeholder,
+                                              ),
+                                            ),
+                                    _ => const SizedBox(
+                                        width: 48,
+                                        height: 48,
+                                        child: Center(
+                                          child: CircularProgressIndicator(),
                                         ),
-                                  _ => const SizedBox(
-                                      width: 48,
-                                      height: 48,
-                                      child: Center(
-                                        child: CircularProgressIndicator(),
                                       ),
+                                  },
+                                )
+                              : placeholder,
+                          const SizedBox(width: 8.0),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (_currentLyricText != null &&
+                                    _currentLyricText!.isNotEmpty) ...[
+                                  Text(
+                                    _currentLyricText!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSecondaryContainer,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                },
-                              )
-                            : placeholder,
-                        const SizedBox(width: 8.0),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (_currentLyricText != null && _currentLyricText!.isNotEmpty) ...[
-                                Text(
-                                  _currentLyricText!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: scheme.onSecondaryContainer,
-                                    fontWeight: FontWeight.w600,
                                   ),
-                                ),
-                                Text(
-                                  nowPlaying != null
-                                      ? '${nowPlaying.title} - ${nowPlaying.artist}'
-                                      : "Enjoy music",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: scheme.onSecondaryContainer.withValues(alpha: 0.6),
-                                    fontSize: 12,
+                                  Text(
+                                    nowPlaying != null
+                                        ? '${nowPlaying.title} - ${nowPlaying.artist}'
+                                        : "Enjoy music",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSecondaryContainer
+                                          .withValues(alpha: 0.6),
+                                      fontSize: 12,
+                                    ),
                                   ),
-                                ),
-                              ] else ...[
-                                Text(
-                                  nowPlaying != null ? nowPlaying.title : "Coriander Player",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: scheme.onSecondaryContainer),
-                                ),
-                                Text(
-                                  nowPlaying != null
-                                      ? '${nowPlaying.artist}${nowPlaying.album.isNotEmpty ? ' - ${nowPlaying.album}' : ''}'
-                                      : "Enjoy music",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: scheme.onSecondaryContainer.withValues(alpha: 0.6),
-                                    fontSize: 12,
+                                ] else ...[
+                                  Text(
+                                    nowPlaying != null
+                                        ? nowPlaying.title
+                                        : "Coriander Player",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: scheme.onSecondaryContainer),
                                   ),
-                                ),
+                                  Text(
+                                    nowPlaying != null
+                                        ? '${nowPlaying.artist}${nowPlaying.album.isNotEmpty ? ' - ${nowPlaying.album}' : ''}'
+                                        : "Enjoy music",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSecondaryContainer
+                                          .withValues(alpha: 0.6),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 4.0),
-                IconButton(
-                  tooltip: '播放列表',
-                  icon: Icon(Symbols.queue_music,
-                      color: scheme.onSecondaryContainer),
-                  onPressed: () => _showPlaylistBottomSheet(context),
-                ),
-                StreamBuilder(
-                  stream: playbackService.playerStateStream,
-                  initialData: playbackService.playerState,
-                  builder: (context, snapshot) {
-                    // 恢复播放加载期间显示 loading 并禁用
-                    if (playbackService.isStartingFromRestored) {
+                  const SizedBox(width: 4.0),
+                  IconButton(
+                    tooltip: '播放列表',
+                    icon: Icon(Symbols.queue_music,
+                        color: scheme.onSecondaryContainer),
+                    onPressed: () => _showPlaylistBottomSheet(context),
+                  ),
+                  StreamBuilder(
+                    stream: playbackService.playerStateStream,
+                    initialData: playbackService.playerState,
+                    builder: (context, snapshot) {
+                      // 恢复播放加载期间显示 loading 并禁用
+                      if (playbackService.isStartingFromRestored) {
+                        return IconButton.filled(
+                          tooltip: "加载中",
+                          onPressed: null,
+                          icon: const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2.0),
+                          ),
+                        );
+                      }
+                      late void Function() onPressed;
+                      if (snapshot.data! == PlayerState.playing) {
+                        onPressed = playbackService.pause;
+                      } else if (snapshot.data! == PlayerState.completed) {
+                        onPressed = playbackService.playAgain;
+                      } else {
+                        onPressed = playbackService.start;
+                      }
+
                       return IconButton.filled(
-                        tooltip: "加载中",
-                        onPressed: null,
-                        icon: const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2.0),
+                        tooltip:
+                            snapshot.data! == PlayerState.playing ? "暂停" : "播放",
+                        onPressed: onPressed,
+                        icon: Icon(
+                          snapshot.data! == PlayerState.playing
+                              ? Symbols.pause
+                              : Symbols.play_arrow,
                         ),
                       );
-                    }
-                    late void Function() onPressed;
-                    if (snapshot.data! == PlayerState.playing) {
-                      onPressed = playbackService.pause;
-                    } else if (snapshot.data! == PlayerState.completed) {
-                      onPressed = playbackService.playAgain;
-                    } else {
-                      onPressed = playbackService.start;
-                    }
-
-                    return IconButton.filled(
-                      tooltip:
-                          snapshot.data! == PlayerState.playing ? "暂停" : "播放",
-                      onPressed: onPressed,
-                      icon: Icon(
-                        snapshot.data! == PlayerState.playing
-                            ? Symbols.pause
-                            : Symbols.play_arrow,
-                      ),
-                    );
-                  },
-                ),
-              ],
-            );
-          },
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
         ),
-      ),
-      ),  // Semantics
+      ), // Semantics
     );
   }
 }

@@ -75,7 +75,8 @@ class _SyncLineContent extends StatelessWidget {
       }
 
       final List<Text> contents = [
-        buildPrimaryText(syncLine.content, scheme, alignment, lyricFontSize, isMainLine),
+        buildPrimaryText(
+            syncLine.content, scheme, alignment, lyricFontSize, isMainLine),
       ];
       if (syncLine.translation != null) {
         contents.add(buildSecondaryText(
@@ -199,9 +200,7 @@ class _SyncLineContent extends StatelessWidget {
       },
       style: TextStyle(
         // 动态主题下 primary 与背景色接近，改用高对比白色 + 描影
-        color: isMainLine
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.92),
+        color: isMainLine ? Colors.white : Colors.white.withValues(alpha: 0.92),
         fontSize: fontSize,
         fontWeight: FontWeight.bold,
         shadows: const [
@@ -261,7 +260,8 @@ class _LrcLineContent extends StatelessWidget {
 
     final splited = lrcLine.content.split("┃");
     final List<Text> contents = [
-      buildPrimaryText(splited.first, scheme, alignment, lyricFontSize, isMainLine),
+      buildPrimaryText(
+          splited.first, scheme, alignment, lyricFontSize, isMainLine),
     ];
     for (var i = 1; i < splited.length; i++) {
       contents.add(buildSecondaryText(
@@ -301,9 +301,7 @@ class _LrcLineContent extends StatelessWidget {
       },
       style: TextStyle(
         // 与逐字歌词保持一致：白色 + 描影，保证在任何主题/封面背景上都可读
-        color: isMainLine
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.92),
+        color: isMainLine ? Colors.white : Colors.white.withValues(alpha: 0.92),
         fontSize: fontSize,
         fontWeight: FontWeight.bold,
         shadows: const [
@@ -340,10 +338,33 @@ class _LrcLineContent extends StatelessWidget {
 
 /// 歌词间奏表示
 /// lrcLine 和 syncLine 必须有且只有一个不为空
-class LyricTransitionTile extends StatelessWidget {
+class LyricTransitionTile extends StatefulWidget {
   final LrcLine? lrcLine;
   final SyncLyricLine? syncLine;
   const LyricTransitionTile({super.key, this.lrcLine, this.syncLine});
+
+  @override
+  State<LyricTransitionTile> createState() => _LyricTransitionTileState();
+}
+
+class _LyricTransitionTileState extends State<LyricTransitionTile> {
+  // 之前每次 build 都 new 一个 controller，又从不 dispose，
+  // 结果每重建一次就多出一个永不停止的 Ticker 在 60fps 空转。
+  LyricTransitionTileController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        LyricTransitionTileController(widget.lrcLine, widget.syncLine);
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -354,10 +375,10 @@ class LyricTransitionTile extends StatelessWidget {
       width: 80.0,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 18, 12, 6),
-        child: CustomPaint(
-          painter: LyricTransitionPainter(
-            scheme,
-            LyricTransitionTileController(lrcLine, syncLine),
+        // 独立成层：这三个圆点自己刷新，不必牵动整个歌词区/整页玻璃重绘
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: LyricTransitionPainter(scheme, _controller!),
           ),
         ),
       ),
@@ -417,20 +438,25 @@ class LyricTransitionTileController extends ChangeNotifier {
   late final StreamSubscription positionStreamSub;
 
   double sizeFactor = 0;
-  double k = 1;
   late final Ticker factorTicker;
+  bool _disposed = false;
+
+  /// 「…」间奏点的呼吸动画持续时长。原来是无条件永远跑（60fps），
+  /// 玻璃页面上等于整页不停重绘，是当前最主要的发热源之一，现改为定时结束。
+  static const _pulseDuration = Duration(seconds: 12);
 
   LyricTransitionTileController([this.lrcLine, this.syncLine]) {
-    positionStreamSub = playbackService.positionMsStream.listen(_updateProgress);
+    positionStreamSub =
+        playbackService.positionMsStream.listen(_updateProgress);
     factorTicker = Ticker((elapsed) {
-      sizeFactor += k * 1 / 180;
-      if (sizeFactor > 1) {
-        k = -1;
-        sizeFactor = 1;
-      } else if (sizeFactor < 0) {
-        k = 1;
-        sizeFactor = 0;
+      if (elapsed > _pulseDuration) {
+        factorTicker.stop();
+        return;
       }
+      // 按时间算三角波（3s 升起 / 3s 落下），不再依赖「每帧 +1/180」
+      final t = elapsed.inMilliseconds / 1000.0;
+      final cycle = t % 6.0;
+      sizeFactor = cycle < 3.0 ? cycle / 3.0 : (6.0 - cycle) / 3.0;
       notifyListeners();
     });
     factorTicker.start();
@@ -457,6 +483,8 @@ class LyricTransitionTileController extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     positionStreamSub.cancel();
     factorTicker.dispose();
     super.dispose();

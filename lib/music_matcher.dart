@@ -135,7 +135,8 @@ class SongSearchResult {
   }
 }
 
-Future<List<SongSearchResult>> uniSearch(Audio audio, {String? customQuery}) async {
+Future<List<SongSearchResult>> uniSearch(Audio audio,
+    {String? customQuery}) async {
   // 优先使用自定义查询词，否则用 "艺术家 歌名" 联合搜索提高匹配精度
   final query = customQuery ?? buildSearchQuery(audio);
   try {

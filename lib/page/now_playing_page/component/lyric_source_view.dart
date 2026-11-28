@@ -88,8 +88,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
                 Navigator.of(scaffoldContext).push(
                   MaterialPageRoute(
                     fullscreenDialog: true,
-                    builder: (_) =>
-                        _SetLyricSourcePage(audio: nowPlaying!),
+                    builder: (_) => _SetLyricSourcePage(audio: nowPlaying!),
                   ),
                 );
               },
@@ -527,7 +526,8 @@ Future<void> _cacheLyricForAudio(Audio audio, Lyric lyric) async {
     if (lyricText.isEmpty) return;
 
     // 保存到本地缓存文件
-    await MediaCache.instance.saveLyric(audioId, lyricText, synced: true);
+    await MediaCache.instance
+        .saveLyric(audioId, lyricText, synced: true, audio: audio);
     // 保存到数据库
     await MetadataStore.instance.updateLyric(audioId, lyricText, synced: true);
     LOGGER.i("[LyricSourceView] Cached lyric for: ${audio.title}");

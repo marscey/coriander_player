@@ -173,6 +173,7 @@ class LyricService extends ChangeNotifier {
             audioId,
             metadata.lyricText!,
             synced: metadata.lyricSynced ?? false,
+            audio: audio,
           );
           LOGGER.i("[LyricService] Loaded lyric from DB for: ${audio.title}");
           return lyric;
@@ -235,7 +236,8 @@ class LyricService extends ChangeNotifier {
       // 将歌词导出为文本并缓存
       final lyricText = _lyricToText(lyric);
       if (lyricText.isNotEmpty) {
-        await MediaCache.instance.saveLyric(audioId, lyricText, synced: true);
+        await MediaCache.instance
+            .saveLyric(audioId, lyricText, synced: true, audio: audio);
         await MetadataStore.instance
             .updateLyric(audioId, lyricText, synced: true);
         LOGGER.i("[LyricService] Auto-cached lyric for: ${audio.title}");

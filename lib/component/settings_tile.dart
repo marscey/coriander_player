@@ -26,7 +26,8 @@ class SettingsTile extends StatelessWidget {
   final bool inGroup;
 
   static bool _isInGroup(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<_SettingsGroupScope>() != null;
+    return context.dependOnInheritedWidgetOfExactType<_SettingsGroupScope>() !=
+        null;
   }
 
   @override

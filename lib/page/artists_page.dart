@@ -14,49 +14,52 @@ class ArtistsPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: AudioLibrary.instance,
       builder: (context, _) {
-        final contentList = AudioLibrary.instance.artistCollection.values.toList();
+        final contentList =
+            AudioLibrary.instance.artistCollection.values.toList();
         return UniPage<Artist>(
-      pref: AppPreference.instance.artistsPagePref,
-      title: "艺术家",
-      subtitle: "${contentList.length} 位艺术家",
-      contentList: contentList,
-      contentBuilder: (_, item, __, multiSelectController) =>
-          ArtistTile(artist: item),
-      enableShufflePlay: false,
-      enableSortMethod: true,
-      enableSortOrder: true,
-      enableContentViewSwitch: true,
-      sortMethods: [
-        SortMethodDesc(
-          icon: Symbols.title,
-          name: "名称",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.name.localeCompareTo(b.name));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.name.localeCompareTo(a.name));
-                break;
-            }
-          },
-        ),
-        SortMethodDesc(
-          icon: Symbols.music_note,
-          name: "作品数量",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.works.length.compareTo(b.works.length));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.works.length.compareTo(a.works.length));
-                break;
-            }
-          },
-        ),
-      ],
-    );
+          pref: AppPreference.instance.artistsPagePref,
+          title: "艺术家",
+          subtitle: "${contentList.length} 位艺术家",
+          contentList: contentList,
+          contentBuilder: (_, item, __, multiSelectController) =>
+              ArtistTile(artist: item),
+          enableShufflePlay: false,
+          enableSortMethod: true,
+          enableSortOrder: true,
+          enableContentViewSwitch: true,
+          sortMethods: [
+            SortMethodDesc(
+              icon: Symbols.title,
+              name: "名称",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.name.localeCompareTo(b.name));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => b.name.localeCompareTo(a.name));
+                    break;
+                }
+              },
+            ),
+            SortMethodDesc(
+              icon: Symbols.music_note,
+              name: "作品数量",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort(
+                        (a, b) => a.works.length.compareTo(b.works.length));
+                    break;
+                  case SortOrder.decending:
+                    list.sort(
+                        (a, b) => b.works.length.compareTo(a.works.length));
+                    break;
+                }
+              },
+            ),
+          ],
+        );
       },
     );
   }

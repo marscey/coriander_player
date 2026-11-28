@@ -109,6 +109,7 @@ class SettingsPage extends StatelessWidget {
           ShowTrackIndexSwitch(),
           MarqueeSpeedControl(),
           MarqueeEnabledSwitch(),
+          PlayBarLyricSwitch(),
           PlayerEngineSelector(),
         ],
       ),

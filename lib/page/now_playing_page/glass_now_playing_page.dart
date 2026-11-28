@@ -1,3 +1,4 @@
+import 'package:coriander_player/ui_page_tracker.dart';
 import 'dart:async';
 
 import 'package:coriander_player/app_preference.dart';
@@ -91,56 +92,59 @@ class _GlassNowPlayingPageState extends State<GlassNowPlayingPage>
 
     final body = _GlassNowPlayingBody(cover: nowPlayingCover);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          // 沉浸式背景
-          Positioned.fill(child: _buildBackground(scheme)),
-          // 内容区（支持手势关闭）
-          Positioned.fill(
-            child: GestureDetector(
-              onVerticalDragStart: (_) {
-                _dismissAnimCtrl?.stop();
-                _dragOffsetY = _dismissAnimCtrl?.value ?? 0.0;
-              },
-              onVerticalDragUpdate: (details) {
-                if (details.delta.dy > 0) {
-                  setState(() => _dragOffsetY += details.delta.dy);
-                }
-              },
-              onVerticalDragEnd: (details) {
-                if (_dragOffsetY > 150 ||
-                    (details.primaryVelocity != null &&
-                        details.primaryVelocity! > 500)) {
-                  if (context.canPop()) {
-                    context.pop();
-                    return;
+    return PageVisitTracker(
+      name: '正在播放',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          children: [
+            // 沉浸式背景
+            Positioned.fill(child: _buildBackground(scheme)),
+            // 内容区（支持手势关闭）
+            Positioned.fill(
+              child: GestureDetector(
+                onVerticalDragStart: (_) {
+                  _dismissAnimCtrl?.stop();
+                  _dragOffsetY = _dismissAnimCtrl?.value ?? 0.0;
+                },
+                onVerticalDragUpdate: (details) {
+                  if (details.delta.dy > 0) {
+                    setState(() => _dragOffsetY += details.delta.dy);
                   }
-                }
-                _dismissAnimCtrl?.animateTo(
-                  0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                );
-              },
-              child: Transform.translate(
-                offset: Offset(0, _dragOffsetY),
-                child: body,
+                },
+                onVerticalDragEnd: (details) {
+                  if (_dragOffsetY > 150 ||
+                      (details.primaryVelocity != null &&
+                          details.primaryVelocity! > 500)) {
+                    if (context.canPop()) {
+                      context.pop();
+                      return;
+                    }
+                  }
+                  _dismissAnimCtrl?.animateTo(
+                    0.0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                child: Transform.translate(
+                  offset: Offset(0, _dragOffsetY),
+                  child: body,
+                ),
               ),
             ),
-          ),
-          // 顶部栏（始终在最上层）
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: _GlassNowPlayingTopBar(cover: nowPlayingCover),
+            // 顶部栏（始终在最上层）
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: _GlassNowPlayingTopBar(cover: nowPlayingCover),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -383,8 +387,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
   /// 并顺手做 600ms 去抖，避免一次点击触发两次 push。
   void _safePush(BuildContext context, String path, Object extra) {
     final now = DateTime.now();
-    if (now.difference(_lastNavAt) <
-        const Duration(milliseconds: 600)) {
+    if (now.difference(_lastNavAt) < const Duration(milliseconds: 600)) {
       return;
     }
     _lastNavAt = now;
@@ -610,8 +613,7 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
                                   return switch (snapshot.connectionState) {
                                     ConnectionState.done =>
                                       snapshot.data == null
-                                          ? _buildPlaceholder(
-                                              scheme, coverSize)
+                                          ? _buildPlaceholder(scheme, coverSize)
                                           : Image(
                                               image: snapshot.data!,
                                               width: coverSize,
@@ -638,8 +640,8 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
                   ),
                   SizedBox(height: availableHeight * 0.03),
                   Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: availableWidth * 0.08),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: availableWidth * 0.08),
                     child: Column(
                       children: [
                         SizedBox(
@@ -704,8 +706,7 @@ class _GlassNowPlayingSlider extends StatefulWidget {
   const _GlassNowPlayingSlider();
 
   @override
-  State<_GlassNowPlayingSlider> createState() =>
-      _GlassNowPlayingSliderState();
+  State<_GlassNowPlayingSlider> createState() => _GlassNowPlayingSliderState();
 }
 
 class _GlassNowPlayingSliderState extends State<_GlassNowPlayingSlider> {
@@ -738,8 +739,7 @@ class _GlassNowPlayingSliderState extends State<_GlassNowPlayingSlider> {
                   final duration = isRestored
                       ? displayDuration
                       : (durationSnapshot.data ?? displayDuration);
-                  final sliderMax =
-                      (duration > 0) ? duration : 1.0;
+                  final sliderMax = (duration > 0) ? duration : 1.0;
                   return StreamBuilder(
                     stream: playbackService.bufferStream,
                     builder: (context, bufferSnapshot) => StreamBuilder(
@@ -756,9 +756,7 @@ class _GlassNowPlayingSliderState extends State<_GlassNowPlayingSlider> {
                                 : (positionSnapshot.data ?? displayPosition);
                             final sliderValue = isDragging
                                 ? dragPosition.value
-                                : (pos > sliderMax
-                                        ? sliderMax
-                                        : pos)
+                                : (pos > sliderMax ? sliderMax : pos)
                                     .clamp(0.0, sliderMax);
                             final buf = isRestored
                                 ? displayBuffer
@@ -772,7 +770,8 @@ class _GlassNowPlayingSliderState extends State<_GlassNowPlayingSlider> {
                               value: sliderValue,
                               secondaryTrackValue: bufferValue,
                               label: Duration(
-                                milliseconds: (dragPosition.value * 1000).toInt(),
+                                milliseconds:
+                                    (dragPosition.value * 1000).toInt(),
                               ).toStringHMMSS(),
                               onChangeStart: (value) {
                                 isDragging = true;
@@ -894,8 +893,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
                   height: 28,
                   child: AppSpinner(
                     strokeWidth: 2.5,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(scheme.onSurface),
+                    valueColor: AlwaysStoppedAnimation<Color>(scheme.onSurface),
                   ),
                 ),
               );

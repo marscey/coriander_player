@@ -44,7 +44,8 @@ class _CheckForUpdateState extends State<CheckForUpdate> {
                           )
                           .first;
                       final newestVer = int.tryParse(
-                            newest.tagName?.substring(1).replaceAll(".", "") ?? "",
+                            newest.tagName?.substring(1).replaceAll(".", "") ??
+                                "",
                           ) ??
                           0;
                       final currVer = int.tryParse(
@@ -55,7 +56,8 @@ class _CheckForUpdateState extends State<CheckForUpdate> {
                         if (context.mounted) {
                           showDialog(
                             context: context,
-                            builder: (context) => NewestUpdateView(release: newest),
+                            builder: (context) =>
+                                NewestUpdateView(release: newest),
                           );
                         }
                       } else {

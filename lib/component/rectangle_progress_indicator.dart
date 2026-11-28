@@ -31,8 +31,7 @@ class _RectangleProgressIndicatorState
     final playbackService = PlayService.instance.playbackService;
     _updateProgress();
     playbackService.addListener(_onServiceChanged);
-    subscription =
-        playbackService.positionStream.listen((event) {
+    subscription = playbackService.positionStream.listen((event) {
       _updateProgress();
     });
   }

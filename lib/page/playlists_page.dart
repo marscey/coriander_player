@@ -100,8 +100,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     _manager.renamePlaylist(playlist, name);
   }
 
-  Widget _buildPlaylistTile(BuildContext context, Playlist item, int i,
-      bool isBuiltInDivider) {
+  Widget _buildPlaylistTile(
+      BuildContext context, Playlist item, int i, bool isBuiltInDivider) {
     final useGlass = AppPreference.instance.glassActive;
     final scheme = Theme.of(context).colorScheme;
 
@@ -219,7 +219,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     // 内置歌单固定在前，自建歌单在后
-    final builtInPlaylists = _manager.allPlaylists.where((p) => p.isBuiltIn).toList();
+    final builtInPlaylists =
+        _manager.allPlaylists.where((p) => p.isBuiltIn).toList();
 
     // 自建歌单作为可排序列表传入 UniPage
     final userPlaylists = _manager.userPlaylists;
@@ -231,7 +232,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       contentList: userPlaylists,
       pinnedItems: builtInPlaylists,
       contentBuilder: (context, item, i, multiSelectController) {
-        final showDivider = !item.isBuiltIn && i == 0 && builtInPlaylists.isNotEmpty;
+        final showDivider =
+            !item.isBuiltIn && i == 0 && builtInPlaylists.isNotEmpty;
         return _buildPlaylistTile(context, item, i, showDivider);
       },
       primaryAction: FilledButton.icon(
@@ -382,12 +384,14 @@ class _GlassPlaylistTile extends StatelessWidget {
                       if (item.isBuiltIn) ...[
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: scheme.tertiaryContainer,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: scheme.onTertiaryContainer.withValues(alpha: 0.2),
+                              color: scheme.onTertiaryContainer
+                                  .withValues(alpha: 0.2),
                               width: 0.5,
                             ),
                           ),
@@ -420,7 +424,8 @@ class _GlassPlaylistTile extends StatelessWidget {
               IconButton(
                 tooltip: "编辑",
                 onPressed: onEdit,
-                icon: Icon(Symbols.edit, color: scheme.onSurface.withValues(alpha: 0.7), size: 20),
+                icon: Icon(Symbols.edit,
+                    color: scheme.onSurface.withValues(alpha: 0.7), size: 20),
               ),
               IconButton(
                 tooltip: "删除",

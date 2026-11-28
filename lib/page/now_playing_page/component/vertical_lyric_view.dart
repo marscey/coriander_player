@@ -106,16 +106,13 @@ class _VerticalLyricViewState extends State<VerticalLyricView> {
                                 });
                               },
                               icon: Icon(
-                                showControls
-                                    ? Symbols.close
-                                    : Symbols.lyrics,
+                                showControls ? Symbols.close : Symbols.lyrics,
                                 size: 18,
                               ),
                               padding: EdgeInsets.zero,
                               style: IconButton.styleFrom(
-                                backgroundColor:
-                                    scheme.secondaryContainer.withValues(
-                                        alpha: 0.7),
+                                backgroundColor: scheme.secondaryContainer
+                                    .withValues(alpha: 0.7),
                               ),
                             ),
                           ),

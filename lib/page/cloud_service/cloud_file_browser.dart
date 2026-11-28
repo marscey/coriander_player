@@ -275,31 +275,31 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
             _buildBreadcrumb(connection),
             Expanded(
               child: FutureBuilder<List<webdav.WebDavFile>>(
-            future: _filesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return Center(child: Text('错误: ${snapshot.error}'));
-              }
-              final files = snapshot.data ?? [];
-              _currentFiles = files;
-              // 如果有定位目标，在首次加载后滚动
-              if (widget.locateToPath != null && !_hasScrolledToLocate) {
-                _hasScrolledToLocate = true;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  _scrollToPath(widget.locateToPath!);
-                });
-              }
-              return _buildContent(files);
-            },
-          ),
+                future: _filesFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('错误: ${snapshot.error}'));
+                  }
+                  final files = snapshot.data ?? [];
+                  _currentFiles = files;
+                  // 如果有定位目标，在首次加载后滚动
+                  if (widget.locateToPath != null && !_hasScrolledToLocate) {
+                    _hasScrolledToLocate = true;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      _scrollToPath(widget.locateToPath!);
+                    });
+                  }
+                  return _buildContent(files);
+                },
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-    ),
+      ),
     );
   }
 
@@ -812,7 +812,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
     }
 
     return Container(
-      padding: const EdgeInsets.only(left: 4.0, right: 8.0, top: 4.0, bottom: 4.0),
+      padding:
+          const EdgeInsets.only(left: 4.0, right: 8.0, top: 4.0, bottom: 4.0),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         border: Border(

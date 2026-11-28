@@ -161,7 +161,7 @@ class CloudCoverPrefetcher {
           _applyCover(audio, pic);
           if (audioId != null) {
             await MediaCache.instance
-                .saveCover(audioId, pic, mimeType: 'image/png');
+                .saveCover(audioId, pic, mimeType: 'image/png', audio: audio);
           }
           _succeeded.add(path);
           return;
@@ -173,8 +173,7 @@ class CloudCoverPrefetcher {
       if (fileSize == null || fileSize < 128) {
         fileSize = await service.getFileSize(path);
         if (fileSize == null || fileSize < 128) {
-          LOGGER.w(
-              '[CloudCoverPrefetcher] cannot get file size, skip: $path');
+          LOGGER.w('[CloudCoverPrefetcher] cannot get file size, skip: $path');
           _failed.add(path);
           return;
         }
@@ -216,8 +215,7 @@ class CloudCoverPrefetcher {
         final headEnd = (_headSize - 1).clamp(0, fileSize - 1);
         headBytes = await service.downloadRange(path, 0, headEnd);
         if (headBytes == null || headBytes.isEmpty) {
-          LOGGER.w(
-              '[CloudCoverPrefetcher] Range request failed, skip: $path');
+          LOGGER.w('[CloudCoverPrefetcher] Range request failed, skip: $path');
           _failed.add(path);
           return;
         }
@@ -234,8 +232,7 @@ class CloudCoverPrefetcher {
       );
 
       if (picBytes == null || picBytes.isEmpty) {
-        LOGGER.i(
-            '[CloudCoverPrefetcher] no embedded cover: $path');
+        LOGGER.i('[CloudCoverPrefetcher] no embedded cover: $path');
         _failed.add(path);
         return;
       }
@@ -244,7 +241,7 @@ class CloudCoverPrefetcher {
       _applyCover(audio, picBytes);
       if (audioId != null) {
         await MediaCache.instance
-            .saveCover(audioId, picBytes, mimeType: 'image/png');
+            .saveCover(audioId, picBytes, mimeType: 'image/png', audio: audio);
       }
       await audio.setCoverSource('embedded');
       _succeeded.add(path);

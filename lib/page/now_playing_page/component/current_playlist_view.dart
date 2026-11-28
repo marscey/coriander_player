@@ -18,8 +18,9 @@ class _CurrentPlaylistViewState extends State<CurrentPlaylistView> {
     if (scrollController.hasClients) {
       final itemHeight = 56.0;
       final viewportHeight = scrollController.position.viewportDimension;
-      final targetOffset =
-          playbackService.playlistIndex * itemHeight - (viewportHeight / 2) + (itemHeight / 2);
+      final targetOffset = playbackService.playlistIndex * itemHeight -
+          (viewportHeight / 2) +
+          (itemHeight / 2);
       final maxExtent = scrollController.position.maxScrollExtent;
       scrollController.animateTo(
         targetOffset.clamp(0.0, maxExtent),

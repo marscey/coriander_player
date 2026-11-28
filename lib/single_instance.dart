@@ -140,10 +140,7 @@ class SingleInstance {
       );
       if (notify) socket.write('show');
 
-      final reply = await socket
-          .cast<List<int>>()
-          .first
-          .timeout(
+      final reply = await socket.cast<List<int>>().first.timeout(
             const Duration(milliseconds: 500),
             onTimeout: () => const <int>[],
           );

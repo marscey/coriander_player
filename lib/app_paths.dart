@@ -1,15 +1,18 @@
 // ignore_for_file: constant_identifier_names
 
 const String AUDIOS_PAGE = "/audios";
-const String AUDIO_DETAIL_PAGE = "/audios/detail";
+
+/// 详情页统一指向现存路由（旧路径 `/audios/detail` 已无对应 GoRoute，
+/// 之前从"音乐详情"点艺术家/专辑会 push 到未注册路径，表现为一片空白）。
+const String AUDIO_DETAIL_PAGE = AUDIO_DETAIL_PAGE_NEW;
 const String AUDIO_DETAIL_PAGE_NEW = "/audio-detail";
 
 const String CATEGORIES_PAGE = "/categories";
 const String ARTISTS_PAGE = "/categories/artists";
-const String ARTIST_DETAIL_PAGE = "/categories/artists/detail";
+const String ARTIST_DETAIL_PAGE = ARTIST_DETAIL_PAGE_NEW;
 const String ARTIST_DETAIL_PAGE_NEW = "/artist-detail";
 const String ALBUMS_PAGE = "/categories/albums";
-const String ALBUM_DETAIL_PAGE = "/categories/albums/detail";
+const String ALBUM_DETAIL_PAGE = ALBUM_DETAIL_PAGE_NEW;
 const String ALBUM_DETAIL_PAGE_NEW = "/album-detail";
 const String GENRES_PAGE = "/categories/genres";
 const String GENRE_DETAIL_PAGE = "/categories/genres/detail";

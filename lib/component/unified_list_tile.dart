@@ -55,10 +55,9 @@ class UnifiedListTile extends StatelessWidget {
     final fgColor = iconColor ?? scheme.onPrimaryContainer;
 
     // Glass 模式下使用渐变图标背景
-    final glassIconBg = iconBackgroundColor ??
-        scheme.primary.withValues(alpha: 0.7);
-    final glassIconFg = iconColor ??
-        scheme.onPrimary.withValues(alpha: 0.9);
+    final glassIconBg =
+        iconBackgroundColor ?? scheme.primary.withValues(alpha: 0.7);
+    final glassIconFg = iconColor ?? scheme.onPrimary.withValues(alpha: 0.9);
 
     return Tooltip(
       message: title,
@@ -84,76 +83,78 @@ class UnifiedListTile extends StatelessWidget {
                   )
                 : null,
             child: Row(
-                children: [
-                  // 图标容器（正在播放时叠加跳动指示器）
-                  PlayingIndicatorOverlay(
-                    size: PlayingIndicatorSize.medium,
-                    isActivelyPlaying: isPlaying,
-                    child: Container(
-                      width: 48.0,
-                      height: 48.0,
-                      decoration: BoxDecoration(
-                        color: useGlass ? glassIconBg : bgColor,
-                        gradient: useGlass
-                            ? LinearGradient(
-                                colors: [
-                                  glassIconBg,
-                                  scheme.primary.withValues(alpha: 0.4),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              )
-                            : null,
-                        borderRadius: BorderRadius.circular(12.0),
-                      ),
-                      child: Icon(icon, color: useGlass ? glassIconFg : fgColor, size: 28),
+              children: [
+                // 图标容器（正在播放时叠加跳动指示器）
+                PlayingIndicatorOverlay(
+                  size: PlayingIndicatorSize.medium,
+                  isActivelyPlaying: isPlaying,
+                  child: Container(
+                    width: 48.0,
+                    height: 48.0,
+                    decoration: BoxDecoration(
+                      color: useGlass ? glassIconBg : bgColor,
+                      gradient: useGlass
+                          ? LinearGradient(
+                              colors: [
+                                glassIconBg,
+                                scheme.primary.withValues(alpha: 0.4),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            )
+                          : null,
+                      borderRadius: BorderRadius.circular(12.0),
                     ),
+                    child: Icon(icon,
+                        color: useGlass ? glassIconFg : fgColor, size: 28),
                   ),
-                  // 标题 + 副标题
-                  Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                ),
+                // 标题 + 副标题
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: scheme.onSurface,
+                            fontSize: useGlass ? 15.0 : 16.0,
+                            fontWeight:
+                                useGlass ? FontWeight.w600 : FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
                           Text(
-                            title,
-                            style: TextStyle(
-                              color: scheme.onSurface,
-                              fontSize: useGlass ? 15.0 : 16.0,
-                              fontWeight: useGlass ? FontWeight.w600 : FontWeight.w500,
-                            ),
+                            subtitle!,
+                            softWrap: false,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                          ),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle!,
-                              softWrap: false,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: useGlass
-                                    ? scheme.onSurface.withValues(alpha: 0.6)
-                                    : scheme.onSurfaceVariant,
-                                fontSize: useGlass ? 12.0 : 13.0,
-                              ),
+                            style: TextStyle(
+                              color: useGlass
+                                  ? scheme.onSurface.withValues(alpha: 0.6)
+                                  : scheme.onSurfaceVariant,
+                              fontSize: useGlass ? 12.0 : 13.0,
                             ),
-                          ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
-                  // 右侧
-                  trailing ??
-                      Icon(
-                        Symbols.chevron_right,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                ],
-              ),
+                ),
+                // 右侧
+                trailing ??
+                    Icon(
+                      Symbols.chevron_right,
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ],
+            ),
           ),
         ),
       ),

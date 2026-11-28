@@ -25,6 +25,7 @@ import 'package:coriander_player/src/rust/api/logger.dart';
 import 'package:coriander_player/src/rust/frb_generated.dart';
 import 'package:coriander_player/theme_provider.dart';
 import 'package:coriander_player/utils.dart';
+import 'package:coriander_player/ui_perf_probe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -250,6 +251,7 @@ Future<void> main({bool testMode = false}) async {
   await DebugLogger.instance.init();
   _installErrorHandlers();
   LOGGER.i('[init] app start, platform=${Platform.operatingSystem}');
+  UiPerfProbe.instance.start();
 
   // 桌面端单实例：已有实例时请求其显示窗口并退出本次启动。
   // 测试进程不再跳过守卫，而是走独立端口（45124），避免 flutter test
@@ -330,9 +332,10 @@ Future<void> main({bool testMode = false}) async {
           .existsSync()) {
     await _guard('读取偏好', AppPreference.read);
   }
-  LOGGER.i('[init] glass: enabled=${AppPreference.instance.liquidGlassEnabled}, '
-      'mobile=${PlatformHelper.isMobile}, '
-      'active=${AppPreference.instance.glassActive}');
+  LOGGER
+      .i('[init] glass: enabled=${AppPreference.instance.liquidGlassEnabled}, '
+          'mobile=${PlatformHelper.isMobile}, '
+          'active=${AppPreference.instance.glassActive}');
   final welcome = PlatformHelper.isMobile
       ? false
       : supportPath != null &&
@@ -373,7 +376,6 @@ Future<void> main({bool testMode = false}) async {
       ),
     ),
   );
-
 }
 
 /// 用于视觉复验把整棵界面树渲染成 PNG（不受屏幕锁屏影响）。

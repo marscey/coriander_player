@@ -148,6 +148,7 @@ class MetadataService {
       query: buildSearchQuery(audio),
       artist: audio.artist,
       album: audio.album,
+      audio: audio,
       fetchLyric: fetchLyric,
       fetchCover: fetchCover,
     );
@@ -364,7 +365,8 @@ class MetadataService {
     Function(bool isExactMatch, ScrapeOutput? output)? onScraped,
   }) async {
     try {
-      LOGGER.i("[MetadataService] Auto-scraping for: ${audio.title} (forceScrape=$forceScrape)");
+      LOGGER.i(
+          "[MetadataService] Auto-scraping for: ${audio.title} (forceScrape=$forceScrape)");
 
       final audioId = await computeAudioId(audio);
       if (audioId == null) {
@@ -382,7 +384,8 @@ class MetadataService {
         return;
       }
       if (cached?.scrapedAt != null && forceScrape) {
-        LOGGER.i("[MetadataService] Re-scraping for: ${audio.title} (metadata incomplete)");
+        LOGGER.i(
+            "[MetadataService] Re-scraping for: ${audio.title} (metadata incomplete)");
       }
 
       // 执行刮削
@@ -391,6 +394,7 @@ class MetadataService {
         query: buildSearchQuery(audio),
         artist: audio.artist,
         album: audio.album,
+        audio: audio,
         fetchLyric: true,
         fetchCover: true,
       );

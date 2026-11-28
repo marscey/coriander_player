@@ -166,7 +166,8 @@ class _LyricOffsetBtn extends StatelessWidget {
         return IconButton(
           onPressed: () => _showOffsetDialog(context, lyricService),
           tooltip: "歌词时间微调",
-          color: currentOffset != 0 ? scheme.primary : scheme.onSecondaryContainer,
+          color:
+              currentOffset != 0 ? scheme.primary : scheme.onSecondaryContainer,
           icon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -204,19 +205,24 @@ class _LyricOffsetBtn extends StatelessWidget {
               children: [
                 Text(
                   "正值=歌词提前显示，负值=歌词延后显示\n当前偏移：${currentOffset == 0 ? '无' : '${currentOffset}ms'}",
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+                  style:
+                      TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _offsetStepButton(ctx, scheme, lyricService, -500, "-0.5s", setDialogState),
+                    _offsetStepButton(ctx, scheme, lyricService, -500, "-0.5s",
+                        setDialogState),
                     const SizedBox(width: 8),
-                    _offsetStepButton(ctx, scheme, lyricService, -100, "-0.1s", setDialogState),
+                    _offsetStepButton(ctx, scheme, lyricService, -100, "-0.1s",
+                        setDialogState),
                     const SizedBox(width: 8),
-                    _offsetStepButton(ctx, scheme, lyricService, 100, "+0.1s", setDialogState),
+                    _offsetStepButton(ctx, scheme, lyricService, 100, "+0.1s",
+                        setDialogState),
                     const SizedBox(width: 8),
-                    _offsetStepButton(ctx, scheme, lyricService, 500, "+0.5s", setDialogState),
+                    _offsetStepButton(ctx, scheme, lyricService, 500, "+0.5s",
+                        setDialogState),
                   ],
                 ),
               ],

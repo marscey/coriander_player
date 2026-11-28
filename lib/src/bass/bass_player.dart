@@ -157,43 +157,48 @@ class BassPlayer {
   void _bassInit() {
     // 使用已定义的初始化标志
     int initFlags = BASS.BASS_DEVICE_REINIT;
-    
+
     if (PlatformHelper.isMacOS) {
       LOGGER.i("[bassInit] macOS platform detected, using default flags");
     }
-    
+
     // 尝试不同的设备ID和采样率组合
     List<int> deviceIds = [1]; // 默认设备
     List<int> sampleRates = [48000, 44100, 96000]; // 常见采样率
-    
+
     bool initialized = false;
-    
+
     for (int deviceId in deviceIds) {
       for (int sampleRate in sampleRates) {
-        LOGGER.i("[bassInit] Trying to initialize device $deviceId at $sampleRate Hz");
-        
+        LOGGER.i(
+            "[bassInit] Trying to initialize device $deviceId at $sampleRate Hz");
+
         if (_bass.BASS_Init(
-                deviceId, sampleRate, initFlags, ffi.nullptr, ffi.nullptr) != 0) {
-          LOGGER.i("[bassInit] Success! Initialized device $deviceId at $sampleRate Hz");
+                deviceId, sampleRate, initFlags, ffi.nullptr, ffi.nullptr) !=
+            0) {
+          LOGGER.i(
+              "[bassInit] Success! Initialized device $deviceId at $sampleRate Hz");
           initialized = true;
           break;
         }
-        
+
         int errorCode = _bass.BASS_ErrorGetCode();
         LOGGER.w("[bassInit] Failed with error code: $errorCode");
       }
-      
+
       if (initialized) break;
     }
-    
+
     if (!initialized) {
       // 如果所有尝试都失败，使用原始的初始化方式并抛出错误
       LOGGER.e("[bassInit] All initialization attempts failed, using fallback");
       if (_bass.BASS_Init(
-              1, 48000, BASS.BASS_DEVICE_REINIT, ffi.nullptr, ffi.nullptr) == 0) {
+              1, 48000, BASS.BASS_DEVICE_REINIT, ffi.nullptr, ffi.nullptr) ==
+          0) {
         int errorCode = _bass.BASS_ErrorGetCode();
-        LOGGER.e("[bassInit] Final initialization failed with error code: $errorCode");
-        
+        LOGGER.e(
+            "[bassInit] Final initialization failed with error code: $errorCode");
+
         switch (errorCode) {
           case BASS.BASS_ERROR_DEVICE:
             throw const FormatException("device is invalid.");
@@ -362,55 +367,60 @@ class BassPlayer {
     }
     // Ensure path uses platform-appropriate separators
     final normalizedPath = PlatformHelper.normalizePath(filePath);
-    
+
     // 添加详细日志进行调试
     LOGGER.i("[setSource] Original path: $filePath");
     LOGGER.i("[setSource] Normalized path: $normalizedPath");
-    
+
     // 检查文件是否存在
     final file = File(normalizedPath);
     LOGGER.i("[setSource] File exists: ${file.existsSync()}");
-    
+
     int handle = 0;
-    const flags = 
+    const flags =
         BASS.BASS_UNICODE | BASS.BASS_SAMPLE_FLOAT | BASS.BASS_ASYNCFILE;
     const exclusiveFlags = flags | BASS.BASS_STREAM_DECODE;
-    
+
     try {
       if (PlatformHelper.isMacOS) {
         // 在macOS平台上，尝试多种路径编码和打开方式
         LOGGER.i("[setSource] macOS path handling");
-        
+
         // 首先尝试使用UTF16编码的路径（标准方法）
-        final pathUtf16 = normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
+        final pathUtf16 =
+            normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
         handle = _bass.BASS_StreamCreateFile(
-          BASS.FALSE,  // FALSE表示使用文件路径
+          BASS.FALSE, // FALSE表示使用文件路径
           pathUtf16,
           0,
           0,
           wasapiExclusive ? exclusiveFlags : flags,
         );
-        
+
         if (handle == 0) {
           // 如果UTF16路径失败，尝试使用UTF8编码的路径
           LOGGER.i("[setSource] Trying UTF8 path on macOS");
-          final pathUtf8 = normalizedPath.toNativeUtf8() as ffi.Pointer<ffi.Void>;
+          final pathUtf8 =
+              normalizedPath.toNativeUtf8() as ffi.Pointer<ffi.Void>;
           handle = _bass.BASS_StreamCreateFile(
             BASS.FALSE,
             pathUtf8,
             0,
             0,
-            wasapiExclusive ? (exclusiveFlags & ~BASS.BASS_UNICODE) : (flags & ~BASS.BASS_UNICODE),
+            wasapiExclusive
+                ? (exclusiveFlags & ~BASS.BASS_UNICODE)
+                : (flags & ~BASS.BASS_UNICODE),
           );
         }
-        
+
         // 如果仍然失败，尝试不使用ASYNCFILE标志
         if (handle == 0) {
           LOGGER.i("[setSource] Trying without ASYNCFILE flag");
-          final pathUtf16NoAsync = normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
+          final pathUtf16NoAsync =
+              normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
           const noAsyncFlags = BASS.BASS_UNICODE | BASS.BASS_SAMPLE_FLOAT;
           const noAsyncExclusiveFlags = noAsyncFlags | BASS.BASS_STREAM_DECODE;
-          
+
           handle = _bass.BASS_StreamCreateFile(
             BASS.FALSE,
             pathUtf16NoAsync,
@@ -419,7 +429,7 @@ class BassPlayer {
             wasapiExclusive ? noAsyncExclusiveFlags : noAsyncFlags,
           );
         }
-        
+
         // 如果仍然失败，尝试从内存加载文件（绕过路径问题）
         if (handle == 0) {
           LOGGER.i("[setSource] Trying memory-based loading on macOS");
@@ -427,32 +437,35 @@ class BassPlayer {
             // 读取文件内容到内存
             final fileBytes = file.readAsBytesSync();
             LOGGER.i("[setSource] File size: ${fileBytes.length} bytes");
-            
+
             // 将Dart的Uint8List转换为ffi.Pointer<ffi.Uint8>
             _fileData = ffi.malloc.allocate(fileBytes.length);
             // 优化内存复制方式，减少循环开销
-            final fileDataAsTypedList = _fileData!.asTypedList(fileBytes.length);
+            final fileDataAsTypedList =
+                _fileData!.asTypedList(fileBytes.length);
             fileDataAsTypedList.setAll(0, fileBytes);
-            
+
             // 从内存创建流 - 尝试多种标志组合
-            int memoryFlags = wasapiExclusive 
+            int memoryFlags = wasapiExclusive
                 ? (exclusiveFlags & ~BASS.BASS_ASYNCFILE) // 从内存加载时不需要ASYNCFILE
                 : (flags & ~BASS.BASS_ASYNCFILE);
-            
+
             // 第一次尝试
             handle = _bass.BASS_StreamCreateFile(
-              BASS.TRUE,  // TRUE表示使用内存
+              BASS.TRUE, // TRUE表示使用内存
               _fileData!.cast(),
               0,
               fileBytes.length,
               memoryFlags,
             );
-            
-            LOGGER.i("[setSource] First memory loading attempt: handle = $handle");
-            
+
+            LOGGER.i(
+                "[setSource] First memory loading attempt: handle = $handle");
+
             // 如果第一次尝试失败，尝试使用基础标志
             if (handle == 0) {
-              LOGGER.w("[setSource] First memory load attempt failed, trying with basic flags");
+              LOGGER.w(
+                  "[setSource] First memory load attempt failed, trying with basic flags");
               handle = _bass.BASS_StreamCreateFile(
                 BASS.TRUE,
                 _fileData!.cast(),
@@ -460,14 +473,16 @@ class BassPlayer {
                 fileBytes.length,
                 0, // 基础标志
               );
-              
-              LOGGER.i("[setSource] Basic memory loading attempt: handle = $handle");
+
+              LOGGER.i(
+                  "[setSource] Basic memory loading attempt: handle = $handle");
               if (handle == 0) {
                 final basicErrorCode = _bass.BASS_ErrorGetCode();
-                LOGGER.e("[setSource] BASS error code from basic memory loading: $basicErrorCode");
+                LOGGER.e(
+                    "[setSource] BASS error code from basic memory loading: $basicErrorCode");
               }
             }
-            
+
             // 注意：这里不释放fileData，因为BASS需要它来播放
             // 应该在freeFStream方法中释放
           } catch (e) {
@@ -477,13 +492,14 @@ class BassPlayer {
               try {
                 ffi.malloc.free(_fileData!);
               } catch (freeError) {
-                LOGGER.e("[setSource] Exception during memory free: $freeError");
+                LOGGER
+                    .e("[setSource] Exception during memory free: $freeError");
               }
               _fileData = null;
             }
           }
         }
-        
+
         // 如果仍然失败，获取BASS错误码用于调试
         if (handle == 0) {
           final errorCode = _bass.BASS_ErrorGetCode();
@@ -491,7 +507,8 @@ class BassPlayer {
         }
       } else {
         // 其他平台使用原方法
-        final pathPointer = normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
+        final pathPointer =
+            normalizedPath.toNativeUtf16() as ffi.Pointer<ffi.Void>;
         handle = _bass.BASS_StreamCreateFile(
           BASS.FALSE,
           pathPointer,
@@ -746,16 +763,16 @@ class BassPlayer {
               "Device streams (STREAMPROC_DEVICE) cannot be freed.");
       }
     }
-    
+
     _fstream = null;
     _fPath = null;
-    
+
     // Release memory allocated for file data if it exists
     if (_fileData != null) {
       ffi.malloc.free(_fileData!);
       _fileData = null;
     }
-    
+
     if (_positionUpdater != null) {
       _positionUpdater!.cancel();
       _positionUpdater = null;

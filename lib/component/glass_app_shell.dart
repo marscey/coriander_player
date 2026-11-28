@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:coriander_player/app_paths.dart' as app_paths;
+import 'package:coriander_player/app_settings.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/component/app_shell.dart';
@@ -612,6 +613,8 @@ class _PlayBarPill extends StatelessWidget {
 
             return GlassButton.custom(
               onTap: onTap ?? () {},
+              // 保持 premium 的「水润」质感（standard 会显得干巴）；
+              // 10Hz 的进度刷新已经单独隔离成一层，不再每帧带动这块玻璃重绘。
               quality: GlassQuality.premium,
               useOwnLayer: true,
               width: double.infinity,
@@ -697,7 +700,8 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         PlayService.instance.playbackService.positionStream.listen((position) {
       _updateProgress();
     });
-    // 监听歌词变化
+    // 监听歌词变化（一行一切，频率很低）；是否真正渲染由「播放条显示歌词」开关决定，
+    // 这样开关可以即时生效，不必重启。
     _lyricLineSub = lyricService.lyricLineStream.listen(_onLyricLineChanged);
   }
 
@@ -813,135 +817,142 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         color: widget.scheme.primary.withValues(
           alpha: isDark ? 0.16 : 0.24,
         ),
-        child: ValueListenableBuilder<double>(
-          valueListenable: _progress,
-          builder: (context, progress, _) {
-            return Stack(
-              children: [
-                if (progress > 0) _buildGlassTint(progress, tintAlpha),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    children: [
-                      // 封面 + 文字区域：点击跳转到正在播放页
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: widget.onNavigateToNowPlaying,
-                          behavior: HitTestBehavior.opaque,
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 32,
-                                  height: 32,
-                                  child: FutureBuilder(
-                                    future: widget.nowPlaying?.cover,
-                                    builder: (context, snapshot) {
-                                      if (snapshot.hasData &&
-                                          snapshot.data != null) {
-                                        return Image(
-                                          image: snapshot.data!,
-                                          width: 32,
-                                          height: 32,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              _PlayBarPill._buildDefaultCover(
-                                                  widget.scheme),
-                                        );
-                                      }
-                                      return _PlayBarPill._buildDefaultCover(
-                                          widget.scheme);
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (_currentLyricText != null &&
-                                        _currentLyricText!.isNotEmpty) ...[
-                                      Text(
-                                        _currentLyricText!,
-                                        style: TextStyle(
-                                          color: widget.scheme.onSurface,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 14,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        widget.nowPlaying != null
-                                            ? '${widget.nowPlaying!.title} - ${widget.nowPlaying!.artist}'
-                                            : 'Enjoy music',
-                                        style: TextStyle(
-                                          color: widget.scheme.onSurface
-                                              .withValues(alpha: 0.6),
-                                          fontSize: 12,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ] else ...[
-                                      Text(
-                                        widget.nowPlaying?.title ??
-                                            'Coriander Player',
-                                        style: TextStyle(
-                                          color: widget.scheme.onSurface,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 14,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        widget.nowPlaying != null
-                                            ? '${widget.nowPlaying!.artist}${widget.nowPlaying!.album.isNotEmpty ? ' - ${widget.nowPlaying!.album}' : ''}'
-                                            : 'Enjoy music',
-                                        style: TextStyle(
-                                          color: widget.scheme.onSurface
-                                              .withValues(alpha: 0.6),
-                                          fontSize: 12,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (widget.isMiniMode) ...[
-                        _buildPlayButton(widget.scheme),
-                      ] else ...[
-                        _buildIconAction(
-                          icon: CupertinoIcons.music_note_list,
-                          onTap: widget.onOpenPlaylist,
-                          scheme: widget.scheme,
-                        ),
-                        const SizedBox(width: 6),
-                        _buildPlayButton(widget.scheme),
-                        const SizedBox(width: 6),
-                        _buildIconAction(
-                          icon: CupertinoIcons.forward_end_fill,
-                          onTap: widget.onSkip,
-                          scheme: widget.scheme,
-                        ),
-                        const SizedBox(width: 2),
-                      ],
-                    ],
-                  ),
+        child: Stack(
+          children: [
+            // 进度填充单独放进一层：10Hz 刷新时只重绘这条胶囊底色，
+            // 不再让整块玻璃重跑背景采样 + 着色器管线。
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _progress,
+                  builder: (context, progress, _) => progress > 0
+                      ? _buildGlassTint(progress, tintAlpha)
+                      : const SizedBox.shrink(),
                 ),
-              ],
-            );
-          },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  // 封面 + 文字区域：点击跳转到正在播放页
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: widget.onNavigateToNowPlaying,
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: FutureBuilder(
+                                future: widget.nowPlaying?.cover,
+                                builder: (context, snapshot) {
+                                  if (snapshot.hasData &&
+                                      snapshot.data != null) {
+                                    return Image(
+                                      image: snapshot.data!,
+                                      width: 32,
+                                      height: 32,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) =>
+                                          _PlayBarPill._buildDefaultCover(
+                                              widget.scheme),
+                                    );
+                                  }
+                                  return _PlayBarPill._buildDefaultCover(
+                                      widget.scheme);
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (AppSettings.instance.playBarLyric &&
+                                    _currentLyricText != null &&
+                                    _currentLyricText!.isNotEmpty) ...[
+                                  Text(
+                                    _currentLyricText!,
+                                    style: TextStyle(
+                                      color: widget.scheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    widget.nowPlaying != null
+                                        ? '${widget.nowPlaying!.title} - ${widget.nowPlaying!.artist}'
+                                        : 'Enjoy music',
+                                    style: TextStyle(
+                                      color: widget.scheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                      fontSize: 12,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ] else ...[
+                                  Text(
+                                    widget.nowPlaying?.title ??
+                                        'Coriander Player',
+                                    style: TextStyle(
+                                      color: widget.scheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    widget.nowPlaying != null
+                                        ? '${widget.nowPlaying!.artist}${widget.nowPlaying!.album.isNotEmpty ? ' - ${widget.nowPlaying!.album}' : ''}'
+                                        : 'Enjoy music',
+                                    style: TextStyle(
+                                      color: widget.scheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                      fontSize: 12,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (widget.isMiniMode) ...[
+                    _buildPlayButton(widget.scheme),
+                  ] else ...[
+                    _buildIconAction(
+                      icon: CupertinoIcons.music_note_list,
+                      onTap: widget.onOpenPlaylist,
+                      scheme: widget.scheme,
+                    ),
+                    const SizedBox(width: 6),
+                    _buildPlayButton(widget.scheme),
+                    const SizedBox(width: 6),
+                    _buildIconAction(
+                      icon: CupertinoIcons.forward_end_fill,
+                      onTap: widget.onSkip,
+                      scheme: widget.scheme,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

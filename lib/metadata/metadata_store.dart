@@ -219,8 +219,7 @@ class MetadataStore {
       );
     } catch (err, trace) {
       // 数据库不可用时不能让整个应用启动失败：退化为内存库，功能可用但不持久化
-      LOGGER.e('[MetadataStore] 打开数据库失败，回退到内存数据库: $err',
-          stackTrace: trace);
+      LOGGER.e('[MetadataStore] 打开数据库失败，回退到内存数据库: $err', stackTrace: trace);
       return openDatabase(
         inMemoryDatabasePath,
         version: _dbVersion,
@@ -408,8 +407,7 @@ class MetadataStore {
       where: 'audio_id = ?',
       whereArgs: [audioId],
     );
-    _log.i(
-        '[MetadataStore] Updated file path for $audioId -> $newFilePath');
+    _log.i('[MetadataStore] Updated file path for $audioId -> $newFilePath');
   }
 
   /// 更新歌词缓存
@@ -560,7 +558,8 @@ class MetadataStore {
   /// 返回被清理的记录数
   Future<int> cleanupInvalidPaths() async {
     final db = await database;
-    final results = await db.query(metadataTable, columns: ['audio_id', 'file_path']);
+    final results =
+        await db.query(metadataTable, columns: ['audio_id', 'file_path']);
 
     int cleaned = 0;
     for (final row in results) {

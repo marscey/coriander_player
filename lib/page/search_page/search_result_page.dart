@@ -220,11 +220,10 @@ class _GlassSearchResultPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final sysBottom =
-        (Theme.of(context).platform == TargetPlatform.iOS ||
-                Theme.of(context).platform == TargetPlatform.macOS)
-            ? 0.0
-            : MediaQuery.viewPaddingOf(context).bottom;
+    final sysBottom = (Theme.of(context).platform == TargetPlatform.iOS ||
+            Theme.of(context).platform == TargetPlatform.macOS)
+        ? 0.0
+        : MediaQuery.viewPaddingOf(context).bottom;
     const searchBarHeight = 50.0;
     final searchBarTotal = searchBarHeight + sysBottom + 12.0;
 
@@ -462,7 +461,8 @@ class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   final ColorScheme scheme;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
     // 滚动后，给 TabBar 加一个柔和的背景和底部边框，与导航栏衔接
     final scrolled = shrinkOffset > 0;
     return Container(

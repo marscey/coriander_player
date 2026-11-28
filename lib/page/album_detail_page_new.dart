@@ -1,4 +1,3 @@
-
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/component/audio_tile.dart';
@@ -78,9 +77,8 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   }
 
   void _onScroll() {
-    _scrollNotifier.value = _scrollController.hasClients
-        ? _scrollController.offset
-        : 0.0;
+    _scrollNotifier.value =
+        _scrollController.hasClients ? _scrollController.offset : 0.0;
   }
 
   Future<void> _loadCover() async {
@@ -295,8 +293,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                 return Opacity(
                   opacity: 1.0 - progress,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
+                    padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
                     child: Text(
                       widget.album.name,
                       style: TextStyle(
@@ -317,8 +314,8 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
           // 播放按钮组（GlassButtonGroup，与 Artist V3 一致）
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0, vertical: 14.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
               child: SizedBox(
                 width: double.infinity,
                 child: GlassButtonGroup(
@@ -346,8 +343,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                             SizedBox(width: 6),
                             Text('顺序播放',
                                 style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500)),
+                                    fontSize: 15, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
@@ -371,8 +367,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                             SizedBox(width: 6),
                             Text('随机播放',
                                 style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500)),
+                                    fontSize: 15, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
@@ -389,8 +384,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 sliver: SliverList.separated(
                   itemCount: sortedAudios.length,
-                  separatorBuilder: (context, i) =>
-                      const SizedBox(height: 6.0),
+                  separatorBuilder: (context, i) => const SizedBox(height: 6.0),
                   itemBuilder: (context, i) =>
                       multiSelectController.enableMultiSelectView
                           ? _buildMultiSelectTile(i, scheme)
@@ -572,8 +566,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
               width: 0.5,
             ),
           ),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
           child: Row(
             children: [
               AppCheckbox(

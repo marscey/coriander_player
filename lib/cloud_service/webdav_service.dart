@@ -25,7 +25,15 @@ class WebDavFile {
 
   bool get isAudioFile {
     final audioExtensions = {
-      '.mp3', '.flac', '.wav', '.aac', '.m4a', '.ogg', '.opus', '.ape', '.wma'
+      '.mp3',
+      '.flac',
+      '.wav',
+      '.aac',
+      '.m4a',
+      '.ogg',
+      '.opus',
+      '.ape',
+      '.wma'
     };
     final ext = p.extension(name).toLowerCase();
     return !isDirectory && audioExtensions.contains(ext);
@@ -200,7 +208,8 @@ class WebDavService {
       if (name.isEmpty || name.startsWith('.')) continue;
 
       if (logged < 3) {
-        LOGGER.d('[WebDAV] href=$rawHref → path=$relative (collection=$isCollection)');
+        LOGGER.d(
+            '[WebDAV] href=$rawHref → path=$relative (collection=$isCollection)');
         logged++;
       }
 
@@ -355,7 +364,8 @@ class WebDavService {
     }
   }
 
-  Future<Map<String, String>> getAuthHeadersForStreaming(String filePath) async {
+  Future<Map<String, String>> getAuthHeadersForStreaming(
+      String filePath) async {
     return {'Authorization': _authHeader};
   }
 
@@ -369,7 +379,8 @@ class WebDavService {
     return result;
   }
 
-  Future<void> _scanAudioFilesRecursive(String directoryPath, List<WebDavFile> result) async {
+  Future<void> _scanAudioFilesRecursive(
+      String directoryPath, List<WebDavFile> result) async {
     final files = await listFiles(directoryPath);
     for (final file in files) {
       if (file.isAudioFile) {

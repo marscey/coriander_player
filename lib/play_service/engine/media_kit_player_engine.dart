@@ -54,8 +54,7 @@ class MediaKitPlayerEngine implements PlayerEngine {
       }),
     ];
 
-    _positionTimer =
-        Timer.periodic(const Duration(milliseconds: 100), (timer) {
+    _positionTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
       if (_isDisposed || _player == null) return;
       try {
         final pos = _player!.state.position;
@@ -74,16 +73,19 @@ class MediaKitPlayerEngine implements PlayerEngine {
         final session = await AudioSession.instance;
         await session.configure(const AudioSessionConfiguration.music());
         await session.setActive(true);
-        LOGGER.i("[MediaKit] AudioSession re-configured and activated after Player init");
+        LOGGER.i(
+            "[MediaKit] AudioSession re-configured and activated after Player init");
       } catch (e) {
-        LOGGER.e("[MediaKit] Failed to re-configure AudioSession after init: $e");
+        LOGGER
+            .e("[MediaKit] Failed to re-configure AudioSession after init: $e");
       }
     }
   }
 
   void _onPlayingChanged(bool playing) {
     if (_isDisposed) return;
-    LOGGER.i("[MediaKit] playing changed: $playing (currentMediaPath=$_currentMediaPath)");
+    LOGGER.i(
+        "[MediaKit] playing changed: $playing (currentMediaPath=$_currentMediaPath)");
     if (playing) {
       _currentState = bass_player.PlayerState.playing;
     } else {
@@ -133,8 +135,10 @@ class MediaKitPlayerEngine implements PlayerEngine {
     if (buffer.inMilliseconds >= 0) {
       _currentBuffer = buffer;
       _bufferStreamController?.add(_currentBuffer);
-      if ((buffer.inSeconds - _lastLoggedBufferSeconds).abs() >= 1 || buffer.inSeconds == 0) {
-        debugLog("[DEBUG-CACHE] MediaKit buffer (network): ${buffer.inSeconds}s / duration=${_currentDuration.inSeconds}s");
+      if ((buffer.inSeconds - _lastLoggedBufferSeconds).abs() >= 1 ||
+          buffer.inSeconds == 0) {
+        debugLog(
+            "[DEBUG-CACHE] MediaKit buffer (network): ${buffer.inSeconds}s / duration=${_currentDuration.inSeconds}s");
         _lastLoggedBufferSeconds = buffer.inSeconds;
       }
     }
@@ -147,8 +151,10 @@ class MediaKitPlayerEngine implements PlayerEngine {
       Map<String, String>? httpHeaders}) async {
     if (_isDisposed || _player == null) return;
 
-    LOGGER.i("[MediaKit] setSource START: path=$path, isNetwork=$isNetwork, hasHeaders=${httpHeaders != null}");
-    debugLog("[DEBUG-CACHE] MediaKit setSource: isNetwork=$isNetwork, path=$path");
+    LOGGER.i(
+        "[MediaKit] setSource START: path=$path, isNetwork=$isNetwork, hasHeaders=${httpHeaders != null}");
+    debugLog(
+        "[DEBUG-CACHE] MediaKit setSource: isNetwork=$isNetwork, path=$path");
 
     _isNetworkSource = isNetwork;
     _currentMediaPath = null;
@@ -178,8 +184,10 @@ class MediaKitPlayerEngine implements PlayerEngine {
 
     _currentDuration = _player!.state.duration;
     _currentBuffer = _player!.state.buffer;
-    LOGGER.i("[MediaKit] duration after open: ${_currentDuration.inMilliseconds}ms");
-    debugLog("[DEBUG-CACHE] MediaKit setSource DONE: duration=${_currentDuration.inSeconds}s, buffer=${_currentBuffer.inSeconds}s");
+    LOGGER.i(
+        "[MediaKit] duration after open: ${_currentDuration.inMilliseconds}ms");
+    debugLog(
+        "[DEBUG-CACHE] MediaKit setSource DONE: duration=${_currentDuration.inSeconds}s, buffer=${_currentBuffer.inSeconds}s");
     LOGGER.i("[MediaKit] setSource DONE");
   }
 
@@ -256,7 +264,8 @@ class MediaKitPlayerEngine implements PlayerEngine {
     // 本地文件：buffer 直接返回 duration（无需"缓冲"的概念）
     // 绕过 stream 时序问题，确保 UI 立即看到正确的 buffer 值
     if (!_isNetworkSource && _currentDuration.inMilliseconds > 0) {
-      debugLog("[DEBUG-CACHE] buffer getter: local file, returning duration=${_currentDuration.inSeconds}s");
+      debugLog(
+          "[DEBUG-CACHE] buffer getter: local file, returning duration=${_currentDuration.inSeconds}s");
       return _currentDuration;
     }
     final b = _currentBuffer;

@@ -16,7 +16,8 @@ import 'package:coriander_player/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassDialog;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    hide GlassDialog;
 import 'package:material_symbols_icons/symbols.dart';
 
 typedef ContentBuilder<T> = Widget Function(BuildContext context, T item,
@@ -226,7 +227,8 @@ class _UniPageState<T> extends State<UniPage<T>> {
               PlatformDispatcher.instance.views.first.devicePixelRatio;
           final width = renderObject.size.width - 32;
           final crossAxisCount = (width * ratio / 300).floor();
-          final offset = ((_pinnedCount + targetAt) ~/ crossAxisCount) * (64.0 + 8.0);
+          final offset =
+              ((_pinnedCount + targetAt) ~/ crossAxisCount) * (64.0 + 8.0);
           scrollController.jumpTo(offset);
         }
       }
@@ -457,8 +459,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppProgressBar(
-                    value: total > 0 ? completed / total : 0),
+                AppProgressBar(value: total > 0 ? completed / total : 0),
                 const SizedBox(height: 12),
                 Text("已完成 $completed / $total"),
               ],
@@ -537,7 +538,10 @@ class _UniPageState<T> extends State<UniPage<T>> {
             itemCount: playlists.length,
             separatorBuilder: (_, __) => Divider(
               height: 1,
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.08),
             ),
             itemBuilder: (ctx, i) {
               final playlist = playlists[i];
@@ -738,8 +742,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
         menuItems: glassMenuItems,
         body: body,
         showBackButton: widget.showBackButton,
-        showSettingsButton:
-            widget.showSettingsButton && !isInMultiSelectView,
+        showSettingsButton: widget.showSettingsButton && !isInMultiSelectView,
         isSelectionMode: isInMultiSelectView,
         selectionCount: multiSelectController?.selected.length ?? 0,
         isAllSelected: isAllSelected,
@@ -774,8 +777,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 96.0),
                   itemCount: _totalItemCount,
-                  separatorBuilder: (context, i) =>
-                      const SizedBox(height: 6.0),
+                  separatorBuilder: (context, i) => const SizedBox(height: 6.0),
                   itemBuilder: (context, i) {
                     if (i < _pinnedCount) {
                       return widget.contentBuilder(
@@ -878,7 +880,8 @@ class _GlassPlaylistTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(Symbols.chevron_right, size: 18, color: scheme.onSurfaceVariant),
+              Icon(Symbols.chevron_right,
+                  size: 18, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

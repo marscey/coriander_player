@@ -165,7 +165,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
             onPressed: () => Navigator.pop(context, false),
             style: IconButton.styleFrom(
               minimumSize: const Size(40, 40),
-              backgroundColor: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+              backgroundColor:
+                  scheme.surfaceContainerHighest.withValues(alpha: 0.7),
             ),
           ),
           title: Text(widget.autoSearch ? "刮削元数据" : "编辑标签"),

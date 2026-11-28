@@ -52,14 +52,8 @@ class PageScaffold extends StatelessWidget {
 
       if (actions.isEmpty) {
         rowChildren = subtitle == null
-            ? [
-                if (backBtn != null) backBtn,
-                onlyTitle(scheme)
-              ]
-            : [
-                if (backBtn != null) backBtn,
-                withSubtitle(scheme)
-              ];
+            ? [if (backBtn != null) backBtn, onlyTitle(scheme)]
+            : [if (backBtn != null) backBtn, withSubtitle(scheme)];
       } else {
         switch (screenType) {
           case ScreenType.small:

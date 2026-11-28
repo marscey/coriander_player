@@ -116,7 +116,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
   }
 
   void _onSearchFocusChanged() {
-    if (!_searchFocusNode.hasFocus && _searchController.text.isEmpty && _isSearching) {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
       setState(() {
         _isSearching = false;
       });
@@ -306,8 +308,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
+        backgroundColor: Colors.transparent,
+        body: Stack(
           children: [
             Positioned.fill(child: buildGlassBackground(scheme)),
             Positioned.fill(
@@ -322,47 +324,48 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(
-                        child: CupertinoActivityIndicator(),
-                      );
-                    }
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          '错误: ${snapshot.error}',
-                          style: TextStyle(color: scheme.onSurface),
-                        ),
-                      );
-                    }
-                    final files = snapshot.data ?? [];
-                    _currentFiles = files;
-                    if (widget.locateToPath != null &&
-                        !_hasScrolledToLocate) {
-                      _hasScrolledToLocate = true;
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        _scrollToPath(widget.locateToPath!);
-                      });
-                    }
-                    return _buildContent(files, connection, folderName);
-                  },
+                          child: CupertinoActivityIndicator(),
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return Center(
+                          child: Text(
+                            '错误: ${snapshot.error}',
+                            style: TextStyle(color: scheme.onSurface),
+                          ),
+                        );
+                      }
+                      final files = snapshot.data ?? [];
+                      _currentFiles = files;
+                      if (widget.locateToPath != null &&
+                          !_hasScrolledToLocate) {
+                        _hasScrolledToLocate = true;
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          _scrollToPath(widget.locateToPath!);
+                        });
+                      }
+                      return _buildContent(files, connection, folderName);
+                    },
+                  ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ValueListenableBuilder<double>(
-              valueListenable: _scrollNotifier,
-              builder: (context, pixels, child) {
-                final thickness = _glassThickness(pixels);
-                return _buildFloatingPillNavBar(connection, scheme, thickness, pixels);
-              },
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ValueListenableBuilder<double>(
+                valueListenable: _scrollNotifier,
+                builder: (context, pixels, child) {
+                  final thickness = _glassThickness(pixels);
+                  return _buildFloatingPillNavBar(
+                      connection, scheme, thickness, pixels);
+                },
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -399,8 +402,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
   /// 滚动动画：
   /// - progress=0（顶部）：胶囊单行，显示上级面包屑路径（不重复大标题）
   /// - progress=1（滚动后）：胶囊两行，当前目录标题淡入，面包屑变副标题
-  Widget _buildFloatingPillNavBar(
-      CloudConnection connection, ColorScheme scheme, double thickness, double scrollPixels) {
+  Widget _buildFloatingPillNavBar(CloudConnection connection,
+      ColorScheme scheme, double thickness, double scrollPixels) {
     final canPop = context.canPop();
     final folderName = _currentPath.isEmpty
         ? (connection.displayName ?? connection.name)
@@ -445,7 +448,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                       )
                     : (canPop
                         ? GlassButton(
-                            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                            icon:
+                                const Icon(Icons.arrow_back_ios_new, size: 18),
                             iconSize: 18,
                             width: 44,
                             height: 44,
@@ -479,7 +483,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                       vertical: 4.0 + 3.0 * progress,
                     ),
                     height: pillHeight,
-                    child: _buildPillContent(scheme, progress, parentPath, folderName),
+                    child: _buildPillContent(
+                        scheme, progress, parentPath, folderName),
                   ),
                 ),
               ),
@@ -500,8 +505,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
   }
 
   /// 胶囊内容：多选模式 / 搜索模式 / 正常标题模式
-  Widget _buildPillContent(
-      ColorScheme scheme, double progress, String parentPath, String folderName) {
+  Widget _buildPillContent(ColorScheme scheme, double progress,
+      String parentPath, String folderName) {
     if (_isSelectionMode) {
       return _buildSelectionBarContent(scheme);
     }
@@ -706,9 +711,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       GlassMenuItem(
         title: _viewMode == FileViewMode.list ? '网格视图' : '列表视图',
         icon: Icon(
-          _viewMode == FileViewMode.list
-              ? Symbols.grid_view
-              : Symbols.list,
+          _viewMode == FileViewMode.list ? Symbols.grid_view : Symbols.list,
           size: 20,
         ),
         onTap: () {
@@ -785,8 +788,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         title: '播放全部',
         icon: const Icon(Symbols.play_arrow, size: 20),
         onTap: () {
-          final audioFiles =
-              _currentFiles.where((f) => f.isAudioFile).toList();
+          final audioFiles = _currentFiles.where((f) => f.isAudioFile).toList();
           _playAll(audioFiles);
         },
       ),
@@ -823,16 +825,13 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         color: scheme.outline.withValues(alpha: 0.5),
       ),
       GlassMenuItem(
-        title: hasSelection
-            ? '扫描 $selectedCount 项到音乐库'
-            : '扫描当前目录到音乐库',
+        title: hasSelection ? '扫描 $selectedCount 项到音乐库' : '扫描当前目录到音乐库',
         icon: const Icon(Symbols.library_music, size: 20),
-        onTap: hasSelection ? _addSelectedToLibrary : _scanCurrentFolderToLibrary,
+        onTap:
+            hasSelection ? _addSelectedToLibrary : _scanCurrentFolderToLibrary,
       ),
       GlassMenuItem(
-        title: hasSelection
-            ? '添加 $selectedCount 项到播放列表'
-            : '添加全部到播放列表',
+        title: hasSelection ? '添加 $selectedCount 项到播放列表' : '添加全部到播放列表',
         icon: const Icon(Symbols.playlist_add, size: 20),
         onTap: () {
           final files = _getSelectedFiles();
@@ -863,8 +862,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     });
   }
 
-  Widget _buildContent(
-      List<webdav.WebDavFile> files, CloudConnection connection, String folderName) {
+  Widget _buildContent(List<webdav.WebDavFile> files,
+      CloudConnection connection, String folderName) {
     final filtered = _filterFiles(files);
     final sorted = _sortFiles(filtered);
     final audioFiles = files.where((f) => f.isAudioFile).toList();
@@ -1075,9 +1074,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         decoration: BoxDecoration(
           color: scheme.surface.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
-          border: isSelected
-              ? Border.all(color: scheme.primary, width: 1.5)
-              : null,
+          border:
+              isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
         ),
         child: SizedBox(
           height: 52,
@@ -1113,7 +1111,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     children: [
                       AutoScrollText(
                         text: file.name,
-                        style: TextStyle(fontSize: 15, color: nameColor, height: 1.2),
+                        style: TextStyle(
+                            fontSize: 15, color: nameColor, height: 1.2),
                         scrollSpeed: AppSettings.instance.marqueeSpeed,
                       ),
                       Padding(
@@ -1192,7 +1191,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       return SizedBox(
         width: iconSize,
         height: iconSize,
-        child: Icon(CupertinoIcons.doc, size: 32, color: scheme.onSurfaceVariant),
+        child:
+            Icon(CupertinoIcons.doc, size: 32, color: scheme.onSurfaceVariant),
       );
     }
   }
@@ -1362,9 +1362,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         decoration: BoxDecoration(
           color: scheme.surface.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
-          border: isSelected
-              ? Border.all(color: scheme.primary, width: 1.5)
-              : null,
+          border:
+              isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
         ),
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -1423,7 +1422,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
-        child: Icon(Icons.image, size: size * 0.5, color: scheme.onSurfaceVariant),
+        child:
+            Icon(Icons.image, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     final imageUrl = service.getFileUrl(file.path);
@@ -1561,8 +1561,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _playAudio(webdav.WebDavFile file,
-      List<webdav.WebDavFile> currentAudioFiles) async {
+  Future<void> _playAudio(
+      webdav.WebDavFile file, List<webdav.WebDavFile> currentAudioFiles) async {
     final manager = context.read<CloudServiceManager>();
     final service = manager.getService(widget.connectionId);
     if (service != null) {
@@ -1724,7 +1724,10 @@ class _MarqueeTextState extends State<_MarqueeText>
   @override
   void didUpdateWidget(covariant _MarqueeText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text || oldWidget.style != widget.style || oldWidget.enabled != widget.enabled || oldWidget.speed != widget.speed) {
+    if (oldWidget.text != widget.text ||
+        oldWidget.style != widget.style ||
+        oldWidget.enabled != widget.enabled ||
+        oldWidget.speed != widget.speed) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkOverflow());
     }
   }
@@ -1778,9 +1781,8 @@ class _MarqueeTextState extends State<_MarqueeText>
     final gap = 40.0;
     return ClipRect(
       child: SizedBox(
-        height: widget.style.fontSize != null
-            ? widget.style.fontSize! * 1.4
-            : null,
+        height:
+            widget.style.fontSize != null ? widget.style.fontSize! * 1.4 : null,
         child: AnimatedBuilder(
           animation: _ctrl,
           builder: (context, _) {
@@ -1972,7 +1974,8 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                       enabled: AppSettings.instance.marqueeEnabled,
                       speed: AppSettings.instance.marqueeSpeed,
                     ),
-                    if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
+                    if (widget.subtitle != null &&
+                        widget.subtitle!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         widget.subtitle!,
@@ -1984,11 +1987,14 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    if (widget.actionButtons != null && widget.actionButtons!.isNotEmpty) ...[
+                    if (widget.actionButtons != null &&
+                        widget.actionButtons!.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       Row(
                         children: [
-                          for (int i = 0; i < widget.actionButtons!.length; i++) ...[
+                          for (int i = 0;
+                              i < widget.actionButtons!.length;
+                              i++) ...[
                             Expanded(child: widget.actionButtons![i]),
                             if (i < widget.actionButtons!.length - 1)
                               const SizedBox(width: 14),

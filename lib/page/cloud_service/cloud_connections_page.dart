@@ -69,15 +69,13 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
     return Consumer<CloudServiceManager>(
       builder: (context, manager, child) {
         final connections = manager.connections;
-        final subtitle = connections.isEmpty
-            ? null
-            : "${connections.length} 个连接";
+        final subtitle =
+            connections.isEmpty ? null : "${connections.length} 个连接";
 
         final useGlass = AppPreference.instance.glassActive;
 
-        final tileList = connections
-            .map((c) => _buildConnectionTile(c))
-            .toList();
+        final tileList =
+            connections.map((c) => _buildConnectionTile(c)).toList();
 
         if (useGlass) {
           // Glass 模式菜单项
@@ -113,7 +111,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 140.0),
+                      padding:
+                          const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 140.0),
                       child: _buildEmptyState(),
                     ),
                   ),
@@ -196,12 +195,10 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
       onTap: () {
         context.push('${app_paths.CLOUD_BROWSER_PAGE}/${connection.id}');
       },
-      iconBackgroundColor: isPlaying
-          ? Theme.of(context).colorScheme.primaryContainer
-          : null,
-      iconColor: isPlaying
-          ? Theme.of(context).colorScheme.onPrimaryContainer
-          : null,
+      iconBackgroundColor:
+          isPlaying ? Theme.of(context).colorScheme.primaryContainer : null,
+      iconColor:
+          isPlaying ? Theme.of(context).colorScheme.onPrimaryContainer : null,
       trailing: PopupMenuButton(
         itemBuilder: (context) => [
           const PopupMenuItem(
@@ -252,7 +249,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
     }
   }
 
-  void _handleConnectionAction(CloudConnection connection, String action) async {
+  void _handleConnectionAction(
+      CloudConnection connection, String action) async {
     switch (action) {
       case 'edit':
         _showEditConnectionDialog(connection);
@@ -341,7 +339,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   }
 
   Future<void> _testConnection(CloudConnection connection) async {
-    final service = context.read<CloudServiceManager>().getService(connection.id);
+    final service =
+        context.read<CloudServiceManager>().getService(connection.id);
     if (service == null) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

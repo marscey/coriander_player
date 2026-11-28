@@ -53,149 +53,157 @@ class _AudiosPageState extends State<AudiosPage> {
     return ListenableBuilder(
       listenable: AudioLibrary.instance,
       builder: (context, _) {
-        final contentList = List<Audio>.from(AudioLibrary.instance.audioCollection);
+        final contentList =
+            List<Audio>.from(AudioLibrary.instance.audioCollection);
         return UniPage<Audio>(
-      pref: AppPreference.instance.audiosPagePref,
-      title: "音乐库",
-      subtitle: "${contentList.length} 首乐曲",
-      contentList: contentList,
-      contentBuilder: (context, item, i, multiSelectController) => AudioTile(
-        audioIndex: i,
-        playlist: contentList,
-        focus: item == widget.locateTo,
-        multiSelectController: multiSelectController,
-      ),
-      enableShufflePlay: true,
-      enableSortMethod: true,
-      enableSortOrder: true,
-      enableContentViewSwitch: true,
-      locateTo: widget.locateTo,
-      multiSelectController: _multiSelectController,
-      showBackButton: false,
-      showSettingsButton: true,
-      emptyStateBuilder: (context) => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Symbols.library_music, size: 64, color: Theme.of(context).colorScheme.outline),
-            const SizedBox(height: 16),
-            Text('音乐库为空', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 8),
-            Text('从云服务扫描音频或添加本地文件夹', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
-          ],
-        ),
-      ),
-      multiSelectViewActions: [
-        BatchScrapeMetadata(multiSelectController: _multiSelectController),
-        AddAllToPlaylist(multiSelectController: _multiSelectController),
-        RemoveFromLibrary(multiSelectController: _multiSelectController),
-        MultiSelectSelectOrClearAll(
-          multiSelectController: _multiSelectController,
+          pref: AppPreference.instance.audiosPagePref,
+          title: "音乐库",
+          subtitle: "${contentList.length} 首乐曲",
           contentList: contentList,
-        ),
-        MultiSelectExit(multiSelectController: _multiSelectController),
-      ],
-      primaryAction: ListenableBuilder(
-        listenable: PlayService.instance.playbackService,
-        builder: (context, _) => LocatePlayingButton(
-          hasPlayingAudio: _hasPlayingAudioInLibrary,
-          onLocate: () {
-            final nowPlaying =
-                PlayService.instance.playbackService.nowPlaying;
-            if (nowPlaying == null) return;
-            // 通过 push 带上 locateTo 参数，让 UniPage 自动滚动
-            context.push('/audios', extra: nowPlaying);
-          },
-        ),
-      ),
-      glassMenuItems: [
-        if (_hasPlayingAudioInLibrary) ...[
-          GlassMenuItem(
-            title: '定位播放文件',
-            icon: const Icon(Icons.my_location, size: 20),
-            onTap: () {
-              final nowPlaying =
-                  PlayService.instance.playbackService.nowPlaying;
-              if (nowPlaying == null) return;
-              context.push('/audios', extra: nowPlaying);
-            },
+          contentBuilder: (context, item, i, multiSelectController) =>
+              AudioTile(
+            audioIndex: i,
+            playlist: contentList,
+            focus: item == widget.locateTo,
+            multiSelectController: multiSelectController,
           ),
-          const GlassMenuDivider(),
-        ],
-      ],
-      sortMethods: [
-        SortMethodDesc(
-          icon: Symbols.title,
-          name: "标题",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.title.localeCompareTo(b.title));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.title.localeCompareTo(a.title));
-                break;
-            }
-          },
-        ),
-        SortMethodDesc(
-          icon: Symbols.artist,
-          name: "艺术家",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.artist.localeCompareTo(b.artist));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.artist.localeCompareTo(a.artist));
-                break;
-            }
-          },
-        ),
-        SortMethodDesc(
-          icon: Symbols.album,
-          name: "专辑",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.album.localeCompareTo(b.album));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.album.localeCompareTo(b.album));
-                break;
-            }
-          },
-        ),
-        SortMethodDesc(
-          icon: Symbols.add,
-          name: "创建时间",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.created.compareTo(b.created));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => a.created.compareTo(b.created));
-                break;
-            }
-          },
-        ),
-        SortMethodDesc(
-          icon: Symbols.edit,
-          name: "修改时间",
-          method: (list, order) {
-            switch (order) {
-              case SortOrder.ascending:
-                list.sort((a, b) => a.modified.compareTo(b.modified));
-                break;
-              case SortOrder.decending:
-                list.sort((a, b) => b.modified.compareTo(b.modified));
-                break;
-            }
-          },
-        ),
-      ],
-    );
+          enableShufflePlay: true,
+          enableSortMethod: true,
+          enableSortOrder: true,
+          enableContentViewSwitch: true,
+          locateTo: widget.locateTo,
+          multiSelectController: _multiSelectController,
+          showBackButton: false,
+          showSettingsButton: true,
+          emptyStateBuilder: (context) => Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Symbols.library_music,
+                    size: 64, color: Theme.of(context).colorScheme.outline),
+                const SizedBox(height: 16),
+                Text('音乐库为空',
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 8),
+                Text('从云服务扫描音频或添加本地文件夹',
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 13)),
+              ],
+            ),
+          ),
+          multiSelectViewActions: [
+            BatchScrapeMetadata(multiSelectController: _multiSelectController),
+            AddAllToPlaylist(multiSelectController: _multiSelectController),
+            RemoveFromLibrary(multiSelectController: _multiSelectController),
+            MultiSelectSelectOrClearAll(
+              multiSelectController: _multiSelectController,
+              contentList: contentList,
+            ),
+            MultiSelectExit(multiSelectController: _multiSelectController),
+          ],
+          primaryAction: ListenableBuilder(
+            listenable: PlayService.instance.playbackService,
+            builder: (context, _) => LocatePlayingButton(
+              hasPlayingAudio: _hasPlayingAudioInLibrary,
+              onLocate: () {
+                final nowPlaying =
+                    PlayService.instance.playbackService.nowPlaying;
+                if (nowPlaying == null) return;
+                // 通过 push 带上 locateTo 参数，让 UniPage 自动滚动
+                context.push('/audios', extra: nowPlaying);
+              },
+            ),
+          ),
+          glassMenuItems: [
+            if (_hasPlayingAudioInLibrary) ...[
+              GlassMenuItem(
+                title: '定位播放文件',
+                icon: const Icon(Icons.my_location, size: 20),
+                onTap: () {
+                  final nowPlaying =
+                      PlayService.instance.playbackService.nowPlaying;
+                  if (nowPlaying == null) return;
+                  context.push('/audios', extra: nowPlaying);
+                },
+              ),
+              const GlassMenuDivider(),
+            ],
+          ],
+          sortMethods: [
+            SortMethodDesc(
+              icon: Symbols.title,
+              name: "标题",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.title.localeCompareTo(b.title));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => b.title.localeCompareTo(a.title));
+                    break;
+                }
+              },
+            ),
+            SortMethodDesc(
+              icon: Symbols.artist,
+              name: "艺术家",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.artist.localeCompareTo(b.artist));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => b.artist.localeCompareTo(a.artist));
+                    break;
+                }
+              },
+            ),
+            SortMethodDesc(
+              icon: Symbols.album,
+              name: "专辑",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.album.localeCompareTo(b.album));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => b.album.localeCompareTo(b.album));
+                    break;
+                }
+              },
+            ),
+            SortMethodDesc(
+              icon: Symbols.add,
+              name: "创建时间",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.created.compareTo(b.created));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => a.created.compareTo(b.created));
+                    break;
+                }
+              },
+            ),
+            SortMethodDesc(
+              icon: Symbols.edit,
+              name: "修改时间",
+              method: (list, order) {
+                switch (order) {
+                  case SortOrder.ascending:
+                    list.sort((a, b) => a.modified.compareTo(b.modified));
+                    break;
+                  case SortOrder.decending:
+                    list.sort((a, b) => b.modified.compareTo(b.modified));
+                    break;
+                }
+              },
+            ),
+          ],
+        );
       },
     );
   }

@@ -301,8 +301,8 @@ class PlaybackService extends ChangeNotifier {
       _player.positionStream.map((duration) => duration.inSeconds.toDouble());
 
   /// 毫秒级精度的播放位置流（用于逐字歌词渲染等需要高精度的场景）
-  Stream<double> get positionMsStream =>
-      _player.positionStream.map((duration) => duration.inMilliseconds.toDouble());
+  Stream<double> get positionMsStream => _player.positionStream
+      .map((duration) => duration.inMilliseconds.toDouble());
 
   Stream<double> get bufferStream =>
       _player.bufferStream.map((duration) => duration.inSeconds.toDouble());
@@ -337,7 +337,8 @@ class PlaybackService extends ChangeNotifier {
       if (isCloud && _supportsStreamingForCloud()) {
         final cachedPath =
             CloudCacheManager.instance.getCachedFilePath(nowPlaying!.path);
-        debugLog("[DEBUG-CACHE] _loadAndPlay: path=${nowPlaying!.path}, isCloud=$isCloud, cachedPath=$cachedPath");
+        debugLog(
+            "[DEBUG-CACHE] _loadAndPlay: path=${nowPlaying!.path}, isCloud=$isCloud, cachedPath=$cachedPath");
         if (cachedPath != null) {
           debugLog("[DEBUG-CACHE] cache HIT, using local file: $cachedPath");
           LOGGER.i("[_loadAndPlay] using cached file: $cachedPath");
@@ -345,7 +346,8 @@ class PlaybackService extends ChangeNotifier {
           await _player.setSource(cachedPath, isNetwork: false);
         } else {
           debugLog("[DEBUG-CACHE] cache MISS, streaming + background caching");
-          LOGGER.i("[_loadAndPlay] no cache found, streaming + background caching");
+          LOGGER.i(
+              "[_loadAndPlay] no cache found, streaming + background caching");
           try {
             final resolved =
                 await CloudAudioPlayer.resolveStreamingUrl(nowPlaying!.path);
@@ -357,7 +359,8 @@ class PlaybackService extends ChangeNotifier {
               httpHeaders: resolved.headers,
             );
             _cacheStreamInBackground(
-                nowPlaying!.path, resolved.url, resolved.headers);
+                nowPlaying!.path, resolved.url, resolved.headers,
+                scope: _cloudCacheScope(nowPlaying!.connectionId));
           } catch (e) {
             LOGGER.e("[_loadAndPlay] resolve streaming URL failed: $e");
             showTextOnSnackBar('云音频播放失败: $e');
@@ -391,7 +394,8 @@ class PlaybackService extends ChangeNotifier {
 
       // 如果是恢复播放，等待音频加载完成后 seek 到保存的位置，再播放
       if (_isRestoredPlayback && _restoredPositionSeconds != null) {
-        LOGGER.i("[_loadAndPlay] Restored: waiting for duration then seek to ${_restoredPositionSeconds}s");
+        LOGGER.i(
+            "[_loadAndPlay] Restored: waiting for duration then seek to ${_restoredPositionSeconds}s");
 
         // 等待 duration 变成非零（音频加载完成）
         int waitCount = 0;
@@ -401,14 +405,17 @@ class PlaybackService extends ChangeNotifier {
           if (gen != _loadPlayGeneration) return;
           waitCount++;
         }
-        LOGGER.i("[_loadAndPlay] Restored: duration ready after ${waitCount * 100}ms, length=${length}s");
+        LOGGER.i(
+            "[_loadAndPlay] Restored: duration ready after ${waitCount * 100}ms, length=${length}s");
 
         if (gen != _loadPlayGeneration) return;
         if (length > 0) {
           await _player.seek(Duration(seconds: _restoredPositionSeconds!));
-          LOGGER.i("[_loadAndPlay] Restored: seeked to ${_restoredPositionSeconds}s");
+          LOGGER.i(
+              "[_loadAndPlay] Restored: seeked to ${_restoredPositionSeconds}s");
         } else {
-          LOGGER.w("[_loadAndPlay] Restored: duration still 0 after 5s, skipping seek");
+          LOGGER.w(
+              "[_loadAndPlay] Restored: duration still 0 after 5s, skipping seek");
         }
 
         if (gen != _loadPlayGeneration) return;
@@ -595,7 +602,8 @@ class PlaybackService extends ChangeNotifier {
             final audioId =
                 await MetadataService.instance.computeAudioId(audio);
             if (audioId != null) {
-              await MediaCache.instance.saveCover(audioId, coverBytes);
+              await MediaCache.instance
+                  .saveCover(audioId, coverBytes, audio: audio);
             }
           } catch (e) {
             LOGGER.e("[autoScrape] Failed to save cover to MediaCache: $e");
@@ -721,8 +729,23 @@ class PlaybackService extends ChangeNotifier {
     return engineType == PlayerEngineType.mediaKit;
   }
 
+  /// 云缓存目录作用域：<网盘类型>/<连接名>
+  /// 这样同一相对路径在不同连接下不会互相覆盖，缓存目录本身也是一棵可读的树。
+  String _cloudCacheScope(String? connectionId) {
+    try {
+      final connections = CloudServiceManager.instance.connections;
+      for (final conn in connections) {
+        if (conn.id == connectionId) {
+          return '${conn.type.name}/${conn.name}';
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
   void _cacheStreamInBackground(
-      String webdavPath, String streamingUrl, Map<String, String>? headers) {
+      String webdavPath, String streamingUrl, Map<String, String>? headers,
+      {String? scope}) {
     () async {
       final client = HttpClient();
       client.autoUncompress = false;
@@ -741,6 +764,7 @@ class PlaybackService extends ChangeNotifier {
             webdavPath,
             response,
             originalName: originalName,
+            scope: scope,
           );
           debugLog("[DEBUG-CACHE] background cache COMPLETED: $webdavPath");
 
@@ -789,7 +813,8 @@ class PlaybackService extends ChangeNotifier {
         try {
           final audioId = await MetadataService.instance.computeAudioId(np);
           if (audioId != null) {
-            await MediaCache.instance.saveCover(audioId, pic, mimeType: 'image/png');
+            await MediaCache.instance
+                .saveCover(audioId, pic, mimeType: 'image/png', audio: np);
             await MetadataStore.instance.updateCoverSource(audioId, 'embedded');
           }
         } catch (_) {}
@@ -1000,11 +1025,13 @@ class PlaybackService extends ChangeNotifier {
       if (_restoredPositionSeconds != null) {
         // 重入保护：异步加载期间忽略重复点击
         if (_isStartingFromRestored) {
-          LOGGER.i("[start] Already starting from restored state, ignoring duplicate click");
+          LOGGER.i(
+              "[start] Already starting from restored state, ignoring duplicate click");
           return;
         }
         _isStartingFromRestored = true;
-        LOGGER.i("[start] Restored playback: loading audio at position ${_restoredPositionSeconds}s, _isRestoredPlayback=$_isRestoredPlayback");
+        LOGGER.i(
+            "[start] Restored playback: loading audio at position ${_restoredPositionSeconds}s, _isRestoredPlayback=$_isRestoredPlayback");
         _isRestoredPlayback = true;
         final index = _playlistIndex ?? 0;
         // 必须 await，否则 seek 可能在加载完成前就检查了
@@ -1025,7 +1052,8 @@ class PlaybackService extends ChangeNotifier {
       // 回退：播放器没有加载音频源时（如之前恢复加载失败），
       // 直接 _player.play() 会静默失败，需要走 _loadAndPlay 重新加载
       if (length <= 0) {
-        LOGGER.i("[start] No source loaded (length=$length), reloading audio via _loadAndPlay");
+        LOGGER.i(
+            "[start] No source loaded (length=$length), reloading audio via _loadAndPlay");
         if (_isStartingFromRestored) {
           LOGGER.i("[start] Already starting, ignoring duplicate click");
           return;
@@ -1145,7 +1173,9 @@ class PlaybackService extends ChangeNotifier {
     // 时长：优先用播放器的真实时长，其次用 Audio 对象的 duration
     final dur = length > 0
         ? length.floor()
-        : (nowPlaying!.duration > 0 ? nowPlaying!.duration : _restoredDurationSeconds ?? 0);
+        : (nowPlaying!.duration > 0
+            ? nowPlaying!.duration
+            : _restoredDurationSeconds ?? 0);
     await PlaybackStateService.instance.save(
       playlist: entries,
       currentIndex: index,
@@ -1175,7 +1205,8 @@ class PlaybackService extends ChangeNotifier {
       LOGGER.i("[restorePlaybackState] No saved state found");
       return;
     }
-    LOGGER.i("[restorePlaybackState] Loaded state: index=${state.currentIndex}, position=${state.positionSeconds}s, playlist.length=${state.playlist.length}");
+    LOGGER.i(
+        "[restorePlaybackState] Loaded state: index=${state.currentIndex}, position=${state.positionSeconds}s, playlist.length=${state.playlist.length}");
 
     final allAudios = AudioLibrary.instance.audioCollection;
     final restoredPlaylist = <Audio>[];
@@ -1193,7 +1224,8 @@ class PlaybackService extends ChangeNotifier {
       }
       // 音乐库中找不到：如果有 connectionId，说明是未入库的云音频，重建 Audio 对象
       if (entry.connectionId != null && entry.connectionId!.isNotEmpty) {
-        final rebuilt = await _rebuildCloudAudio(entry.path, entry.connectionId!);
+        final rebuilt =
+            await _rebuildCloudAudio(entry.path, entry.connectionId!);
         if (rebuilt != null) {
           restoredPlaylist.add(rebuilt);
         }
@@ -1209,13 +1241,15 @@ class PlaybackService extends ChangeNotifier {
     _playlistBackup = List.from(restoredPlaylist);
 
     // 调整索引：如果保存的索引超出恢复后的列表范围，取最后一首
-    final restoredIndex = state.currentIndex.clamp(0, restoredPlaylist.length - 1);
+    final restoredIndex =
+        state.currentIndex.clamp(0, restoredPlaylist.length - 1);
     _playlistIndex = restoredIndex;
     nowPlaying = restoredPlaylist[restoredIndex];
 
     // 恢复播放进度（但不播放，等用户点击播放时再 seek）
     _restoredPositionSeconds = state.positionSeconds;
-    _restoredDurationSeconds = state.durationSeconds > 0 ? state.durationSeconds : null;
+    _restoredDurationSeconds =
+        state.durationSeconds > 0 ? state.durationSeconds : null;
     _isRestoredState = true;
 
     notifyListeners();
@@ -1225,14 +1259,16 @@ class PlaybackService extends ChangeNotifier {
   ///
   /// 从文件名解析标题/艺术家，注册 path → service 映射，
   /// 后续播放时通过 CloudAudioPlayer.resolveStreamingUrl 解析流地址。
-  Future<Audio?> _rebuildCloudAudio(String webdavPath, String connectionId) async {
+  Future<Audio?> _rebuildCloudAudio(
+      String webdavPath, String connectionId) async {
     try {
       final manager = CloudServiceManager.instance;
       // 等待 CloudServiceManager 加载完成（确保 getService 可用）
       await manager.ready;
       final service = manager.getService(connectionId);
       if (service == null) {
-        LOGGER.w("[restorePlaybackState] service not found for connectionId=$connectionId, path=$webdavPath");
+        LOGGER.w(
+            "[restorePlaybackState] service not found for connectionId=$connectionId, path=$webdavPath");
         return null;
       }
       // 注册 path → service 映射，播放时需要
@@ -1258,10 +1294,12 @@ class PlaybackService extends ChangeNotifier {
         'Cloud',
         connectionId: connectionId,
       );
-      LOGGER.i("[restorePlaybackState] rebuilt cloud audio: ${parsed.title} ($webdavPath)");
+      LOGGER.i(
+          "[restorePlaybackState] rebuilt cloud audio: ${parsed.title} ($webdavPath)");
       return audio;
     } catch (e) {
-      LOGGER.w("[restorePlaybackState] failed to rebuild cloud audio: $webdavPath - $e");
+      LOGGER.w(
+          "[restorePlaybackState] failed to rebuild cloud audio: $webdavPath - $e");
       return null;
     }
   }
@@ -1328,9 +1366,8 @@ class PlaybackService extends ChangeNotifier {
 
     // 自动跳到下一首：仅当列表里还存在其他可用音频时才跳，
     // 否则会在"全部不可用"时反复失败、无限重试并让 SnackBar 常驻
-    final playable = playlist.value
-        .where((a) => !unavailablePaths.contains(a.path))
-        .length;
+    final playable =
+        playlist.value.where((a) => !unavailablePaths.contains(a.path)).length;
     if (playlist.value.length > 1 && playable > 0) {
       nextAudio();
     } else {

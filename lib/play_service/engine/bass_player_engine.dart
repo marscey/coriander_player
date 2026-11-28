@@ -69,8 +69,8 @@ class BassPlayerEngine implements PlayerEngine {
   Stream<PlayerState> get playerStateStream => _player.playerStateStream;
 
   @override
-  Stream<Duration> get positionStream =>
-      _player.positionStream.map((seconds) => Duration(seconds: seconds.toInt()));
+  Stream<Duration> get positionStream => _player.positionStream
+      .map((seconds) => Duration(seconds: seconds.toInt()));
 
   @override
   Stream<Duration> get bufferStream => _bufferStreamController.stream;

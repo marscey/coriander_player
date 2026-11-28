@@ -138,6 +138,7 @@ class DebugLogger {
   Future<void>? _initFuture;
   int _writesSinceCheck = 0;
   DateTime _lastAliveCheck = DateTime(2000);
+  DateTime _lastFlush = DateTime(2000);
 
   Future<void> init() => _initFuture ??= _init();
 
@@ -159,8 +160,14 @@ class DebugLogger {
     _memLogs.add(entry);
     if (_memLogs.length > _maxMemoryLines) _memLogs.removeAt(0);
 
-    final sink = _sink;
-    if (sink == null) return;
+    var sink = _sink;
+    if (sink == null) {
+      // 之前打开失败会让 sink 长期为 null，日志从此静默：
+      // 每次写入都尝试重开一次，失败就算了，不能阻塞调用方。
+      _openSink(now);
+      sink = _sink;
+      if (sink == null) return;
+    }
 
     final key = _dateKey(now);
     if (key != _dayKey) {
@@ -181,12 +188,19 @@ class DebugLogger {
       }
     }
     try {
-      _sink?.writeln(entry);
+      sink.writeln(entry);
+      // IOSink 是带缓冲的：不主动 flush 的话，进程被系统回收时日志会整段丢失。
+      // 这里按 400ms 节流 flush，既保证及时落盘，又不至于每条日志都做一次 syscall。
+      if (now.difference(_lastFlush) > const Duration(milliseconds: 400)) {
+        _lastFlush = now;
+        sink.flush();
+      }
     } catch (err) {
       stdout.writeln('[log] write failed: $err');
       _openSink(now);
       try {
         _sink?.writeln(entry);
+        _sink?.flush();
       } catch (_) {}
     }
   }
@@ -194,7 +208,8 @@ class DebugLogger {
   File get _currentFile {
     final dir = _dir;
     if (dir == null) throw StateError('日志目录未初始化');
-    return File(p.join(dir.path, 'app-${_dayKey ?? _dateKey(DateTime.now())}.log'));
+    return File(
+        p.join(dir.path, 'app-${_dayKey ?? _dateKey(DateTime.now())}.log'));
   }
 
   void _openSink(DateTime now) {
@@ -219,7 +234,8 @@ class DebugLogger {
     if (dir == null) return;
     try {
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      final file = File(p.join(dir.path, 'app-${_dayKey ?? _dateKey(now)}.log'));
+      final file =
+          File(p.join(dir.path, 'app-${_dayKey ?? _dateKey(now)}.log'));
       if (file.existsSync()) {
         // 文件在，但可能已被清空/替换（inode 变了），一并刷新 sink
         return;
@@ -292,4 +308,3 @@ class DebugLogger {
 void debugLog(String message) {
   LOGGER.d(message);
 }
-

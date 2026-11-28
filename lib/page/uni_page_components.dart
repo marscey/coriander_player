@@ -241,43 +241,43 @@ class AddAllToPlaylist extends StatelessWidget {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           ),
         ),
-      menuChildren: List.generate(
-        PlaylistManager.instance.allPlaylists.length,
-        (i) => MenuItemButton(
-          style: const ButtonStyle(
-            padding: WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 20),
+        menuChildren: List.generate(
+          PlaylistManager.instance.allPlaylists.length,
+          (i) => MenuItemButton(
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 20),
+              ),
             ),
+            onPressed: () {
+              final target = PlaylistManager.instance.allPlaylists[i];
+              PlaylistManager.instance.addAudiosToPlaylist(
+                target,
+                multiSelectController.selected,
+              );
+              showTextOnSnackBar(
+                "成功将${multiSelectController.selected.length}首添加到歌单「${target.name}」",
+              );
+            },
+            child: Text(PlaylistManager.instance.allPlaylists[i].name),
           ),
+        ),
+        builder: (context, controller, _) => FilledButton.icon(
           onPressed: () {
-            final target = PlaylistManager.instance.allPlaylists[i];
-            PlaylistManager.instance.addAudiosToPlaylist(
-              target,
-              multiSelectController.selected,
-            );
-            showTextOnSnackBar(
-              "成功将${multiSelectController.selected.length}首添加到歌单「${target.name}」",
-            );
+            if (controller.isOpen) {
+              controller.close();
+            } else {
+              controller.open();
+            }
           },
-          child: Text(PlaylistManager.instance.allPlaylists[i].name),
+          icon: const Icon(Symbols.add),
+          label: const Text("添加到歌单"),
+          style: const ButtonStyle(
+            fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
+          ),
         ),
       ),
-      builder: (context, controller, _) => FilledButton.icon(
-        onPressed: () {
-          if (controller.isOpen) {
-            controller.close();
-          } else {
-            controller.open();
-          }
-        },
-        icon: const Icon(Symbols.add),
-        label: const Text("添加到歌单"),
-        style: const ButtonStyle(
-          fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
-        ),
-      ),
-    ),
-  );
+    );
   }
 }
 
@@ -372,8 +372,7 @@ class BatchScrapeMetadata extends StatelessWidget {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppProgressBar(
-                    value: total > 0 ? completed / total : 0),
+                AppProgressBar(value: total > 0 ? completed / total : 0),
                 const SizedBox(height: 12),
                 Text("已完成 $completed / $total"),
               ],

@@ -11,7 +11,8 @@ import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassDialog;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    hide GlassDialog;
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 缓存类型枚举
@@ -33,13 +34,16 @@ class CacheManagementSettings extends StatelessWidget {
   const CacheManagementSettings({super.key});
 
   /// 加载所有缓存信息
-  static Future<(Map<CacheType, int>, Map<CacheType, int>)> loadCacheInfo() async {
+  static Future<(Map<CacheType, int>, Map<CacheType, int>)>
+      loadCacheInfo() async {
     final sizes = <CacheType, int>{};
     final counts = <CacheType, int>{};
 
     // 云音频缓存
-    sizes[CacheType.cloudAudio] = await CloudCacheManager.instance.getCacheSize();
-    counts[CacheType.cloudAudio] = await CloudCacheManager.instance.getCacheFileCount();
+    sizes[CacheType.cloudAudio] =
+        await CloudCacheManager.instance.getCacheSize();
+    counts[CacheType.cloudAudio] =
+        await CloudCacheManager.instance.getCacheFileCount();
 
     // 歌词缓存
     final lyricsDir = await MediaCache.instance.lyricsDir;
@@ -119,12 +123,14 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
   String _formatSize(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024 * 1024 * 1024)
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
   }
 
   Future<void> _refresh() async {
-    final (cacheSizes, cacheCounts) = await CacheManagementSettings.loadCacheInfo();
+    final (cacheSizes, cacheCounts) =
+        await CacheManagementSettings.loadCacheInfo();
     setState(() {
       // Update widget.cacheSizes and widget.cacheCounts indirectly by reloading
     });
@@ -307,10 +313,8 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
           const SizedBox(height: 8.0),
           _buildInfoRow("占用空间", _formatSize(size), scheme),
           const SizedBox(height: 12.0),
-
           _buildCacheLimitSelector(scheme, size, useGlass),
           const SizedBox(height: 16.0),
-
           Row(
             children: [
               Expanded(
@@ -332,12 +336,14 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                     : OutlinedButton.icon(
                         icon: const Icon(Symbols.delete, size: 18.0),
                         label: const Text('清空缓存'),
-                        onPressed: count == 0 || _clearing ? null : () async {
-                          setState(() => _clearing = true);
-                          await CloudCacheManager.instance.clearCache();
-                          await _refresh();
-                          if (mounted) setState(() => _clearing = false);
-                        },
+                        onPressed: count == 0 || _clearing
+                            ? null
+                            : () async {
+                                setState(() => _clearing = true);
+                                await CloudCacheManager.instance.clearCache();
+                                await _refresh();
+                                if (mounted) setState(() => _clearing = false);
+                              },
                       ),
               ),
             ],
@@ -402,7 +408,6 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               const SizedBox(height: 8.0),
               _buildInfoRow("占用空间", _formatSize(size), scheme),
               const SizedBox(height: 16.0),
-
               useGlass
                   ? _buildGlassActionButton(
                       scheme,
@@ -424,16 +429,18 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                   : OutlinedButton.icon(
                       icon: const Icon(Symbols.delete, size: 18.0),
                       label: const Text('清空歌词缓存'),
-                      onPressed: count == 0 || _clearing ? null : () async {
-                        setState(() => _clearing = true);
-                        final dir = await MediaCache.instance.lyricsDir;
-                        if (dir.existsSync()) {
-                          await dir.delete(recursive: true);
-                          dir.createSync(recursive: true);
-                        }
-                        await _refresh();
-                        if (mounted) setState(() => _clearing = false);
-                      },
+                      onPressed: count == 0 || _clearing
+                          ? null
+                          : () async {
+                              setState(() => _clearing = true);
+                              final dir = await MediaCache.instance.lyricsDir;
+                              if (dir.existsSync()) {
+                                await dir.delete(recursive: true);
+                                dir.createSync(recursive: true);
+                              }
+                              await _refresh();
+                              if (mounted) setState(() => _clearing = false);
+                            },
                     ),
               const SizedBox(height: 8.0),
               if (PlatformHelper.isDesktop)
@@ -474,7 +481,6 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               const SizedBox(height: 8.0),
               _buildInfoRow("占用空间", _formatSize(size), scheme),
               const SizedBox(height: 16.0),
-
               useGlass
                   ? _buildGlassActionButton(
                       scheme,
@@ -496,16 +502,18 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                   : OutlinedButton.icon(
                       icon: const Icon(Symbols.delete, size: 18.0),
                       label: const Text('清空封面缓存'),
-                      onPressed: count == 0 || _clearing ? null : () async {
-                        setState(() => _clearing = true);
-                        final dir = await MediaCache.instance.coversDir;
-                        if (dir.existsSync()) {
-                          await dir.delete(recursive: true);
-                          dir.createSync(recursive: true);
-                        }
-                        await _refresh();
-                        if (mounted) setState(() => _clearing = false);
-                      },
+                      onPressed: count == 0 || _clearing
+                          ? null
+                          : () async {
+                              setState(() => _clearing = true);
+                              final dir = await MediaCache.instance.coversDir;
+                              if (dir.existsSync()) {
+                                await dir.delete(recursive: true);
+                                dir.createSync(recursive: true);
+                              }
+                              await _refresh();
+                              if (mounted) setState(() => _clearing = false);
+                            },
                     ),
               const SizedBox(height: 8.0),
               if (PlatformHelper.isDesktop)
@@ -528,7 +536,8 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
     );
   }
 
-  Widget _buildCacheLimitSelector(ColorScheme scheme, int currentSize, bool useGlass) {
+  Widget _buildCacheLimitSelector(
+      ColorScheme scheme, int currentSize, bool useGlass) {
     final settings = AppSettings.instance;
     final currentLimitMB = settings.cloudCacheMaxSizeMB;
 
@@ -647,9 +656,8 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                         style: TextStyle(
                           fontSize: 12.0,
                           color: textColor,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.normal,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.normal,
                         ),
                       ),
                     ),
@@ -768,9 +776,8 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
     bool expand = false,
   }) {
     final isDisabled = onPressed == null;
-    final textColor = isDisabled
-        ? scheme.onSurface.withValues(alpha: 0.4)
-        : scheme.onSurface;
+    final textColor =
+        isDisabled ? scheme.onSurface.withValues(alpha: 0.4) : scheme.onSurface;
     return GlassButton.custom(
       onTap: onPressed ?? () {},
       enabled: !isDisabled,

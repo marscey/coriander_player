@@ -120,10 +120,12 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
                 children: [
                   Icon(Symbols.history, size: 64, color: scheme.outline),
                   const SizedBox(height: 16),
-                  Text('暂无播放记录', style: TextStyle(color: scheme.onSurfaceVariant)),
+                  Text('暂无播放记录',
+                      style: TextStyle(color: scheme.onSurfaceVariant)),
                   const SizedBox(height: 8),
                   Text('播放音乐后会自动记录在这里',
-                      style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 13)),
                 ],
               ),
             );

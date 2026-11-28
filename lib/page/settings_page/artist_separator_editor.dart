@@ -225,8 +225,7 @@ class __ArtistSeparatorEditDialogState
         child: ListView.separated(
           itemCount: children.length,
           separatorBuilder: (_, __) => const SizedBox(height: 8.0),
-          itemBuilder: (context, index) =>
-              children.values.elementAt(index),
+          itemBuilder: (context, index) => children.values.elementAt(index),
         ),
       );
     }

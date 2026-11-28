@@ -74,10 +74,12 @@ class UniDetailPageMaterial<P, S, T> extends StatefulWidget {
   final List<Widget>? multiSelectViewActions;
 
   @override
-  State<UniDetailPageMaterial<P, S, T>> createState() => _UniDetailPageState<P, S, T>();
+  State<UniDetailPageMaterial<P, S, T>> createState() =>
+      _UniDetailPageState<P, S, T>();
 }
 
-class _UniDetailPageState<P, S, T> extends State<UniDetailPageMaterial<P, S, T>> {
+class _UniDetailPageState<P, S, T>
+    extends State<UniDetailPageMaterial<P, S, T>> {
   late SortMethodDesc<S>? currSortMethod =
       widget.sortMethods?[widget.pref.sortMethod];
   late SortOrder currSortOrder = widget.pref.sortOrder;

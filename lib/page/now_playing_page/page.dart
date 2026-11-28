@@ -593,7 +593,8 @@ class _NowPlayingMainControls extends StatelessWidget {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
-                style: LargeFilledIconButtonStyle(primary: true, scheme: scheme),
+                style:
+                    LargeFilledIconButtonStyle(primary: true, scheme: scheme),
               );
             }
             final playerState = snapshot.data!;
@@ -667,14 +668,14 @@ class _NowPlayingSliderState extends State<_NowPlayingSlider> {
                   final duration = isRestored
                       ? defaultDuration
                       : (durationSnapshot.data ?? defaultDuration);
-                  final sliderMax =
-                      (duration > 0) ? duration : 1.0;
+                  final sliderMax = (duration > 0) ? duration : 1.0;
                   return StreamBuilder(
                     stream: playbackService.bufferStream,
                     builder: (context, bufferSnapshot) => StreamBuilder(
                       stream: playbackService.playerStateStream,
                       initialData: playbackService.playerState,
-                      builder: (context, playerStateSnapshot) => ListenableBuilder(
+                      builder: (context, playerStateSnapshot) =>
+                          ListenableBuilder(
                         listenable: dragPosition,
                         builder: (context, _) => StreamBuilder(
                           stream: playbackService.positionStream,
@@ -684,9 +685,7 @@ class _NowPlayingSliderState extends State<_NowPlayingSlider> {
                                 : (positionSnapshot.data ?? defaultPosition);
                             final sliderValue = isDragging
                                 ? dragPosition.value
-                                : (pos > sliderMax
-                                        ? sliderMax
-                                        : pos)
+                                : (pos > sliderMax ? sliderMax : pos)
                                     .clamp(0.0, sliderMax);
                             final buf = isRestored
                                 ? defaultBuffer
@@ -700,7 +699,8 @@ class _NowPlayingSliderState extends State<_NowPlayingSlider> {
                               value: sliderValue,
                               secondaryTrackValue: bufferValue,
                               label: Duration(
-                                milliseconds: (dragPosition.value * 1000).toInt(),
+                                milliseconds:
+                                    (dragPosition.value * 1000).toInt(),
                               ).toStringHMMSS(),
                               onChangeStart: (value) {
                                 isDragging = true;

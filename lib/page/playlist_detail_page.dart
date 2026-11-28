@@ -1,4 +1,3 @@
-
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
@@ -80,9 +79,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
   }
 
   void _onScroll() {
-    _scrollNotifier.value = _scrollController.hasClients
-        ? _scrollController.offset
-        : 0.0;
+    _scrollNotifier.value =
+        _scrollController.hasClients ? _scrollController.offset : 0.0;
   }
 
   Future<void> _loadCover() async {
@@ -363,65 +361,65 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                 child: Opacity(
                   opacity: sortedAudios.isEmpty ? 0.45 : 1.0,
                   child: SizedBox(
-                width: double.infinity,
-                child: GlassButtonGroup(
-                  showDividers: true,
-                  borderRadius: 22.0,
-                  useOwnLayer: true,
-                  settings: buttonGroupSettings(glassIsDark(context)),
-                  children: [
-                    Expanded(
-                      child: GlassButton.custom(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          PlayService.instance.playbackService.shuffle.value =
-                              false;
-                          PlayService.instance.playbackService
-                              .play(0, sortedAudios);
-                        },
-                        style: GlassButtonStyle.transparent,
-                        height: 48,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.play_arrow_solid, size: 18),
-                            SizedBox(width: 6),
-                            Text('顺序播放',
-                                style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500)),
-                          ],
+                    width: double.infinity,
+                    child: GlassButtonGroup(
+                      showDividers: true,
+                      borderRadius: 22.0,
+                      useOwnLayer: true,
+                      settings: buttonGroupSettings(glassIsDark(context)),
+                      children: [
+                        Expanded(
+                          child: GlassButton.custom(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              PlayService.instance.playbackService.shuffle
+                                  .value = false;
+                              PlayService.instance.playbackService
+                                  .play(0, sortedAudios);
+                            },
+                            style: GlassButtonStyle.transparent,
+                            height: 48,
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(CupertinoIcons.play_arrow_solid, size: 18),
+                                SizedBox(width: 6),
+                                Text('顺序播放',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500)),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GlassButton.custom(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          PlayService.instance.playbackService.shuffle.value =
-                              true;
-                          PlayService.instance.playbackService
-                              .play(0, sortedAudios);
-                        },
-                        style: GlassButtonStyle.transparent,
-                        height: 48,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.shuffle, size: 18),
-                            SizedBox(width: 6),
-                            Text('随机播放',
-                                style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500)),
-                          ],
+                        Expanded(
+                          child: GlassButton.custom(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              PlayService.instance.playbackService.shuffle
+                                  .value = true;
+                              PlayService.instance.playbackService
+                                  .play(0, sortedAudios);
+                            },
+                            style: GlassButtonStyle.transparent,
+                            height: 48,
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(CupertinoIcons.shuffle, size: 18),
+                                SizedBox(width: 6),
+                                Text('随机播放',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500)),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -434,8 +432,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 sliver: SliverList.separated(
                   itemCount: sortedAudios.length,
-                  separatorBuilder: (context, i) =>
-                      const SizedBox(height: 6.0),
+                  separatorBuilder: (context, i) => const SizedBox(height: 6.0),
                   itemBuilder: (context, i) =>
                       multiSelectController.enableMultiSelectView
                           ? _buildMultiSelectTile(i, scheme)
@@ -538,8 +535,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                             Navigator.pop(sheetContext);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content:
-                                    Text('已添加 ${selected.length} 首歌曲'),
+                                content: Text('已添加 ${selected.length} 首歌曲'),
                                 duration: const Duration(seconds: 1),
                               ),
                             );
@@ -589,9 +585,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         enabled: !alreadyIn,
@@ -599,8 +594,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                             ? Icon(
                                 CupertinoIcons.checkmark_circle_fill,
                                 size: 20,
-                                color:
-                                    Theme.of(context).colorScheme.primary,
+                                color: Theme.of(context).colorScheme.primary,
                               )
                             : null,
                         onTap: alreadyIn
@@ -747,8 +741,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                               multiSelectController.selected,
                             );
                             setState(() {});
-                            multiSelectController
-                                .useMultiSelectView(false);
+                            multiSelectController.useMultiSelectView(false);
                           },
                           isDestructive: true,
                         ),
@@ -761,7 +754,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                       contentList: sortedAudios,
                     ),
                     const SizedBox(width: 10.0),
-                    MultiSelectExit(multiSelectController: multiSelectController),
+                    MultiSelectExit(
+                        multiSelectController: multiSelectController),
                   ],
                 ),
               ),

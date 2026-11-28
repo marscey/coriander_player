@@ -115,12 +115,10 @@ class GlassDialog extends StatelessWidget {
                     const SizedBox(height: 16.0),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
-                      children: actions
-                          .expand((w) sync* {
-                            yield w;
-                            yield const SizedBox(width: 8.0);
-                          })
-                          .toList()
+                      children: actions.expand((w) sync* {
+                        yield w;
+                        yield const SizedBox(width: 8.0);
+                      }).toList()
                         ..removeLast(),
                     ),
                   ],

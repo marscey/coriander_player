@@ -8,7 +8,8 @@ import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassDialog;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    hide GlassDialog;
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 刮削设置组件
@@ -101,7 +102,9 @@ class _ScraperSettingsDialogState extends State<ScraperSettingsDialog> {
       ),
       child: SizedBox(
         width: PlatformHelper.isMobile ? double.infinity : 420.0,
-        height: PlatformHelper.isMobile ? MediaQuery.of(context).size.height * 0.7 : 450.0,
+        height: PlatformHelper.isMobile
+            ? MediaQuery.of(context).size.height * 0.7
+            : 450.0,
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -229,7 +232,8 @@ class _ScraperSettingsDialogState extends State<ScraperSettingsDialog> {
                 AppSwitch(
                   value: config.enabled,
                   onChanged: (value) async {
-                    await MetadataStore.instance.toggleScraper(config.id, value);
+                    await MetadataStore.instance
+                        .toggleScraper(config.id, value);
                     // 重新注册刮削源
                     await ScraperOrchestrator.instance.initDefaults();
                     _loadConfigs();

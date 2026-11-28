@@ -109,8 +109,7 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
                   },
                 ),
                 const SizedBox(height: 16),
-                if (_isTesting)
-                  const LinearProgressIndicator(),
+                if (_isTesting) const LinearProgressIndicator(),
               ],
             ),
           ),
@@ -157,7 +156,8 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
           labelText: label,
           hintText: hint,
           border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
         onSaved: onSaved,
         validator: validator,
@@ -168,9 +168,9 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
 
   Future<void> _testConnection() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     _formKey.currentState!.save();
-    
+
     setState(() {
       _isTesting = true;
     });
@@ -183,7 +183,7 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
       );
 
       final isConnected = await service.testConnection();
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -209,9 +209,9 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
 
   Future<void> _saveConnection() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     _formKey.currentState!.save();
-    
+
     setState(() {
       _isLoading = true;
     });
@@ -219,7 +219,8 @@ class _CloudConnectionFormState extends State<CloudConnectionForm> {
     try {
       final manager = context.read<CloudServiceManager>();
       final connection = CloudConnection(
-        id: widget.connection?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        id: widget.connection?.id ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
         name: _name,
         type: CloudServiceType.webdav,
         serverUrl: _serverUrl,

@@ -158,7 +158,8 @@ class WebDavPath {
     // 自身重复（A/B 出现两次）再折叠一次
     final half = fileSegs.length ~/ 2;
     if (half >= 1 &&
-        _startsWithSegments(fileSegs.sublist(half), fileSegs.sublist(0, half))) {
+        _startsWithSegments(
+            fileSegs.sublist(half), fileSegs.sublist(0, half))) {
       fileSegs = fileSegs.sublist(half);
     }
 
@@ -170,7 +171,8 @@ class WebDavPath {
   /// baseSegs 的某个后缀是 fileSegs 前缀时，返回该后缀长度（取最长）
   static int _overlapLength(List<String> baseSegs, List<String> fileSegs) {
     for (var k = baseSegs.length; k >= 1; k--) {
-      if (_startsWithSegments(fileSegs, baseSegs.sublist(baseSegs.length - k))) {
+      if (_startsWithSegments(
+          fileSegs, baseSegs.sublist(baseSegs.length - k))) {
         return k;
       }
     }

@@ -129,8 +129,7 @@ class NeteaseScraper extends MetadataScraper {
     if (albumId == null) return null;
 
     try {
-      final answer =
-          await Netease.albumInfo(id: albumId.toString());
+      final answer = await Netease.albumInfo(id: albumId.toString());
       final album = answer.data?["album"];
       if (album == null) return null;
 
@@ -376,8 +375,7 @@ class KuGouScraper extends MetadataScraper {
       // 通过专辑 ID 获取封面
       final albumId = result.platformIds['kugouAlbumId'] ?? data["album_id"];
       if (albumId != null) {
-        final albumAnswer =
-            await KuGou.albumInfo(albumId: albumId.toString());
+        final albumAnswer = await KuGou.albumInfo(albumId: albumId.toString());
         final albumData = albumAnswer.data;
         if (albumData != null) {
           final coverUrl = albumData["data"]?["imgurl"];
@@ -404,9 +402,8 @@ double _computeScore(
   String resultArtist,
   String resultAlbum,
 ) {
-  int maxLen = query.length +
-      (queryArtist?.length ?? 0) +
-      (queryAlbum?.length ?? 0);
+  int maxLen =
+      query.length + (queryArtist?.length ?? 0) + (queryAlbum?.length ?? 0);
   if (maxLen == 0) return 0.0;
 
   int score = 0;
