@@ -4,6 +4,7 @@ import 'package:coriander_player/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:coriander_player/cloud_index/cloud_index_sync_service.dart';
 import 'cloud_connection.dart';
 import 'webdav_service.dart';
 
@@ -209,6 +210,9 @@ class CloudServiceManager extends ChangeNotifier {
     _connections.add(connection);
     await _saveConnections();
     notifyListeners();
+    // 新连接：立即在后台建一次索引（只爬目录，不读标签）
+    CloudIndexSyncService.instance
+        .onConnectionUpserted(connection, configChanged: true);
   }
 
   Future<void> updateConnection(CloudConnection connection) async {
@@ -216,14 +220,20 @@ class CloudServiceManager extends ChangeNotifier {
     if (index != -1) {
       final old = _connections[index];
       // 连接信息变化时失效缓存的 WebDavService，下次访问按新配置重建
-      if (old.serverUrl != connection.serverUrl ||
+      final configChanged = old.serverUrl != connection.serverUrl ||
           old.username != connection.username ||
-          old.password != connection.password) {
+          old.password != connection.password;
+      if (configChanged) {
         _services.remove(connection.id);
       }
       _connections[index] = connection;
       await _saveConnections();
       notifyListeners();
+      // 地址/账号变了，旧索引口径作废，清掉并重新同步；仅改名字则不动
+      if (configChanged) {
+        CloudIndexSyncService.instance
+            .onConnectionUpserted(connection, configChanged: true);
+      }
     }
   }
 
@@ -233,6 +243,7 @@ class CloudServiceManager extends ChangeNotifier {
     await _deletePassword(id);
     await _saveConnections();
     notifyListeners();
+    CloudIndexSyncService.instance.onConnectionRemoved(id);
   }
 
   Future<void> deleteConnection(String id) async {
@@ -246,6 +257,7 @@ class CloudServiceManager extends ChangeNotifier {
   Future<void> clearAllConnections() async {
     for (final conn in _connections) {
       await _deletePassword(conn.id);
+      CloudIndexSyncService.instance.onConnectionRemoved(conn.id);
     }
     _connections.clear();
     _services.clear();

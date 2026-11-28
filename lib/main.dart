@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:coriander_player/app_storage.dart';
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/app_settings.dart';
+import 'package:coriander_player/cloud_index/cloud_index_sync_service.dart';
 import 'package:coriander_player/cloud_service/cloud_cache_manager.dart';
 import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
 import 'package:coriander_player/entry.dart';
@@ -365,6 +366,12 @@ Future<void> main({bool testMode = false}) async {
   }
 
   final cloudServiceManager = CloudServiceManager();
+
+  // 网盘索引：打开本地索引库，并对超过 6 小时没同步的连接在后台自动同步一次。
+  // 不阻塞启动；失败只记日志。
+  unawaited(CloudIndexSyncService.instance.start().catchError((Object e) {
+    LOGGER.w('[init] cloud index start failed: $e');
+  }));
 
   LOGGER.i('[init] bootstrap done, launching UI (welcome=$welcome)');
   runApp(

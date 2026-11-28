@@ -10,6 +10,7 @@ import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:coriander_player/page/settings_page/artist_separator_editor.dart';
 import 'package:coriander_player/page/settings_page/cache_settings.dart';
 import 'package:coriander_player/page/settings_page/check_update.dart';
+import 'package:coriander_player/page/settings_page/cloud_index_settings.dart';
 import 'package:coriander_player/page/settings_page/create_issue.dart';
 import 'package:coriander_player/page/settings_page/other_settings.dart';
 import 'package:coriander_player/page/settings_page/player_engine_selector.dart';
@@ -71,6 +72,13 @@ class SettingsPage extends StatelessWidget {
       ],
       const _SectionHeader(title: "缓存"),
       const CacheManagementSettings(),
+      const SizedBox(height: 8.0),
+      const _SectionHeader(title: "网盘"),
+      const SettingsGroup(
+        children: [
+          CloudIndexSettings(),
+        ],
+      ),
       const SizedBox(height: 8.0),
       const _SectionHeader(title: "歌词"),
       const SettingsGroup(

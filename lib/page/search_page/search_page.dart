@@ -1,3 +1,7 @@
+import 'package:coriander_player/cloud_index/cloud_index_models.dart';
+import 'package:coriander_player/cloud_index/cloud_index_store.dart';
+import 'package:coriander_player/cloud_service/cloud_audio_player.dart';
+import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
@@ -39,7 +43,60 @@ class UnionSearchResult {
         result.album.add(item);
       }
     }
+
+    // 网盘索引：本地 SQLite 索引里按文件名 / 路径搜，不碰网络。
+    // 已经在音乐库里的（扫到库过的）按 path 去重，只补上没入库的。
+    _appendCloudIndexHits(result, queryInLowerCase);
     return result;
+  }
+
+  static void _appendCloudIndexHits(UnionSearchResult result, String q) {
+    if (q.trim().isEmpty) return;
+    final List<IndexEntry> hits;
+    try {
+      hits = CloudIndexStore.instance.searchAudio(q);
+    } catch (_) {
+      return;
+    }
+    if (hits.isEmpty) return;
+
+    final known = AudioLibrary.instance.audioCollection.map((a) => a.path).toSet();
+    final manager = CloudServiceManager.instance;
+    for (final hit in hits) {
+      if (known.contains(hit.path)) continue;
+      final connectionId = hit.connectionId;
+      if (connectionId == null) continue;
+      final service = manager.getService(connectionId);
+      if (service == null) continue; // 连接已删除
+
+      // 播放时需要用它解析流地址
+      CloudAudioPlayer.registerPath(hit.path, service);
+
+      final parsed = CloudAudioPlayer.parseFileName(hit.name);
+      final parentName = hit.parentPath.isEmpty
+          ? ''
+          : hit.parentPath.split('/').last;
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      result.audios.add(Audio(
+        parsed.title,
+        parsed.artist,
+        parentName, // 专辑位放所在目录名，方便看出它在网盘的哪里
+        '',
+        null,
+        '',
+        0,
+        0,
+        null,
+        null,
+        hit.path,
+        now,
+        now,
+        'Cloud',
+        connectionId: connectionId,
+        fileSize: hit.size > 0 ? hit.size : null,
+      ));
+      known.add(hit.path);
+    }
   }
 }
 

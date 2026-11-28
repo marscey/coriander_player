@@ -14,6 +14,9 @@ class WebDavFile {
   final DateTime lastModified;
   final String? contentType;
 
+  /// 服务端返回的 ETag（可能为空）；索引同步用它做文件变化检测
+  final String? etag;
+
   const WebDavFile({
     required this.path,
     required this.name,
@@ -21,6 +24,7 @@ class WebDavFile {
     required this.size,
     required this.lastModified,
     this.contentType,
+    this.etag,
   });
 
   bool get isAudioFile {
@@ -100,6 +104,7 @@ class WebDavService {
     <getcontentlength/>
     <getcontenttype/>
     <getlastmodified/>
+    <getetag/>
     <resourcetype/>
   </prop>
 </propfind>''';
@@ -172,6 +177,11 @@ class WebDavService {
       r'<[Dd]:collection',
       caseSensitive: false,
     );
+    final etagRegex = RegExp(
+      r'<[Dd]:getetag[^>]*>(.*?)</[Dd]:getetag>',
+      caseSensitive: false,
+      dotAll: true,
+    );
 
     var logged = 0;
 
@@ -226,6 +236,9 @@ class WebDavService {
         modifiedDate = DateTime.now();
       }
 
+      var etag = etagRegex.firstMatch(content)?.group(1)?.trim();
+      if (etag != null && (etag.isEmpty || etag == '""')) etag = null;
+
       files.add(WebDavFile(
         path: relative,
         name: name,
@@ -233,6 +246,7 @@ class WebDavService {
         size: int.tryParse(sizeStr) ?? 0,
         lastModified: modifiedDate,
         contentType: isCollection ? null : _getContentType(name),
+        etag: etag,
       ));
     }
 

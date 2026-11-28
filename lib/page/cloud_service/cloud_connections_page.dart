@@ -1,7 +1,10 @@
 import 'package:coriander_player/app_preference.dart';
+import 'package:coriander_player/cloud_index/cloud_index_store.dart';
+import 'package:coriander_player/cloud_index/cloud_index_sync_service.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/component/unified_list_tile.dart';
 import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
+import 'package:coriander_player/page/cloud_service/cloud_index_sync_banner.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:coriander_player/play_service/play_service.dart';
@@ -27,17 +30,52 @@ class CloudConnectionsPage extends StatefulWidget {
 class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   bool _hasPlayingCloudAudio = false;
 
+  /// 每个连接的索引汇总（上次同步时间、音频数），用于 tile 副标题
+  final Map<String, ConnectionIndexState> _indexStates = {};
+
   @override
   void initState() {
     super.initState();
     _refreshPlayingStatus();
     PlayService.instance.playbackService.addListener(_refreshPlayingStatus);
+    CloudIndexSyncService.instance.addListener(_onSyncChanged);
+    _loadIndexStates();
   }
 
   @override
   void dispose() {
     PlayService.instance.playbackService.removeListener(_refreshPlayingStatus);
+    CloudIndexSyncService.instance.removeListener(_onSyncChanged);
     super.dispose();
+  }
+
+  /// 同步状态变化：正在跑 → 只刷新进度；刚结束 → 重新读一次汇总再刷新
+  void _onSyncChanged() {
+    if (!CloudIndexSyncService.instance.anySyncing) {
+      _loadIndexStates();
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _loadIndexStates() async {
+    final manager = CloudServiceManager.instance;
+    final results = <String, ConnectionIndexState>{};
+    for (final c in manager.connections) {
+      try {
+        results[c.id] = await CloudIndexStore.instance.getConnectionState(c.id);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _indexStates
+        ..clear()
+        ..addAll(results);
+    });
+  }
+
+  Future<void> _syncIndex(CloudConnection connection) async {
+    await CloudIndexSyncService.instance.syncNow(connection);
   }
 
   void _refreshPlayingStatus() {
@@ -135,6 +173,12 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
                     subtitle: subtitle,
                   ),
                 ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 10.0),
+                    child: const CloudIndexSyncBanner(),
+                  ),
+                ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 140.0),
                   sliver: SliverList.separated(
@@ -171,11 +215,15 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
           showBackButton: false,
           body: connections.isEmpty
               ? _buildEmptyState()
-              : ListView.builder(
+              : ListView(
                   padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 96.0),
-                  itemCount: tileList.length,
-                  itemExtent: 64,
-                  itemBuilder: (context, i) => tileList[i],
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8.0),
+                      child: CloudIndexSyncBanner(),
+                    ),
+                    ...tileList,
+                  ],
                 ),
         );
       },
@@ -184,13 +232,24 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
 
   Widget _buildConnectionTile(CloudConnection connection) {
     final typeName = _getServiceTypeName(connection.type);
-    final sub = connection.serverUrl;
     final isPlaying = _isConnectionPlaying(connection);
+
+    // 副标题：有索引就显示索引规模与上次同步时间；没有就显示服务器地址
+    final index = _indexStates[connection.id];
+    final sync = CloudIndexSyncService.instance.stateOf(connection.id);
+    final String sub;
+    if (sync.isRunning) {
+      sub = "$typeName · 正在同步索引（已发现 ${sync.audioFound} 首）";
+    } else if (index != null && index.hasIndex) {
+      sub = "$typeName · 索引 ${index.audioCountInDb} 首 · ${formatRelativeTime(index.lastSuccessAt)}同步";
+    } else {
+      sub = "$typeName · ${connection.serverUrl}";
+    }
 
     return UnifiedListTile(
       icon: CupertinoIcons.cloud,
       title: connection.displayName ?? connection.name,
-      subtitle: "$typeName · $sub",
+      subtitle: sub,
       isPlaying: isPlaying,
       onTap: () {
         context.push('${app_paths.CLOUD_BROWSER_PAGE}/${connection.id}');
@@ -201,6 +260,14 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
           isPlaying ? Theme.of(context).colorScheme.onPrimaryContainer : null,
       trailing: PopupMenuButton(
         itemBuilder: (context) => [
+          PopupMenuItem(
+            value: 'sync',
+            enabled: !sync.isRunning,
+            child: const ListTile(
+              leading: Icon(Icons.cloud_sync),
+              title: Text('同步索引（后台）'),
+            ),
+          ),
           const PopupMenuItem(
             value: 'edit',
             child: ListTile(
@@ -252,6 +319,9 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   void _handleConnectionAction(
       CloudConnection connection, String action) async {
     switch (action) {
+      case 'sync':
+        await _syncIndex(connection);
+        break;
       case 'edit':
         _showEditConnectionDialog(connection);
         break;
