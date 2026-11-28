@@ -302,6 +302,7 @@ class _BottomSearchBar extends StatelessWidget {
     final textColor = scheme.onSurface;
 
     return GlassContainer(
+      useOwnLayer: true,
       settings: searchPillSettings(glassIsDark(context)),
       shape: const LiquidRoundedSuperellipse(borderRadius: 32.0),
       width: double.infinity,

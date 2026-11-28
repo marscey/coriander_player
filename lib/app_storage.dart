@@ -29,17 +29,56 @@ Future<Directory> _baseDir() async {
   return getApplicationDocumentsDirectory();
 }
 
-/// 日志目录
+/// 日志目录（按各平台主流约定放置，便于用户/工具直接找到并导出）
 ///
-/// - macOS：`~/Library/Logs/coriander_player`（Console.app 可直接检索）
-/// - 其他平台：`<appData>/logs`
+/// - macOS：`~/Library/Logs/coriander_player`（Apple 约定，Console.app 可直接检索）
+/// - Windows：`%LOCALAPPDATA%\coriander_player\logs`（日志属于本机状态，不放漫游目录）
+/// - Linux：`$XDG_STATE_HOME/coriander_player/logs`，默认 `~/.local/state/...`（XDG 规范）
+/// - iOS：`<Documents>/logs`（文件 App「我的 iPhone」里可见，可隔空投送导出）
+/// - Android：`<外部专属目录>/logs`（即 `Android/data/<pkg>/files/logs`，文件管理器/USB 可取）
+/// - 兜底：`<appData>/logs`
 Future<Directory> getLogsDir() async {
-  if (PlatformHelper.isMacOS) {
-    final home = Platform.environment['HOME'];
-    if (home != null && home.isNotEmpty) {
-      return Directory(p.join(home, 'Library', 'Logs', kAppDirName))
-          .create(recursive: true);
+  try {
+    if (PlatformHelper.isMacOS) {
+      final home = Platform.environment['HOME'];
+      if (home != null && home.isNotEmpty) {
+        return Directory(p.join(home, 'Library', 'Logs', kAppDirName))
+            .create(recursive: true);
+      }
+    } else if (PlatformHelper.isWindows) {
+      final local = Platform.environment['LOCALAPPDATA'] ??
+          Platform.environment['APPDATA'];
+      if (local != null && local.isNotEmpty) {
+        return Directory(p.join(local, kAppDirName, 'logs'))
+            .create(recursive: true);
+      }
+    } else if (PlatformHelper.isLinux) {
+      final xdg = Platform.environment['XDG_STATE_HOME'];
+      final home = Platform.environment['HOME'];
+      if (xdg != null && xdg.isNotEmpty) {
+        return Directory(p.join(xdg, kAppDirName, 'logs'))
+            .create(recursive: true);
+      }
+      if (home != null && home.isNotEmpty) {
+        return Directory(p.join(home, '.local', 'state', kAppDirName, 'logs'))
+            .create(recursive: true);
+      }
+    } else if (PlatformHelper.isIOS) {
+      final docs = await getApplicationDocumentsDirectory();
+      return Directory(p.join(docs.path, 'logs')).create(recursive: true);
+    } else if (PlatformHelper.isAndroid) {
+      // Android 11+ 应用专属外部目录，用户可通过文件管理器 / USB / adb 取走
+      try {
+        final ext = await getExternalStorageDirectory();
+        if (ext != null) {
+          return Directory(p.join(ext.path, 'logs')).create(recursive: true);
+        }
+      } catch (_) {}
+      final docs = await getApplicationDocumentsDirectory();
+      return Directory(p.join(docs.path, 'logs')).create(recursive: true);
     }
+  } catch (err) {
+    stdout.writeln('[storage] getLogsDir platform dir failed: $err');
   }
   final dataDir = await getAppDataDir();
   return Directory(p.join(dataDir.path, 'logs')).create(recursive: true);

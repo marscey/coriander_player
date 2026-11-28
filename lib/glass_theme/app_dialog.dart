@@ -113,7 +113,10 @@ Future<T?> showAdaptiveSheet<T>({
     useSafeArea: useSafeArea,
     backgroundColor: glass ? Colors.transparent : backgroundColor,
     useRootNavigator: useRootNavigator,
-    barrierColor: glass ? Colors.black45 : (barrierColor),
+    // 玻璃底表不要压太暗：玻璃是把「身后的画面」模糊后再透出来，
+    // barrier 一黑（原来的 black45），玻璃里的一切都会发灰发闷，
+    // 和同一页面里 ⋯ 菜单（无遮罩）的亮度差出一大截。留 12% 只做轻微压暗。
+    barrierColor: glass ? Colors.black.withValues(alpha: 0.12) : (barrierColor),
     constraints: constraints,
     routeSettings: routeSettings,
     clipBehavior: clipBehavior,
@@ -125,6 +128,11 @@ Future<T?> showAdaptiveSheet<T>({
 }
 
 /// 玻璃底部表单的容器
+///
+/// 这里是**唯一**一层玻璃容器：调用方的 `builder` 只返回内容（Column / ListView /
+/// DraggableScrollableSheet），不要再自己套 `GlassContainer`。两层 `useOwnLayer`
+/// 的玻璃叠在一起（外面的 sheet 一层 + 内容一层）在 iOS Impeller 上会画不出底边、
+/// 并且滚动时容易直接崩掉进程。
 class GlassBottomSheetBody extends StatelessWidget {
   const GlassBottomSheetBody({super.key, required this.child});
 
@@ -133,22 +141,33 @@ class GlassBottomSheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
-    final maxHeight = MediaQuery.of(context).size.height * 0.88;
+    final maxHeight = MediaQuery.of(context).size.height * 0.85;
 
     return AnimatedPadding(
       padding: EdgeInsets.only(bottom: viewInsetsBottom),
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
+      // 左右和底部留出 12 的空隙，玻璃圆角才能“收住”，不会贴着屏幕边缘漏一截
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: GlassContainer(
-            useOwnLayer: true,
-            quality: GlassQuality.premium,
-            shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-            settings: sheetSettings(glassIsDark(context)),
-            child: child,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: GlassContainer(
+              useOwnLayer: true,
+              // 这里必须是 standard：premium 走的是「先抓纹理再跑全管线着色器」，
+              // 官方注释写明只适用于**静态布局**。底部菜单里的列表要滚动，
+              // 用 premium 会在滚动时抓纹理失败，iOS 上直接把进程带走（闪退）。
+              quality: GlassQuality.standard,
+              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+              settings: sheetSettings(glassIsDark(context)),
+              child: Material(
+                type: MaterialType.transparency,
+                child: child,
+              ),
+            ),
           ),
         ),
       ),

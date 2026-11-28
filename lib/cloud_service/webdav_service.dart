@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
+import 'package:coriander_player/cloud_service/webdav_path.dart';
 import 'package:coriander_player/utils.dart';
 
 class WebDavFile {
@@ -52,49 +53,57 @@ class WebDavService {
     return 'Basic $credentials';
   }
 
+  /// 测试连接。
+  ///
+  /// 优先使用 `PROPFIND Depth: 0`（WebDAV 标准探测），因为不少服务端对根路径的
+  /// HEAD 直接返回 403（例如带角色/权限链的聚合网盘），HEAD 会被误判成"连不上"。
   Future<bool> testConnection() async {
     try {
       LOGGER.d('[WebDAV] 测试连接: $serverUrl');
-      final response = await http.head(
+      final response = await _propfind(Uri.parse(serverUrl), depth: '0');
+      LOGGER.d('[WebDAV] 连接状态: ${response.statusCode}');
+      if (response.statusCode == 207 || response.statusCode == 200) {
+        return true;
+      }
+      // 退化：有些实现不支持 Depth: 0，用 HEAD 兜底
+      final head = await http.head(
         Uri.parse(serverUrl),
         headers: {'Authorization': _authHeader},
       );
-      LOGGER.d('[WebDAV] 连接状态: ${response.statusCode}');
-      return response.statusCode == 200;
+      return head.statusCode == 200 || head.statusCode == 204;
     } catch (e) {
       LOGGER.e('[WebDAV] 连接测试失败: $e');
       return false;
     }
   }
 
+  /// 统一的 PROPFIND 请求
+  Future<http.Response> _propfind(Uri url, {required String depth}) async {
+    final request = http.Request('PROPFIND', url);
+    request.headers.addAll({
+      'Authorization': _authHeader,
+      'Depth': depth,
+      'Content-Type': 'application/xml; charset=utf-8',
+    });
+    request.body = '''<?xml version="1.0" encoding="utf-8"?>
+<propfind xmlns="DAV:">
+  <prop>
+    <displayname/>
+    <getcontentlength/>
+    <getcontenttype/>
+    <getlastmodified/>
+    <resourcetype/>
+  </prop>
+</propfind>''';
+    return http.Response.fromStream(await request.send());
+  }
+
   Future<List<WebDavFile>> listFiles(String directoryPath) async {
     try {
-      String cleanUrl = serverUrl.replaceAll(RegExp(r'/+$'), '');
-      String pathUrl = directoryPath.isEmpty
-          ? cleanUrl
-          : '$cleanUrl/${directoryPath.replaceFirst(RegExp(r'^/+'), '')}';
+      final url = WebDavPath.join(serverUrl, directoryPath);
 
-      LOGGER.d('[WebDAV] 列出文件: $pathUrl');
-      final request = http.Request(
-        'PROPFIND',
-        Uri.parse(pathUrl),
-      );
-      request.headers.addAll({
-        'Authorization': _authHeader,
-        'Depth': '1',
-      });
-      request.body = '''<?xml version="1.0" encoding="utf-8" ?>
-        <propfind xmlns="DAV:">
-          <prop>
-            <displayname/>
-            <getcontentlength/>
-            <getcontenttype/>
-            <getlastmodified/>
-            <resourcetype/>
-          </prop>
-        </propfind>''';
-
-      final response = await http.Response.fromStream(await request.send());
+      LOGGER.d('[WebDAV] 列出文件: $url');
+      final response = await _propfind(url, depth: '1');
 
       LOGGER.d('[WebDAV] 响应状态: ${response.statusCode}');
 
@@ -103,7 +112,11 @@ class WebDavService {
         throw Exception('Failed to list files: ${response.statusCode}');
       }
 
-      final files = _parseWebDavResponse(response.body, directoryPath);
+      final files = _parseWebDavResponse(
+        response.body,
+        directoryPath,
+        requestUri: url,
+      );
       LOGGER.d('[WebDAV] 解析到 ${files.length} 个文件/目录');
 
       return files;
@@ -113,138 +126,105 @@ class WebDavService {
     }
   }
 
-  List<WebDavFile> _parseWebDavResponse(String xmlResponse, String basePath) {
+  List<WebDavFile> _parseWebDavResponse(
+    String xmlResponse,
+    String basePath, {
+    required Uri requestUri,
+  }) {
     final files = <WebDavFile>[];
+    final rootPath = WebDavPath.rootPathOf(serverUrl);
+    final requestPath = WebDavPath.normalize(requestUri.path);
+    final normalizedBase = WebDavPath.normalize(basePath);
 
     final responseRegex = RegExp(
-      r'<D:response[^>]*>(.*?)<\/D:response>',
+      r'<[Dd]:response[^>]*>(.*?)</[Dd]:response>',
       caseSensitive: false,
       dotAll: true,
     );
-
     final hrefRegex = RegExp(
-      r'<D:href[^>]*>(.*?)<\/D:href>',
-      caseSensitive: false,
-    );
-
-    final displayNameRegex = RegExp(
-      r'<D:displayname[^>]*>(.*?)<\/D:displayname>',
-      caseSensitive: false,
-    );
-
-    final contentLengthRegex = RegExp(
-      r'<D:getcontentlength[^>]*>(\d+)<\/D:getcontentlength>',
-      caseSensitive: false,
-    );
-
-    final lastModifiedRegex = RegExp(
-      r'<D:getlastmodified[^>]*>(.*?)<\/D:getlastmodified>',
-      caseSensitive: false,
-    );
-
-    final collectionRegex = RegExp(
-      r'<D:collection|<D:resourcetype>\s*<D:collection',
+      r'<[Dd]:href[^>]*>(.*?)</[Dd]:href>',
       caseSensitive: false,
       dotAll: true,
     );
+    final displayNameRegex = RegExp(
+      r'<[Dd]:displayname[^>]*>(.*?)</[Dd]:displayname>',
+      caseSensitive: false,
+      dotAll: true,
+    );
+    final contentLengthRegex = RegExp(
+      r'<[Dd]:getcontentlength[^>]*>(\d+)</[Dd]:getcontentlength>',
+      caseSensitive: false,
+    );
+    final lastModifiedRegex = RegExp(
+      r'<[Dd]:getlastmodified[^>]*>(.*?)</[Dd]:getlastmodified>',
+      caseSensitive: false,
+      dotAll: true,
+    );
+    final collectionRegex = RegExp(
+      r'<[Dd]:collection',
+      caseSensitive: false,
+    );
 
-    final responses = responseRegex.allMatches(xmlResponse);
+    var logged = 0;
 
-    for (final responseMatch in responses) {
-      final responseContent = responseMatch.group(1) ?? '';
+    for (final responseMatch in responseRegex.allMatches(xmlResponse)) {
+      final content = responseMatch.group(1) ?? '';
+      final hrefMatch = hrefRegex.firstMatch(content);
+      if (hrefMatch == null) continue;
 
-      final hrefMatch = hrefRegex.firstMatch(responseContent);
-      final displayNameMatch = displayNameRegex.firstMatch(responseContent);
-      final contentLengthMatch = contentLengthRegex.firstMatch(responseContent);
-      final lastModifiedMatch = lastModifiedRegex.firstMatch(responseContent);
-      final isCollection = collectionRegex.hasMatch(responseContent);
+      final rawHref = hrefMatch.group(1) ?? '';
+      final isCollection = collectionRegex.hasMatch(content);
 
-      if (hrefMatch != null) {
-        String href = hrefMatch.group(1) ?? '';
-        String name = displayNameMatch?.group(1) ?? '';
+      // 统一走路径工具：处理绝对 URL / percent 编码 / 配置根为子目录等情况
+      final relative = WebDavPath.relativeOf(
+        href: rawHref,
+        requestPath: requestPath,
+        rootPath: rootPath,
+      );
 
-        if (name.isEmpty) {
-          name = href.split('/').last;
-          if (name.isEmpty && href.endsWith('/')) {
-            name = href.split('/')[href.split('/').length - 2];
-          }
-        }
-
-        try {
-          href = Uri.decodeFull(href);
-        } catch (e) {
-          LOGGER.w('[WebDAV] URL解码失败: $href');
-        }
-
-        // XML 中的 HTML 实体解码（如 &amp; → &）
-        href = href
-            .replaceAll('&amp;', '&')
-            .replaceAll('&lt;', '<')
-            .replaceAll('&gt;', '>')
-            .replaceAll('&quot;', '"')
-            .replaceAll('&apos;', "'");
-
-        // displayname 也可能包含 HTML 实体
-        name = name
-            .replaceAll('&amp;', '&')
-            .replaceAll('&lt;', '<')
-            .replaceAll('&gt;', '>')
-            .replaceAll('&quot;', '"')
-            .replaceAll('&apos;', "'");
-
-        String cleanPath = href;
-
-        if (cleanPath.startsWith(serverUrl)) {
-          cleanPath = cleanPath.substring(serverUrl.length);
-        }
-
-        if (cleanPath.startsWith('/dav')) {
-          cleanPath = cleanPath.substring(4);
-        }
-
-        cleanPath = cleanPath.replaceFirst(RegExp(r'^/+'), '');
-
-        if (isCollection) {
-          cleanPath = cleanPath.replaceFirst(RegExp(r'\/$'), '');
-        }
-
-        if (name.isEmpty || name.startsWith('.')) {
-          continue;
-        }
-
-        if (basePath.isNotEmpty && cleanPath == basePath) {
-          continue;
-        }
-
-        if (basePath.isNotEmpty &&
-            (href.endsWith('/${Uri.encodeComponent(basePath)}') || href == '/dav/$basePath')) {
-          continue;
-        }
-
-        if ((href == '/dav/' || href == '/dav')) {
-          continue;
-        }
-
-        final sizeStr = contentLengthMatch?.group(1) ?? '0';
-        final lastModified = lastModifiedMatch?.group(1) ?? '';
-
-        DateTime modifiedDate;
-        try {
-          modifiedDate = lastModified.isNotEmpty
-              ? DateTime.parse(lastModified) : DateTime.now();
-        } catch (e) {
-          modifiedDate = DateTime.now();
-        }
-
-        files.add(WebDavFile(
-          path: cleanPath,
-          name: name,
-          isDirectory: isCollection,
-          size: int.tryParse(sizeStr) ?? 0,
-          lastModified: modifiedDate,
-          contentType: isCollection ? null : _getContentType(name),
-        ));
+      // 过滤「自身条目」（含服务端把路径拼成 A/B/A/B 的畸形返回）
+      if (WebDavPath.isSelf(
+        relative: relative,
+        requestPath: normalizedBase,
+        rootPath: rootPath,
+      )) {
+        continue;
       }
+      if (relative.isEmpty) continue;
+
+      var name = displayNameRegex.firstMatch(content)?.group(1) ?? '';
+      name = WebDavPath.decodeHref(name);
+      if (name.isEmpty || name.startsWith('.')) {
+        name = WebDavPath.nameOf(relative, isDirectory: isCollection);
+      }
+      if (name.isEmpty || name.startsWith('.')) continue;
+
+      if (logged < 3) {
+        LOGGER.d('[WebDAV] href=$rawHref → path=$relative (collection=$isCollection)');
+        logged++;
+      }
+
+      final sizeStr = contentLengthRegex.firstMatch(content)?.group(1) ?? '0';
+      final lastModifiedRaw =
+          lastModifiedRegex.firstMatch(content)?.group(1) ?? '';
+
+      DateTime modifiedDate;
+      try {
+        modifiedDate = lastModifiedRaw.isNotEmpty
+            ? DateTime.parse(lastModifiedRaw)
+            : DateTime.now();
+      } catch (e) {
+        modifiedDate = DateTime.now();
+      }
+
+      files.add(WebDavFile(
+        path: relative,
+        name: name,
+        isDirectory: isCollection,
+        size: int.tryParse(sizeStr) ?? 0,
+        lastModified: modifiedDate,
+        contentType: isCollection ? null : _getContentType(name),
+      ));
     }
 
     return files;
@@ -311,17 +291,27 @@ class WebDavService {
 
   /// 获取文件大小（通过 HEAD 请求）。
   /// 返回 null 表示无法获取。
+  /// 获取文件大小：HEAD 优先；HEAD 不被允许（如 403）时退化到 PROPFIND Depth: 0
   Future<int?> getFileSize(String filePath) async {
     try {
-      final url = getFileUrl(filePath);
-      final response = await http.head(
-        Uri.parse(url),
+      final url = Uri.parse(getFileUrl(filePath));
+      final head = await http.head(
+        url,
         headers: {'Authorization': _authHeader},
       );
-      if (response.statusCode == 200) {
-        final contentLength = response.headers['content-length'];
-        if (contentLength != null) {
-          return int.tryParse(contentLength);
+      if (head.statusCode == 200) {
+        final contentLength = head.headers['content-length'];
+        if (contentLength != null) return int.tryParse(contentLength);
+      }
+      if (head.statusCode == 403 || head.statusCode == 405) {
+        LOGGER.w('[WebDAV] HEAD 不被允许(${head.statusCode})，改用 PROPFIND');
+        final resp = await _propfind(url, depth: '0');
+        if (resp.statusCode == 207) {
+          final m = RegExp(
+            r'<[Dd]:getcontentlength[^>]*>(\d+)</[Dd]:getcontentlength>',
+          ).firstMatch(resp.body);
+          final len = m?.group(1);
+          if (len != null) return int.tryParse(len);
         }
       }
       return null;
@@ -332,12 +322,7 @@ class WebDavService {
   }
 
   String getFileUrl(String filePath) {
-    final uri = Uri.parse(serverUrl);
-    final segments = [
-      ...uri.pathSegments,
-      ...filePath.split('/').where((s) => s.isNotEmpty),
-    ];
-    return uri.replace(pathSegments: segments).toString();
+    return WebDavPath.join(serverUrl, filePath).toString();
   }
 
   Future<String> getStreamingUrl(String filePath) async {

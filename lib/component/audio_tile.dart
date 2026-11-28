@@ -5,8 +5,6 @@ import 'package:coriander_player/component/auto_scroll_text.dart';
 import 'package:coriander_player/component/scroll_aware_future_builder.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/glass_theme/glass_dialog.dart';
-import 'package:coriander_player/glass_theme/glass_presets.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' show GlassContainer, GlassQuality, LiquidRoundedSuperellipse;
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/library/playlist.dart';
@@ -738,109 +736,93 @@ class _AudioTileState extends State<AudioTile> {
     ];
 
     if (useGlass) {
-      // Glass 模式：底部弹出 + GlassContainer（项目 sheetSettings 预设）
-      // 与项目其他玻璃组件（GlassDialog/GlassMenuItem）视觉统一
+      // Glass 模式：底部弹出 + 玻璃容器（容器由 showAdaptiveSheet 统一提供，
+      // 这里只给内容，避免两层 useOwnLayer 的玻璃叠在一起把底边画丢、滚动时崩溃）
       showAdaptiveSheet(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        // 内容本身要滚动：关掉下拉手势，避免滚动时把弹窗直接拖走
+        enableDrag: false,
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black.withValues(alpha: 0.35),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.75,
-        ),
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: GlassContainer(
-              useOwnLayer: true,
-              quality: GlassQuality.premium,
-              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-              settings: sheetSettings(glassIsDark(context)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 标题栏
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                      child: Row(
-                        children: [
-                          Icon(Symbols.music_note,
-                              color: scheme.primary, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              audio.title,
-                              style: TextStyle(
-                                color: scheme.onSurface,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 标题栏
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              child: Row(
+                children: [
+                  Icon(Symbols.music_note, color: scheme.primary, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      audio.title,
+                      style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    Divider(
-                      height: 1,
-                      color: scheme.onSurface.withValues(alpha: 0.1),
-                    ),
-                    // 可滚动菜单列表
-                    Flexible(
-                      child: ListView.builder(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        shrinkWrap: true,
-                        itemCount: items.length,
-                        itemBuilder: (_, i) {
-                          final entry = items[i];
-                          final color = entry.isDestructive
-                              ? scheme.error
-                              : scheme.onSurface;
-                          return Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () {
-                                Navigator.pop(ctx);
-                                entry.onTap?.call();
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 14),
-                                child: Row(
-                                  children: [
-                                    Icon(entry.icon, size: 22, color: color),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Text(
-                                        entry.title,
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                          color: color,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ),
+            Divider(
+              height: 1,
+              color: scheme.onSurface.withValues(alpha: 0.1),
+            ),
+            // 可滚动菜单列表
+            Flexible(
+              child: ListView.builder(
+                padding: const EdgeInsets.only(top: 6, bottom: 8),
+                shrinkWrap: true,
+                physics: const ClampingScrollPhysics(),
+                itemCount: items.length,
+                itemBuilder: (_, i) {
+                  final entry = items[i];
+                  final color =
+                      entry.isDestructive ? scheme.error : scheme.onSurface;
+                  return Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        entry.onTap?.call();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 14),
+                        child: Row(
+                          children: [
+                            Icon(entry.icon, size: 22, color: color),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                entry.title,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: color,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       );
     } else {
@@ -991,80 +973,62 @@ class _AudioTileState extends State<AudioTile> {
     }
 
     if (useGlass) {
-      // Glass 模式：底部弹出 + GlassContainer（与上下文菜单风格统一）
+      // Glass 模式：玻璃容器由 showAdaptiveSheet 统一提供，这里只给内容
       showAdaptiveSheet(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        enableDrag: false,
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black.withValues(alpha: 0.35),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.75,
-        ),
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: GlassContainer(
-              useOwnLayer: true,
-              quality: GlassQuality.premium,
-              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-              settings: sheetSettings(glassIsDark(context)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                      child: Row(
-                        children: [
-                          Icon(Symbols.playlist_add,
-                              color: scheme.primary, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              '添加到歌单',
-                              style: TextStyle(
-                                color: scheme.onSurface,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              child: Row(
+                children: [
+                  Icon(Symbols.playlist_add, color: scheme.primary, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '添加到歌单',
+                      style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Divider(
-                      height: 1,
-                      color: scheme.onSurface.withValues(alpha: 0.1),
-                    ),
-                    Flexible(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        shrinkWrap: true,
-                        itemCount: playlists.length,
-                        separatorBuilder: (_, __) => Divider(
-                          height: 1,
-                          color:
-                              scheme.onSurface.withValues(alpha: 0.08),
-                        ),
-                        itemBuilder: (ctx, i) => _GlassPlaylistPickerTile(
-                          playlist: playlists[i],
-                          alreadyAdded:
-                              playlists[i].audios.containsKey(audio.path),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            addToPlaylist(i);
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            Divider(
+              height: 1,
+              color: scheme.onSurface.withValues(alpha: 0.1),
+            ),
+            Flexible(
+              child: ListView.separated(
+                padding: const EdgeInsets.only(top: 6, bottom: 8),
+                shrinkWrap: true,
+                physics: const ClampingScrollPhysics(),
+                itemCount: playlists.length,
+                separatorBuilder: (_, __) => Divider(
+                  height: 1,
+                  color: scheme.onSurface.withValues(alpha: 0.08),
+                ),
+                itemBuilder: (ctx, i) => _GlassPlaylistPickerTile(
+                  playlist: playlists[i],
+                  alreadyAdded: playlists[i].audios.containsKey(audio.path),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    addToPlaylist(i);
+                  },
                 ),
               ),
             ),
-          ),
+          ],
         ),
       );
     } else {

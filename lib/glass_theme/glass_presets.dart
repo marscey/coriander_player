@@ -77,8 +77,7 @@ Color _tint(bool isDark, {required double lightAlpha, double darkAlpha = 0}) {
 /// 导航按钮（AppBar 按钮、返回按钮、更多按钮等）
 /// 浅色 16% 白；深色 14% 白（在深背景上不过曝）
 LiquidGlassSettings navButtonSettings(bool isDark) => _settings(
-      glassColor:
-          isDark ? const Color(0x24FFFFFF) : const Color(0x29FFFFFF),
+      glassColor: isDark ? const Color(0x24FFFFFF) : const Color(0x29FFFFFF),
       specularSharpness: GlassSpecularSharpness.medium,
     );
 
@@ -93,8 +92,7 @@ LiquidGlassSettings tabBarSettings(bool isDark) => topBarSettings(isDark);
 
 /// 半透明胶囊（返回/更多/底部分页条）；比 navButton 更透
 LiquidGlassSettings pillSettings(bool isDark) => _settings(
-      glassColor:
-          isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
       specularSharpness: GlassSpecularSharpness.medium,
     );
 
@@ -115,8 +113,7 @@ LiquidGlassSettings playBarPillSettings(bool isDark) => _settings(
 LiquidGlassSettings cardSettings(bool isDark) => _settings(
       blur: 10,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,
@@ -128,8 +125,7 @@ LiquidGlassSettings cardSettings(bool isDark) => _settings(
 LiquidGlassSettings listTileSettings(bool isDark) => _settings(
       blur: 4,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0x14FFFFFF) : const Color(0x0FFFFFFF),
+      glassColor: isDark ? const Color(0x14FFFFFF) : const Color(0x0FFFFFFF),
       lightIntensity: 0.5,
       ambientStrength: 0.2,
       saturation: 1.0,
@@ -141,8 +137,7 @@ LiquidGlassSettings listTileSettings(bool isDark) => _settings(
 LiquidGlassSettings settingsTileSettings(bool isDark) => _settings(
       blur: 10,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0x2EFFFFFF) : const Color(0x33FFFFFF),
+      glassColor: isDark ? const Color(0x2EFFFFFF) : const Color(0x33FFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.3,
       saturation: 0.0,
@@ -154,8 +149,7 @@ LiquidGlassSettings settingsTileSettings(bool isDark) => _settings(
 LiquidGlassSettings searchSettings(bool isDark) => _settings(
       blur: 20,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0x1FFFFFFF) : const Color(0x1FFFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,
@@ -164,11 +158,13 @@ LiquidGlassSettings searchSettings(bool isDark) => _settings(
     );
 
 /// 模态底部表单：深色下需要更高不透明度保证文字可读
+///
+/// 浅色从 12% 白提到 24% 白：底表盖在整屏内容上，纯靠 12% 会显得比同页
+/// ⋯ 菜单暗一档；加一点白霜后亮度与菜单接近，深色仍保持高不透明。
 LiquidGlassSettings sheetSettings(bool isDark) => _settings(
       blur: 10,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0xE61C1C1E) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0xE61C1C1E) : const Color(0x3DFFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,
@@ -180,8 +176,7 @@ LiquidGlassSettings sheetSettings(bool isDark) => _settings(
 LiquidGlassSettings dialogSettings(bool isDark) => _settings(
       blur: 10,
       thickness: 10,
-      glassColor:
-          isDark ? const Color(0xD91C1C1E) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0xD91C1C1E) : const Color(0x1FFFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,
@@ -191,8 +186,7 @@ LiquidGlassSettings dialogSettings(bool isDark) => _settings(
 
 /// 按钮组（GlassButtonGroup）
 LiquidGlassSettings buttonGroupSettings(bool isDark) => _settings(
-      glassColor:
-          isDark ? const Color(0x2EFFFFFF) : const Color(0x3DFFFFFF),
+      glassColor: isDark ? const Color(0x2EFFFFFF) : const Color(0x3DFFFFFF),
       specularSharpness: GlassSpecularSharpness.medium,
     );
 
@@ -204,7 +198,7 @@ LiquidGlassSettings buttonGroupSettings(bool isDark) => _settings(
 /// 确保视觉一致性并避免双层 GlassScaffold 导致的白色条带问题。
 Widget buildGlassBackground(ColorScheme scheme) {
   final isDark = scheme.brightness == Brightness.dark;
-  return Stack(
+  final playingBackground = Stack(
     fit: StackFit.expand,
     children: [
       ColoredBox(color: scheme.secondaryContainer),
@@ -244,5 +238,80 @@ Widget buildGlassBackground(ColorScheme scheme) {
         ),
       ),
     ],
+  );
+
+  return playingBackground;
+}
+
+// ─── 封面「深模糊」背景 ─────────────────────────────────
+
+/// 封面采样宽度。后端解码到这个尺寸再拉满全屏，等效于 sigma≈140 的高斯模糊。
+const int kCoverBlurSampleWidth = 32;
+
+/// 用封面铺一版「深模糊」沉浸背景（详情页 / 正在播放页共用）。
+///
+/// 旧实现是 `BackdropFilter(blur(sigma 140))` 全屏实时模糊：iOS 上这是每帧
+/// 重新计算的全屏高斯，页面参与返回转场时会短促地只剩背景色——表现就是
+/// 「返回时经过一帧纯色中转页」，而同一套路由下的列表页（没有这层模糊）
+/// 返回完全正常。这里改成「把封面解码到 32px 再拉满全屏」：
+/// 视觉上与 sigma≈140 的糊感等价，但全页没有任何 filter layer，
+/// 转场每一帧都能正常出图，也不再占 GPU。
+Widget buildCoverBlurBackground({
+  required ColorScheme scheme,
+  required ImageProvider cover,
+}) {
+  return RepaintBoundary(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        // 共享渐变底：封面解码完成前 / 解码失败时也不会露出空白
+        buildGlassBackground(scheme),
+        Positioned.fill(
+          child: Image(
+            image: ResizeImage(
+              cover,
+              width: kCoverBlurSampleWidth,
+              allowUpscaling: true,
+              policy: ResizeImagePolicy.fit,
+            ),
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.low,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
+        // 主题色渐变遮罩（配色与原实现保持一致）
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  scheme.primary.withValues(alpha: 0.18),
+                  scheme.secondaryContainer.withValues(alpha: 0.55),
+                  scheme.surface.withValues(alpha: 0.9),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.22),
+                  Colors.black.withValues(alpha: 0.06),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }

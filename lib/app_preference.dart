@@ -125,13 +125,21 @@ class AppPreference {
   /// 需要判断当前是否按 Glass 渲染时统一用 [glassActive]。
   bool liquidGlassEnabled = false;
 
+  /// 桌面端「实验性 Glass」开关（默认关闭，重启生效）
+  ///
+  /// 桌面端 UI（导航栏、多窗口、鼠标 hover 等）尚未完整适配 Glass，
+  /// 因此单独给一个实验开关，避免默认开启带来半玻璃半 Material 的效果。
+  bool desktopGlassExperimental = false;
+
   /// Glass 界面当前是否生效
   ///
-  /// 移动端临时口径：开关打开且为移动平台。
-  /// 桌面端接入 Glass 时，只需修改这一处（例如放开为
-  /// `liquidGlassEnabled && (PlatformHelper.isMobile || desktopGlassReady)`），
-  /// 全项目三十多处判断会一起跟上。
-  bool get glassActive => liquidGlassEnabled && PlatformHelper.isMobile;
+  /// 唯一口径：移动端看 [liquidGlassEnabled]；
+  /// 桌面端还需要 [desktopGlassExperimental] 一起打开。
+  /// 全项目三十多处判断都走这里，不要各自写死平台条件。
+  bool get glassActive =>
+      liquidGlassEnabled &&
+      (PlatformHelper.isMobile ||
+          (PlatformHelper.isDesktop && desktopGlassExperimental));
 
   var playbackPref = PlaybackPreference(PlayMode.forward, 1.0);
 
@@ -160,6 +168,7 @@ class AppPreference {
         "recentPlaysPagePref": recentPlaysPagePref.toMap(),
         "startPage": startPage,
         "liquidGlassEnabled": liquidGlassEnabled,
+        "desktopGlassExperimental": desktopGlassExperimental,
         "playbackPref": playbackPref.toMap(),
         "nowPlayingPagePref": nowPlayingPagePref.toMap(),
       };
@@ -217,6 +226,8 @@ class AppPreference {
       );
       instance.startPage = prefMap["startPage"];
       instance.liquidGlassEnabled = prefMap["liquidGlassEnabled"] ?? false;
+      instance.desktopGlassExperimental =
+          prefMap["desktopGlassExperimental"] ?? false;
       instance.playbackPref =
           PlaybackPreference.fromMap(prefMap["playbackPref"]);
       instance.nowPlayingPagePref =

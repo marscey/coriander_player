@@ -28,9 +28,24 @@ class UpdatingPage extends StatelessWidget {
     final content = FutureBuilder(
       future: getAppDataDir(),
       builder: (context, snapshot) {
-        if (snapshot.data == null) {
-          return const Center(
-            child: Text("Fail to get app data dir."),
+        // 旧实现用 snapshot.data == null 判断失败，会把「等待中」也显示成
+        // “Fail to get app data dir.”。这里区分三种状态：加载中 / 失败 / 成功。
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: AppSpinner());
+        }
+        if (snapshot.hasError || snapshot.data == null) {
+          return Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "读取应用数据目录失败：${snapshot.error}",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurface),
+                ),
+              ],
+            ),
           );
         }
 

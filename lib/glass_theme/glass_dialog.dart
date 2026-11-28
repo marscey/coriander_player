@@ -103,7 +103,14 @@ class GlassDialog extends StatelessWidget {
                         ],
                       ),
                     ),
-                  Flexible(child: child),
+                  // 玻璃容器不是 Material，TextField / InkWell / Dropdown 等
+                  // 需要一个 Material 祖先才能正常绘制与响应，这里透明包一层。
+                  Flexible(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: child,
+                    ),
+                  ),
                   if (actions.isNotEmpty) ...[
                     const SizedBox(height: 16.0),
                     Row(

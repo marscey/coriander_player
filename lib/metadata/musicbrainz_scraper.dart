@@ -52,11 +52,13 @@ class MusicBrainzScraper extends MetadataScraper {
       }
       final q = parts.join(' AND ');
 
-      final url = Uri.parse('$apiBase/recording?query=${Uri.encodeComponent(q)}&fmt=json&limit=10');
+      final url = Uri.parse(
+          '$apiBase/recording?query=${Uri.encodeComponent(q)}&fmt=json&limit=10');
       final response = await _throttledGet(url);
 
       if (response.statusCode != 200) {
-        LOGGER.e("[MusicBrainzScraper] search failed: HTTP ${response.statusCode}");
+        LOGGER.e(
+            "[MusicBrainzScraper] search failed: HTTP ${response.statusCode}");
         return [];
       }
 
@@ -71,9 +73,10 @@ class MusicBrainzScraper extends MetadataScraper {
         // 提取艺术家
         String artists = "";
         final List? artistCredits = recording["artist-credit"];
-        if (artistCredits != null) {
+        if (artistCredits != null && artistCredits.isNotEmpty) {
           artists = artistCredits
-              .map<String>((ac) => (ac["name"] ?? ac["artist"]?["name"] ?? "") as String)
+              .map<String>(
+                  (ac) => (ac["name"] ?? ac["artist"]?["name"] ?? "") as String)
               .join("、");
         }
 
@@ -87,10 +90,13 @@ class MusicBrainzScraper extends MetadataScraper {
         }
 
         final mbRecordingId = recording["id"] as String?;
-        final mbArtistId = artistCredits?.first?["artist"]?["id"] as String?;
+        final mbArtistId = (artistCredits != null && artistCredits.isNotEmpty)
+            ? (artistCredits.first["artist"]?["id"] as String?)
+            : null;
 
         // 计算匹配度
-        final score = _computeScore(query, artist, album, title, artists, albumName ?? "");
+        final score = _computeScore(
+            query, artist, album, title, artists, albumName ?? "");
 
         results.add(ScrapeResult(
           title: title.isNotEmpty ? title : null,
@@ -128,7 +134,8 @@ class MusicBrainzScraper extends MetadataScraper {
     if (mbReleaseId == null) return null;
 
     try {
-      final url = Uri.parse('https://coverartarchive.org/release/$mbReleaseId/front');
+      final url =
+          Uri.parse('https://coverartarchive.org/release/$mbReleaseId/front');
       final response = await _throttledGet(url);
 
       if (response.statusCode == 200) {
@@ -136,14 +143,16 @@ class MusicBrainzScraper extends MetadataScraper {
       }
 
       // 尝试 500px 版本
-      final url500 = Uri.parse('https://coverartarchive.org/release/$mbReleaseId/front-500');
+      final url500 = Uri.parse(
+          'https://coverartarchive.org/release/$mbReleaseId/front-500');
       final response500 = await _throttledGet(url500);
 
       if (response500.statusCode == 200) {
         return Uint8List.fromList(response500.bodyBytes);
       }
 
-      LOGGER.e("[MusicBrainzScraper] fetchCover failed: HTTP ${response.statusCode}");
+      LOGGER.e(
+          "[MusicBrainzScraper] fetchCover failed: HTTP ${response.statusCode}");
       return null;
     } catch (e) {
       LOGGER.e("[MusicBrainzScraper] fetchCover failed: $e");
@@ -156,7 +165,8 @@ class MusicBrainzScraper extends MetadataScraper {
     if (_lastRequestTime != null) {
       final elapsed = DateTime.now().difference(_lastRequestTime!);
       if (elapsed.inMilliseconds < 1100) {
-        await Future.delayed(Duration(milliseconds: 1100 - elapsed.inMilliseconds));
+        await Future.delayed(
+            Duration(milliseconds: 1100 - elapsed.inMilliseconds));
       }
     }
 
@@ -177,17 +187,15 @@ class MusicBrainzScraper extends MetadataScraper {
     String resultArtist,
     String resultAlbum,
   ) {
-    int maxLen = query.length +
-        (queryArtist?.length ?? 0) +
-        (queryAlbum?.length ?? 0);
+    int maxLen =
+        query.length + (queryArtist?.length ?? 0) + (queryAlbum?.length ?? 0);
     if (maxLen == 0) return 0.0;
 
     int score = 0;
 
     // 标题匹配
-    final minTitleLen = query.length < resultTitle.length
-        ? query.length
-        : resultTitle.length;
+    final minTitleLen =
+        query.length < resultTitle.length ? query.length : resultTitle.length;
     for (int i = 0; i < minTitleLen; i++) {
       if (query[i].toLowerCase() == resultTitle[i].toLowerCase()) score++;
     }

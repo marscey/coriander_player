@@ -314,6 +314,12 @@ class PlaybackService extends ChangeNotifier {
 
   Future<void> _loadAndPlay(int audioIndex, List<Audio> playlist,
       {Map<String, String>? httpHeaders}) async {
+    // 防御：空列表或越界索引
+    if (playlist.isEmpty || audioIndex < 0 || audioIndex >= playlist.length) {
+      LOGGER.w('[loadAndPlay] ignored: index=$audioIndex, '
+          'playlist.length=${playlist.length}');
+      return;
+    }
     // 递增代龄，使之前正在执行的 _loadAndPlay 在检查点提前退出
     final gen = ++_loadPlayGeneration;
 
@@ -806,6 +812,18 @@ class PlaybackService extends ChangeNotifier {
 
   void play(int audioIndex, List<Audio> playlist,
       {Map<String, String>? httpHeaders}) {
+    // 防御：空列表或越界索引直接提示并返回，避免 RangeError 后把当前
+    // 播放列表覆盖成空列表（这会让 nowPlaying 与播放列表脱节）
+    if (playlist.isEmpty) {
+      LOGGER.w('[play] ignored: empty playlist');
+      showTextOnSnackBar('播放列表为空，无法播放');
+      return;
+    }
+    if (audioIndex < 0 || audioIndex >= playlist.length) {
+      LOGGER.w('[play] ignored: index=$audioIndex out of range '
+          '(playlist.length=${playlist.length})');
+      return;
+    }
     if (shuffle.value) {
       this.playlist.value = List.from(playlist);
       final willPlay = this.playlist.value.removeAt(audioIndex);
@@ -865,7 +883,7 @@ class PlaybackService extends ChangeNotifier {
   }
 
   void _nextAudio_forward() {
-    if (_playlistIndex == null) return;
+    if (_playlistIndex == null || playlist.value.isEmpty) return;
 
     if (_playlistIndex! < playlist.value.length - 1) {
       _loadAndPlay(_playlistIndex! + 1, playlist.value);
@@ -873,7 +891,7 @@ class PlaybackService extends ChangeNotifier {
   }
 
   void _nextAudio_loop() {
-    if (_playlistIndex == null) return;
+    if (_playlistIndex == null || playlist.value.isEmpty) return;
 
     int newIndex = _playlistIndex! + 1;
     if (newIndex >= playlist.value.length) {
@@ -884,7 +902,7 @@ class PlaybackService extends ChangeNotifier {
   }
 
   void _nextAudio_singleLoop() {
-    if (_playlistIndex == null) return;
+    if (_playlistIndex == null || playlist.value.isEmpty) return;
 
     _loadAndPlay(_playlistIndex!, playlist.value);
   }
@@ -1097,10 +1115,28 @@ class PlaybackService extends ChangeNotifier {
 
   /// 保存当前播放状态到磁盘
   Future<void> savePlaybackState() async {
-    if (nowPlaying == null || playlist.value.isEmpty) {
-      LOGGER.w("[savePlaybackState] skipped: nowPlaying=$nowPlaying, playlist.length=${playlist.value.length}");
+    if (nowPlaying == null) {
+      LOGGER.w("[savePlaybackState] skipped: no nowPlaying");
       return;
     }
+    // 播放列表为空但仍有 nowPlaying（例如恢复状态后列表被清空）时，
+    // 用当前正在播放的单曲兜底，避免播放进度完全丢失
+    final entries = playlist.value.isEmpty
+        ? [
+            PlaylistEntry(
+              path: nowPlaying!.path,
+              connectionId: nowPlaying!.connectionId,
+            )
+          ]
+        : playlist.value
+            .map((a) => PlaylistEntry(
+                  path: a.path,
+                  connectionId: a.connectionId,
+                ))
+            .toList();
+    final index = playlist.value.isEmpty
+        ? 0
+        : playlistIndex.clamp(0, playlist.value.length - 1);
     // 恢复状态下，播放器未加载音频，position 为 0
     // 此时使用 _restoredPositionSeconds 保存正确的进度，避免覆盖
     final pos = _isRestoredState && _restoredPositionSeconds != null
@@ -1111,10 +1147,8 @@ class PlaybackService extends ChangeNotifier {
         ? length.floor()
         : (nowPlaying!.duration > 0 ? nowPlaying!.duration : _restoredDurationSeconds ?? 0);
     await PlaybackStateService.instance.save(
-      playlist: playlist.value
-          .map((a) => PlaylistEntry(path: a.path, connectionId: a.connectionId))
-          .toList(),
-      currentIndex: playlistIndex,
+      playlist: entries,
+      currentIndex: index,
       positionSeconds: pos,
       durationSeconds: dur,
     );
@@ -1292,8 +1326,17 @@ class PlaybackService extends ChangeNotifier {
       ),
     );
 
-    // 自动跳到下一首
-    nextAudio();
+    // 自动跳到下一首：仅当列表里还存在其他可用音频时才跳，
+    // 否则会在"全部不可用"时反复失败、无限重试并让 SnackBar 常驻
+    final playable = playlist.value
+        .where((a) => !unavailablePaths.contains(a.path))
+        .length;
+    if (playlist.value.length > 1 && playable > 0) {
+      nextAudio();
+    } else {
+      LOGGER.w('[unavailable] stop auto-next: playlist.length='
+          '${playlist.value.length}, playable=$playable');
+    }
   }
 
   void close() {

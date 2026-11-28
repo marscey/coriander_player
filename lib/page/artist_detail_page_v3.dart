@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
@@ -510,61 +509,15 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     final scheme = Theme.of(context).colorScheme;
 
     // 有背景图片：在共享渐变背景基础上叠加图片 + 模糊
+    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
+    // 否则返回转场会抽掉一帧（表现为经过一页纯色）
     if (_resolvedBackgroundPic != null) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          // 1) 共享基础背景（确保无图片时也有正确视觉）
-          buildGlassBackground(scheme),
-          // 2) 图片层
-          Positioned.fill(
-            child: Image(
-              image: _resolvedBackgroundPic!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          ),
-          // 3) 多层渐变遮罩（与 Artist V3 原逻辑一致）
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    scheme.primary.withValues(alpha: 0.18),
-                    scheme.secondaryContainer.withValues(alpha: 0.55),
-                    scheme.surface.withValues(alpha: 0.9),
-                  ],
-                  stops: const [0.0, 0.45, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.22),
-                    Colors.black.withValues(alpha: 0.06),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // 4) 深度模糊
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 140, sigmaY: 140),
-            child: const ColoredBox(color: Colors.transparent),
-          ),
-        ],
+      return buildCoverBlurBackground(
+        scheme: scheme,
+        cover: _resolvedBackgroundPic!,
       );
     }
 
-    // 无背景图片：直接使用共享渐变背景
     return buildGlassBackground(scheme);
   }
 

@@ -5,6 +5,7 @@ import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/app_shell.dart';
 import 'package:coriander_player/component/glass_app_shell.dart';
 import 'package:coriander_player/platform_helper.dart';
+import 'package:coriander_player/ui_route_logger.dart';
 import 'package:coriander_player/page/albums_page.dart';
 import 'package:coriander_player/page/album_detail_page_new.dart';
 import 'package:coriander_player/page/artist_detail_page_v3.dart';
@@ -49,16 +50,14 @@ import 'package:window_manager/window_manager.dart';
 
 /// Tab 一级页面 — 无转场动画（即时切换）
 class _NoTransitionPage<T> extends CustomTransitionPage<T> {
-  _NoTransitionPage({required super.child})
+  _NoTransitionPage({required super.child, super.maintainState})
       : super(
           transitionsBuilder: _transitionsBuilder,
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
         );
 
-  static Widget _transitionsBuilder(
-          _, __, ___, Widget child) =>
-      child;
+  static Widget _transitionsBuilder(_, __, ___, Widget child) => child;
 }
 
 /// 移动端模态转场 — 从底部滑入（NowPlaying 等模态覆盖场景）
@@ -93,13 +92,63 @@ class _MobileModalPage<T> extends CustomTransitionPage<T> {
 
 /// 根据平台选择合适的页面类型
 ///
-/// - 移动端：CupertinoPage（支持 iOS 左滑手势返回 + 原生右滑入转场）
-/// - 桌面端：MaterialPage
-Page<dynamic> _platformPage({required Widget child, bool maintainState = true}) {
+/// - 移动端：Cupertino 滑动转场 + 非不透明路由（支持左滑返回手势）
+/// - 桌面端：无转场
+Page<dynamic> _platformPage(
+    {required Widget child, bool maintainState = true}) {
   if (PlatformHelper.isMobile) {
-    return CupertinoPage(child: child, maintainState: maintainState);
+    return _MobileSlidePage(child: child, maintainState: maintainState);
   }
-  return MaterialPage(child: child, maintainState: maintainState);
+  // 桌面端不用滑动转场：玻璃页面是透明 Scaffold，转场中会露出窗口白底，
+  // 看起来像“经过一个空白中转页”。
+  return _NoTransitionPage(child: child, maintainState: maintainState);
+}
+
+/// 移动端子页面：保留 iOS 原生滑动转场 + 侧滑返回手势，但路由声明为非不透明。
+///
+/// 为什么不能直接用 [CupertinoPage]：它创建的 route 是 opaque=true，
+/// Navigator 会把下层页面置为 offstage；返回（pop）时下层列表页要从
+/// offstage 恢复、重新布局绘制，第一帧往往只画出背景和底栏，看起来就是
+/// “经过一个纯色中转页”。
+/// 这里用 [CupertinoRouteTransitionMixin] 复刻原生转场（含边缘滑动返回手势），
+/// 只把 opaque 改成 false：下层页面全程参与绘制，返回时列表页直接接上。
+class _MobileSlidePage<T> extends Page<T> {
+  _MobileSlidePage({
+    required this.child,
+    this.maintainState = true,
+    super.name,
+    super.arguments,
+  });
+
+  final Widget child;
+  final bool maintainState;
+
+  @override
+  Route<T> createRoute(BuildContext context) =>
+      _MobileSlideRoute<T>(page: this);
+}
+
+class _MobileSlideRoute<T> extends PageRoute<T>
+    with CupertinoRouteTransitionMixin<T> {
+  _MobileSlideRoute({required _MobileSlidePage<T> page})
+      : super(settings: page);
+
+  _MobileSlidePage<T> get _page => settings as _MobileSlidePage<T>;
+
+  @override
+  Widget buildContent(BuildContext context) => _page.child;
+
+  @override
+  String? get title => _page.name;
+
+  @override
+  bool get maintainState => _page.maintainState;
+
+  @override
+  bool get opaque => false;
+
+  @override
+  String get debugLabel => '${super.debugLabel}(${_page.name})';
 }
 
 /// Tab 一级页面 — 无转场动画
@@ -111,9 +160,16 @@ Page<dynamic> _tabRootPage({required Widget child}) {
 }
 
 class Entry extends StatelessWidget {
-  Entry({super.key, required this.welcome, required this.cloudServiceManager});
+  Entry(
+      {super.key,
+      required this.welcome,
+      required this.cloudServiceManager,
+      this.skipIndexUpdate = false});
   final bool welcome;
   final CloudServiceManager cloudServiceManager;
+
+  /// 测试模式：直接进入起始页，跳过“更新音乐索引”页
+  final bool skipIndexUpdate;
 
   ThemeData fromSchemeAndFontFamily({
     required ColorScheme colorScheme,
@@ -174,8 +230,10 @@ class Entry extends StatelessWidget {
 
   late final GoRouter config = GoRouter(
     navigatorKey: ROUTER_KEY,
-    initialLocation:
-        welcome ? app_paths.WELCOMING_PAGE : app_paths.UPDATING_DIALOG,
+    observers: [UiRouteLogger()],
+    initialLocation: skipIndexUpdate
+        ? app_paths.START_PAGES[AppPreference.instance.startPage]
+        : (welcome ? app_paths.WELCOMING_PAGE : app_paths.UPDATING_DIALOG),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -299,8 +357,7 @@ class Entry extends StatelessWidget {
                     final args = state.extra as FolderDetailArgs;
                     return _platformPage(
                       child: FolderDetailPage(
-                          folder: args.folder,
-                          locateToPath: args.locateToPath),
+                          folder: args.folder, locateToPath: args.locateToPath),
                     );
                   },
                 ),
@@ -317,11 +374,10 @@ class Entry extends StatelessWidget {
                 GoRoute(
                   path: "browser/:connectionId",
                   pageBuilder: (context, state) {
-                    final connectionId =
-                        state.pathParameters['connectionId']!;
+                    final connectionId = state.pathParameters['connectionId']!;
                     final args = state.extra as CloudBrowserArgs?;
-                    final useGlass = AppPreference.instance.glassActive
-                        && PlatformHelper.isMobile;
+                    final useGlass = AppPreference.instance.glassActive &&
+                        PlatformHelper.isMobile;
                     return _platformPage(
                       child: useGlass
                           ? GlassCloudFileBrowser(
@@ -384,6 +440,29 @@ class Entry extends StatelessWidget {
         ),
       ),
 
+      /// artist detail page (top-level route)
+      /// 从「正在播放」等顶级页面跳转时必须走这里：/categories/... 是 shell 分支内的路由，
+      /// 在顶级页面 push 会让 go_router 再实例化一次 StatefulShellRoute，撞上
+      /// Navigator 的 keyReservation 断言（整页红屏）。
+      GoRoute(
+        path: app_paths.ARTIST_DETAIL_PAGE_NEW,
+        pageBuilder: (context, state) => _platformPage(
+          child: AppPreference.instance.glassActive
+              ? ArtistDetailPageV3(artist: state.extra as Artist)
+              : ArtistDetailPageMaterial(artist: state.extra as Artist),
+        ),
+      ),
+
+      /// audio detail page (top-level route)
+      GoRoute(
+        path: app_paths.AUDIO_DETAIL_PAGE_NEW,
+        pageBuilder: (context, state) => _platformPage(
+          child: AppPreference.instance.glassActive
+              ? GlassAudioDetailPage(audio: state.extra as Audio)
+              : AudioDetailPage(audio: state.extra as Audio),
+        ),
+      ),
+
       /// album detail page (top-level route) — 右侧推入
       GoRoute(
         path: app_paths.ALBUM_DETAIL_PAGE_NEW,
@@ -426,9 +505,15 @@ class Entry extends StatelessWidget {
 
 class App extends StatefulWidget {
   const App(
-      {super.key, required this.welcome, required this.cloudServiceManager});
+      {super.key,
+      required this.welcome,
+      required this.cloudServiceManager,
+      this.skipIndexUpdate = false});
   final bool welcome;
   final CloudServiceManager cloudServiceManager;
+
+  /// 测试模式：直接进入起始页，跳过“更新音乐索引”页
+  final bool skipIndexUpdate;
 
   @override
   State<App> createState() => _AppState();
@@ -511,6 +596,7 @@ class _AppState extends State<App> with WindowListener, TrayListener {
   @override
   Widget build(BuildContext context) {
     return Entry(
+      skipIndexUpdate: widget.skipIndexUpdate,
       welcome: widget.welcome,
       cloudServiceManager: widget.cloudServiceManager,
     );

@@ -110,6 +110,25 @@ class _DynamicThemeSwitchState extends State<DynamicThemeSwitch> {
   }
 }
 
+class PinCurrentThemeTile extends StatelessWidget {
+  const PinCurrentThemeTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsTile(
+      description: "把当前播放歌曲的主题色设为固定主题",
+      action: FilledButton.icon(
+        onPressed: () async {
+          await ThemeProvider.instance.pinCurrentTheme();
+          showTextOnSnackBar("已固定当前主题色，动态主题已关闭");
+        },
+        label: const Text("固定当前主题"),
+        icon: const Icon(Symbols.push_pin),
+      ),
+    );
+  }
+}
+
 class UseSystemThemeSwitch extends StatefulWidget {
   const UseSystemThemeSwitch({super.key});
 

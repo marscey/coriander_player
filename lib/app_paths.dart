@@ -2,6 +2,7 @@
 
 const String AUDIOS_PAGE = "/audios";
 const String AUDIO_DETAIL_PAGE = "/audios/detail";
+const String AUDIO_DETAIL_PAGE_NEW = "/audio-detail";
 
 const String CATEGORIES_PAGE = "/categories";
 const String ARTISTS_PAGE = "/categories/artists";

@@ -8,11 +8,14 @@ import 'package:coriander_player/cloud_service/cloud_cache_manager.dart';
 import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
 import 'package:coriander_player/entry.dart';
 import 'package:coriander_player/hotkeys_helper.dart';
+import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/library/playlist.dart';
 import 'package:coriander_player/library/genre_service.dart';
 import 'package:coriander_player/lyric/lyric_source.dart';
 import 'package:coriander_player/platform_dependency_manager.dart';
 import 'package:coriander_player/platform_helper.dart';
+import 'dart:async';
+
 import 'package:coriander_player/single_instance.dart';
 import 'package:coriander_player/metadata/scraper_orchestrator.dart';
 import 'package:coriander_player/play_service/play_service.dart';
@@ -108,6 +111,8 @@ Future<void> initWindow() async {
   windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.setPreventClose(true);
     await windowManager.show();
+    // 显示后强制居中，避免上次窗口位置落在屏幕外时启动像“黑屏”。
+    await windowManager.center();
     await windowManager.focus();
   });
 
@@ -238,7 +243,7 @@ Future<void> _guard(String name, Future<void> Function() action) async {
   await _guardValue<dynamic>(name, action);
 }
 
-Future<void> main() async {
+Future<void> main({bool testMode = false}) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 日志必须最先初始化：此后任何一步失败都能落到日志文件
@@ -246,8 +251,14 @@ Future<void> main() async {
   _installErrorHandlers();
   LOGGER.i('[init] app start, platform=${Platform.operatingSystem}');
 
-  // 桌面端单实例：已有实例时请求其显示窗口并退出本次启动
+  // 桌面端单实例：已有实例时请求其显示窗口并退出本次启动。
+  // 测试进程不再跳过守卫，而是走独立端口（45124），避免 flutter test
+  // 反复启动时堆积十几个宿主进程；同时不会打扰正式实例。
+  final isTestProcess = testMode ||
+      const bool.fromEnvironment('FLUTTER_TEST') ||
+      Platform.environment.containsKey('FLUTTER_TEST');
   if (!await SingleInstance.acquire(
+    testMode: isTestProcess,
     onActivate: () async {
       if (PlatformHelper.isDesktop) {
         await windowManager.show();
@@ -255,7 +266,17 @@ Future<void> main() async {
       }
     },
   )) {
+    LOGGER.i('[init] 已有${isTestProcess ? "测试" : ""}实例在运行，本次启动退出');
     exit(0);
+  }
+
+  if (Platform.environment.containsKey('FLUTTER_TEST')) {
+    // 兜底：只有 flutter test / integration_test 宿主才上 5 分钟自退，
+    // 避免被强杀后残留；`--dart-define=FLUTTER_TEST=true` 的调试实例不受影响。
+    Timer(const Duration(minutes: 5), () {
+      LOGGER.w('[init] 测试进程超时自退');
+      exit(0);
+    });
   }
 
   // 预热 Liquid Glass shader，消除首次渲染白闪
@@ -331,10 +352,29 @@ Future<void> main() async {
 
   await _guard('初始化播放服务', PlayService.instance.initialize);
 
+  // 测试进程：直接按已有 index.json 载入音乐库，跳过“更新音乐索引”流程，
+  // 否则 integration_test 里 Rust 索引流不会跑完，界面会停在更新页
+  if (isTestProcess) {
+    await _guard('测试模式载入音乐库', AudioLibrary.initFromIndex);
+    await _guard('测试模式载入歌单', readPlaylists);
+    await _guard('测试模式载入歌词源', readLyricSources);
+    await _guard('测试模式刷新流派', GenreService.instance.refresh);
+  }
+
   final cloudServiceManager = CloudServiceManager();
 
   LOGGER.i('[init] bootstrap done, launching UI (welcome=$welcome)');
-  runApp(LiquidGlassWidgets.wrap(
-    child: App(welcome: welcome, cloudServiceManager: cloudServiceManager),
-  ));
+  runApp(
+    LiquidGlassWidgets.wrap(
+      child: App(
+        welcome: welcome,
+        cloudServiceManager: cloudServiceManager,
+        skipIndexUpdate: isTestProcess,
+      ),
+    ),
+  );
+
 }
+
+/// 用于视觉复验把整棵界面树渲染成 PNG（不受屏幕锁屏影响）。
+final GlobalKey appRootBoundaryKey = GlobalKey(debugLabel: 'appRoot');

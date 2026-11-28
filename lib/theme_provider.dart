@@ -85,6 +85,17 @@ class ThemeProvider extends ChangeNotifier {
     );
   }
 
+  /// 把当前主题色固化为默认主题，并关闭动态换色。
+  Future<void> pinCurrentTheme() async {
+    final seed = currScheme.primary;
+    applyTheme(seedColor: seed);
+    final settings = AppSettings.instance;
+    settings.defaultTheme = seed.toARGB32();
+    settings.useSystemTheme = false;
+    settings.dynamicTheme = false;
+    await settings.saveSettings();
+  }
+
   void applyThemeMode(ThemeMode themeMode) {
     this.themeMode = themeMode;
     notifyListeners();

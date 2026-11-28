@@ -504,8 +504,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                 ? const SizedBox(
                     width: 16.0,
                     height: 16.0,
-                    child: AppSpinner(
-                        strokeWidth: 2.0, color: Colors.white),
+                    child: AppSpinner(strokeWidth: 2.0, color: Colors.white),
                   )
                 : const Icon(Symbols.search, size: 18.0),
             label: const Text("在线搜索"),
@@ -664,69 +663,69 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
   Widget _buildResultItem(ScrapeResult result, ColorScheme scheme) {
     final isSelected = _selectedResult == result;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8.0),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Material(
         color: isSelected
             ? scheme.primaryContainer.withValues(alpha: 0.6)
             : scheme.surface.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12.0),
-      ),
-      child: ListTile(
-        dense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
-        title: Text(
-          result.title ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            fontSize: 13.0,
-            color: isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
-          ),
-        ),
-        subtitle: Text(
-          [
-            result.artist ?? '',
-            if (result.album != null) result.album,
-            if (result.year != null) '${result.year}',
-          ].join(' - '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11.0,
-            color: isSelected
-                ? scheme.onPrimaryContainer.withValues(alpha: 0.7)
-                : scheme.onSurfaceVariant,
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(4.0),
-              ),
-              child: Text(
-                result.source,
-                style:
-                    TextStyle(fontSize: 10.0, color: scheme.onSurfaceVariant),
-              ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          dense: true,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+          title: Text(
+            result.title ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontSize: 13.0,
+              color: isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
             ),
-            if (isSelected)
-              Padding(
-                padding: const EdgeInsets.only(left: 4.0),
-                child: Icon(Symbols.check_circle,
-                    color: scheme.primary, size: 16.0),
+          ),
+          subtitle: Text(
+            [
+              result.artist ?? '',
+              if (result.album != null) result.album,
+              if (result.year != null) '${result.year}',
+            ].join(' - '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.0,
+              color: isSelected
+                  ? scheme.onPrimaryContainer.withValues(alpha: 0.7)
+                  : scheme.onSurfaceVariant,
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+                child: Text(
+                  result.source,
+                  style:
+                      TextStyle(fontSize: 10.0, color: scheme.onSurfaceVariant),
+                ),
               ),
-          ],
+              if (isSelected)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4.0),
+                  child: Icon(Symbols.check_circle,
+                      color: scheme.primary, size: 16.0),
+                ),
+            ],
+          ),
+          onTap: () => _applyResultToFields(result),
         ),
-        onTap: () => _applyResultToFields(result),
       ),
     );
   }

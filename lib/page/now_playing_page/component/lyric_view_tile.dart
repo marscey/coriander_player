@@ -126,12 +126,14 @@ class _SyncLineContent extends StatelessWidget {
                     child: ShaderMask(
                       blendMode: BlendMode.dstIn,
                       shaderCallback: (bounds) {
+                        // 逐字高亮不用主题色：动态主题下 primary 与背景接近，
+                        // 改成白色着色，未唱部分靠透明度区分（见下方 0.25）。
                         return LinearGradient(
                           colors: [
-                            scheme.primary,
-                            scheme.primary,
-                            scheme.primary.withOpacity(0.10),
-                            scheme.primary.withOpacity(0.10),
+                            Colors.white,
+                            Colors.white,
+                            Colors.white.withValues(alpha: 0.25),
+                            Colors.white.withValues(alpha: 0.25),
                           ],
                           stops: [0, progress, progress, 1],
                         ).createShader(bounds);
@@ -139,9 +141,16 @@ class _SyncLineContent extends StatelessWidget {
                       child: Text(
                         syncLine.words[i].content,
                         style: TextStyle(
-                          color: scheme.primary,
+                          color: Colors.white,
                           fontSize: lyricFontSize,
                           fontWeight: FontWeight.bold,
+                          shadows: const [
+                            Shadow(
+                                color: Colors.black87,
+                                blurRadius: 10,
+                                offset: Offset(0, 1)),
+                            Shadow(color: Colors.black45, blurRadius: 3),
+                          ],
                         ),
                       ),
                     ),
@@ -189,9 +198,16 @@ class _SyncLineContent extends StatelessWidget {
         LyricTextAlign.right => TextAlign.right,
       },
       style: TextStyle(
-        color: isMainLine ? scheme.primary : scheme.onSecondaryContainer,
+        // 动态主题下 primary 与背景色接近，改用高对比白色 + 描影
+        color: isMainLine
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.92),
         fontSize: fontSize,
         fontWeight: FontWeight.bold,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 1)),
+          Shadow(color: Colors.black45, blurRadius: 3),
+        ],
       ),
     );
   }
@@ -209,7 +225,13 @@ class _SyncLineContent extends StatelessWidget {
         LyricTextAlign.center => TextAlign.center,
         LyricTextAlign.right => TextAlign.right,
       },
-      style: TextStyle(color: scheme.onSecondaryContainer, fontSize: fontSize),
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.82),
+        fontSize: fontSize,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 1)),
+        ],
+      ),
     );
   }
 }
@@ -278,9 +300,16 @@ class _LrcLineContent extends StatelessWidget {
         LyricTextAlign.right => TextAlign.right,
       },
       style: TextStyle(
-        color: isMainLine ? scheme.primary : scheme.onSecondaryContainer,
+        // 与逐字歌词保持一致：白色 + 描影，保证在任何主题/封面背景上都可读
+        color: isMainLine
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.92),
         fontSize: fontSize,
         fontWeight: FontWeight.bold,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 1)),
+          Shadow(color: Colors.black45, blurRadius: 3),
+        ],
       ),
     );
   }
@@ -298,7 +327,13 @@ class _LrcLineContent extends StatelessWidget {
         LyricTextAlign.center => TextAlign.center,
         LyricTextAlign.right => TextAlign.right,
       },
-      style: TextStyle(color: scheme.onSecondaryContainer, fontSize: fontSize),
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.82),
+        fontSize: fontSize,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 1)),
+        ],
+      ),
     );
   }
 }

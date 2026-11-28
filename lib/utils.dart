@@ -91,7 +91,7 @@ extension PinyinCompare on String {
   }
 }
 
-final GlobalKey<NavigatorState> ROUTER_KEY = GlobalKey();
+final GlobalKey<NavigatorState> ROUTER_KEY = GlobalKey(debugLabel: 'router');
 
 final SCAFFOLD_MESSAGER = GlobalKey<ScaffoldMessengerState>();
 void showTextOnSnackBar(String text) {
@@ -136,6 +136,8 @@ class DebugLogger {
   IOSink? _sink;
   String? _dayKey;
   Future<void>? _initFuture;
+  int _writesSinceCheck = 0;
+  DateTime _lastAliveCheck = DateTime(2000);
 
   Future<void> init() => _initFuture ??= _init();
 
@@ -164,8 +166,29 @@ class DebugLogger {
     if (key != _dayKey) {
       _openSink(now);
       _cleanupOldLogs();
+      _writesSinceCheck = 0;
+      _lastAliveCheck = now;
+    } else {
+      // 日志文件/目录可能被用户在文件管理器里删掉：持有中的 sink 还指向已删除
+      // 的 inode，会继续写但磁盘上永远看不到文件。这里做节流存活检查，
+      // 一旦发现文件没了就重建目录并重新打开 sink。
+      _writesSinceCheck++;
+      if (_writesSinceCheck >= 30 ||
+          now.difference(_lastAliveCheck) > const Duration(milliseconds: 500)) {
+        _writesSinceCheck = 0;
+        _lastAliveCheck = now;
+        _ensureFileAlive(now);
+      }
     }
-    _sink?.writeln(entry);
+    try {
+      _sink?.writeln(entry);
+    } catch (err) {
+      stdout.writeln('[log] write failed: $err');
+      _openSink(now);
+      try {
+        _sink?.writeln(entry);
+      } catch (_) {}
+    }
   }
 
   File get _currentFile {
@@ -190,6 +213,27 @@ class DebugLogger {
     }
   }
 
+  /// 检查当天日志文件是否还在；不在就重建目录与 sink。
+  void _ensureFileAlive(DateTime now) {
+    final dir = _dir;
+    if (dir == null) return;
+    try {
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final file = File(p.join(dir.path, 'app-${_dayKey ?? _dateKey(now)}.log'));
+      if (file.existsSync()) {
+        // 文件在，但可能已被清空/替换（inode 变了），一并刷新 sink
+        return;
+      }
+      _openSink(now);
+      _sink?.writeln(
+        '[${_clock(now)}] [log] 日志文件已被外部删除，已自动重建',
+      );
+      stdout.writeln('[log] file missing, recreated ${file.path}');
+    } catch (err) {
+      stdout.writeln('[log] alive check failed: $err');
+    }
+  }
+
   void _cleanupOldLogs() {
     try {
       final dir = _dir;
@@ -206,6 +250,10 @@ class DebugLogger {
   Future<String> readLogs() async {
     try {
       final file = _currentFile;
+      if (!await file.exists()) {
+        // 用户删了当天日志，这里顺手重建，避免"删一次以后再也不输出"
+        _ensureFileAlive(DateTime.now());
+      }
       if (await file.exists()) {
         final text = await file.readAsString();
         if (text.isNotEmpty) return text;

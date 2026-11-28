@@ -9,8 +9,10 @@ import 'package:coriander_player/component/playlist_audio_item.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/library/audio_library.dart';
+import 'package:coriander_player/library/genre_service.dart';
 import 'package:coriander_player/lyric/lyric.dart';
 import 'package:coriander_player/play_service/play_service.dart';
+import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:coriander_player/page/search_page/search_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -125,7 +127,9 @@ class _GlassAppShellState extends State<GlassAppShell> {
   }
 
   /// 监听子页面滚动 — 滚动超过 50px 进入 mini 模式，回到顶部退出
+  /// 桌面端不做 mini 折叠（鼠标滚轮会让底栏来回变形，且桌面没有收纳诉求）
   bool _onScrollNotification(ScrollNotification notification) {
+    if (!PlatformHelper.isMobile) return false;
     if (notification is ScrollUpdateNotification) {
       final metrics = notification.metrics;
       final mini = metrics.pixels > 50;
@@ -163,6 +167,10 @@ class _GlassAppShellState extends State<GlassAppShell> {
     _selectedTab = 0;
   }
 
+  /// 没有正在播放的音乐时（刚启动、库里还没点歌），默认给一版淡紫渐变，
+  /// 避免整页发灰；一旦开始播放就回到基于主题/封面的玻璃背景。
+  Widget _shellBackground(ColorScheme scheme) => buildGlassBackground(scheme);
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -195,7 +203,7 @@ class _GlassAppShellState extends State<GlassAppShell> {
     // 搜索框由搜索结果页自己管理（避免嵌套路由的导航问题）
     if (isSearchResult) {
       return GlassScaffold(
-        background: buildGlassBackground(scheme),
+        background: _shellBackground(scheme),
         settings: navButtonSettings(glassIsDark(context)),
         statusBarStyle: GlassStatusBarStyle.auto,
         edgeFade: false,
@@ -209,7 +217,7 @@ class _GlassAppShellState extends State<GlassAppShell> {
 
     // 正常 tab 页面：保留原有 GlassSearchableBottomBar + PlayBarPill
     return GlassScaffold(
-      background: buildGlassBackground(scheme),
+      background: _shellBackground(scheme),
       settings: navButtonSettings(glassIsDark(context)),
       statusBarStyle: GlassStatusBarStyle.auto,
       edgeFade: false,
@@ -321,12 +329,14 @@ class _GlassAppShellState extends State<GlassAppShell> {
         AnimatedPositioned(
           duration: const Duration(milliseconds: 420),
           curve: Curves.easeInOutCubic,
-          bottom: (_isMiniMode && !_isSearching)
-              ? miniBarBottom
-              : aboveBarBottom,
+          bottom:
+              (_isMiniMode && !_isSearching) ? miniBarBottom : aboveBarBottom,
           left: (_isMiniMode && !_isSearching) ? miniPlayLeft : kBarPaddingH,
-          right:
-              (_isMiniMode && !_isSearching) ? miniPlayRight : kBarPaddingH,
+          // 桌面端右下角悬浮搜索按钮会盖住播放条右侧的队列/播放/下一首，
+          // 这里让播放条右侧多留出一段，避免点击被搜索按钮吃掉。
+          right: (_isMiniMode && !_isSearching)
+              ? miniPlayRight
+              : (PlatformHelper.isMobile ? kBarPaddingH : kBarPaddingH + 120),
           height: 50.0,
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
@@ -378,6 +388,32 @@ class _GlassAppShellState extends State<GlassAppShell> {
                   },
                   onClearHistory: () {
                     SearchHistoryManager.instance.clear();
+                  },
+                  onClose: () {
+                    // 退出搜索模式，回到当前 tab
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    if (_isMiniMode) _dismissMiniMode();
+                    setState(() {
+                      _isSearching = false;
+                      _searchFieldFocused = false;
+                    });
+                  },
+                  onCategoryTap: (category) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    if (_isMiniMode) _dismissMiniMode();
+                    setState(() {
+                      _isSearching = false;
+                      _searchFieldFocused = false;
+                    });
+                    final target = switch (category) {
+                      '艺术家' => app_paths.ARTISTS_PAGE,
+                      '专辑' => app_paths.ALBUMS_PAGE,
+                      '流派' => app_paths.GENRES_PAGE,
+                      _ => app_paths.AUDIOS_PAGE,
+                    };
+                    // 目标页属于同一个 StatefulShellRoute，用 go 切 tab；
+                    // 不是 tab 路径时 push 详情页
+                    context.go(target);
                   },
                 )
               : NotificationListener<ScrollNotification>(
@@ -445,7 +481,8 @@ const List<String> _shellRootPages = [
 // ─── 迷你播放条 Pill（完全照搬 Artist V3 的 _PlayBarPill）─────
 
 class _PlayBarPill extends StatelessWidget {
-  const _PlayBarPill({this.onTap, this.onNavigateToNowPlaying, this.isMiniMode = false});
+  const _PlayBarPill(
+      {this.onTap, this.onNavigateToNowPlaying, this.isMiniMode = false});
 
   final VoidCallback? onTap;
   final VoidCallback? onNavigateToNowPlaying;
@@ -579,7 +616,8 @@ class _PlayBarPill extends StatelessWidget {
               useOwnLayer: true,
               width: double.infinity,
               height: kBarHeight,
-              shape: const LiquidRoundedSuperellipse(borderRadius: kBarHeight / 2),
+              shape:
+                  const LiquidRoundedSuperellipse(borderRadius: kBarHeight / 2),
               settings: playBarPillSettings(isDark),
               child: _PlayBarContent(
                 isMiniMode: isMiniMode,
@@ -705,6 +743,32 @@ class _PlayBarContentState extends State<_PlayBarContent> {
     });
   }
 
+  /// 播放条右侧的小图标按钮。
+  ///
+  /// 统一给 20px 图标补足 36×50 的可点击区域：图标本身太小，
+  /// 真实手指/鼠标点在图标边缘时容易落空（表现为「点了没反应」）。
+  Widget _buildIconAction({
+    required IconData icon,
+    required VoidCallback onTap,
+    required ColorScheme scheme,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: 50,
+        child: Center(
+          child: Icon(
+            icon,
+            color: scheme.onSurface.withValues(alpha: 0.6),
+            size: 20,
+          ),
+        ),
+      ),
+    );
+  }
+
   /// 构建播放/暂停按钮，恢复播放加载期间显示 loading 并禁用点击
   Widget _buildPlayButton(ColorScheme scheme) {
     if (playbackService.isStartingFromRestored) {
@@ -718,13 +782,20 @@ class _PlayBarContentState extends State<_PlayBarContent> {
       );
     }
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: widget.onTogglePlay,
-      child: Icon(
-        widget.isPlaying
-            ? CupertinoIcons.pause_fill
-            : CupertinoIcons.play_arrow_solid,
-        color: scheme.onSurface,
-        size: 24,
+      child: SizedBox(
+        width: 36,
+        height: 50,
+        child: Center(
+          child: Icon(
+            widget.isPlaying
+                ? CupertinoIcons.pause_fill
+                : CupertinoIcons.play_arrow_solid,
+            color: scheme.onSurface,
+            size: 24,
+          ),
+        ),
       ),
     );
   }
@@ -734,138 +805,149 @@ class _PlayBarContentState extends State<_PlayBarContent> {
     final isDark = widget.scheme.brightness == Brightness.dark;
     final tintAlpha = isDark ? 0.22 : 0.18;
 
-    return ValueListenableBuilder<double>(
-      valueListenable: _progress,
-      builder: (context, progress, _) {
-        return Stack(
-          children: [
-            if (progress > 0) _buildGlassTint(progress, tintAlpha),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  // 封面 + 文字区域：点击跳转到正在播放页
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: widget.onNavigateToNowPlaying,
-                      behavior: HitTestBehavior.opaque,
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: FutureBuilder(
-                                future: widget.nowPlaying?.cover,
-                                builder: (context, snapshot) {
-                                  if (snapshot.hasData && snapshot.data != null) {
-                                    return Image(
-                                      image: snapshot.data!,
-                                      width: 32,
-                                      height: 32,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          _PlayBarPill._buildDefaultCover(
-                                              widget.scheme),
-                                    );
-                                  }
-                                  return _PlayBarPill._buildDefaultCover(widget.scheme);
-                                },
+    // 播放条自身必须有底色：部分 macOS 窗口状态下玻璃层会透出纯白，
+    // 这里用主题 surface 半透明色兜底，保证左右两半观感一致。
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(25),
+      child: ColoredBox(
+        color: widget.scheme.primary.withValues(
+          alpha: isDark ? 0.16 : 0.24,
+        ),
+        child: ValueListenableBuilder<double>(
+          valueListenable: _progress,
+          builder: (context, progress, _) {
+            return Stack(
+              children: [
+                if (progress > 0) _buildGlassTint(progress, tintAlpha),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      // 封面 + 文字区域：点击跳转到正在播放页
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: widget.onNavigateToNowPlaying,
+                          behavior: HitTestBehavior.opaque,
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  width: 32,
+                                  height: 32,
+                                  child: FutureBuilder(
+                                    future: widget.nowPlaying?.cover,
+                                    builder: (context, snapshot) {
+                                      if (snapshot.hasData &&
+                                          snapshot.data != null) {
+                                        return Image(
+                                          image: snapshot.data!,
+                                          width: 32,
+                                          height: 32,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              _PlayBarPill._buildDefaultCover(
+                                                  widget.scheme),
+                                        );
+                                      }
+                                      return _PlayBarPill._buildDefaultCover(
+                                          widget.scheme);
+                                    },
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (_currentLyricText != null &&
+                                        _currentLyricText!.isNotEmpty) ...[
+                                      Text(
+                                        _currentLyricText!,
+                                        style: TextStyle(
+                                          color: widget.scheme.onSurface,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        widget.nowPlaying != null
+                                            ? '${widget.nowPlaying!.title} - ${widget.nowPlaying!.artist}'
+                                            : 'Enjoy music',
+                                        style: TextStyle(
+                                          color: widget.scheme.onSurface
+                                              .withValues(alpha: 0.6),
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ] else ...[
+                                      Text(
+                                        widget.nowPlaying?.title ??
+                                            'Coriander Player',
+                                        style: TextStyle(
+                                          color: widget.scheme.onSurface,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        widget.nowPlaying != null
+                                            ? '${widget.nowPlaying!.artist}${widget.nowPlaying!.album.isNotEmpty ? ' - ${widget.nowPlaying!.album}' : ''}'
+                                            : 'Enjoy music',
+                                        style: TextStyle(
+                                          color: widget.scheme.onSurface
+                                              .withValues(alpha: 0.6),
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_currentLyricText != null && _currentLyricText!.isNotEmpty) ...[
-                                  Text(
-                                    _currentLyricText!,
-                                    style: TextStyle(
-                                      color: widget.scheme.onSurface,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    widget.nowPlaying != null
-                                        ? '${widget.nowPlaying!.title} - ${widget.nowPlaying!.artist}'
-                                        : 'Enjoy music',
-                                    style: TextStyle(
-                                      color: widget.scheme.onSurface.withValues(alpha: 0.6),
-                                      fontSize: 12,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ] else ...[
-                                  Text(
-                                    widget.nowPlaying?.title ?? 'Coriander Player',
-                                    style: TextStyle(
-                                      color: widget.scheme.onSurface,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    widget.nowPlaying != null
-                                        ? '${widget.nowPlaying!.artist}${widget.nowPlaying!.album.isNotEmpty ? ' - ${widget.nowPlaying!.album}' : ''}'
-                                        : 'Enjoy music',
-                                    style: TextStyle(
-                                      color: widget.scheme.onSurface.withValues(alpha: 0.6),
-                                      fontSize: 12,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (widget.isMiniMode) ...[
+                        _buildPlayButton(widget.scheme),
+                      ] else ...[
+                        _buildIconAction(
+                          icon: CupertinoIcons.music_note_list,
+                          onTap: widget.onOpenPlaylist,
+                          scheme: widget.scheme,
+                        ),
+                        const SizedBox(width: 6),
+                        _buildPlayButton(widget.scheme),
+                        const SizedBox(width: 6),
+                        _buildIconAction(
+                          icon: CupertinoIcons.forward_end_fill,
+                          onTap: widget.onSkip,
+                          scheme: widget.scheme,
+                        ),
+                        const SizedBox(width: 2),
+                      ],
+                    ],
                   ),
-                  if (widget.isMiniMode) ...[
-                    _buildPlayButton(widget.scheme),
-                  ] else ...[
-                    GestureDetector(
-                      onTap: widget.onOpenPlaylist,
-                      child: Icon(
-                        CupertinoIcons.music_note_list,
-                        color: widget.scheme.onSurface.withValues(alpha: 0.6),
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    _buildPlayButton(widget.scheme),
-                    const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: widget.onSkip,
-                      child: Icon(
-                        CupertinoIcons.forward_end_fill,
-                        color: widget.scheme.onSurface.withValues(alpha: 0.6),
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
+  /// 播放进度：整颗胶囊按高度填充，颜色保持原来的主题主色叠加。
   Widget _buildGlassTint(double progress, double tintAlpha) {
     final baseColor = widget.scheme.primary;
     return LayoutBuilder(
@@ -919,11 +1001,15 @@ class _SearchBrowseView extends StatelessWidget {
     required this.isFieldFocused,
     required this.onQueryTap,
     required this.onClearHistory,
+    required this.onClose,
+    required this.onCategoryTap,
   });
 
   final bool isFieldFocused;
   final Function(String query) onQueryTap;
   final VoidCallback onClearHistory;
+  final VoidCallback onClose;
+  final Function(String category) onCategoryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -939,37 +1025,46 @@ class _SearchBrowseView extends StatelessWidget {
           // 搜索框获得焦点但无历史：显示"无最近搜索"占位
           return SafeArea(
             bottom: false,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: keyboardH + 50),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Symbols.search,
-                      size: 56,
-                      color: scheme.onSurfaceVariant,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 100),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Symbols.search,
+                          size: 56,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          "无最近搜索",
+                          style: TextStyle(
+                            color: scheme.onSurface,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          "你的最近搜索将显示在这里",
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      "无最近搜索",
-                      style: TextStyle(
-                        color: scheme.onSurface,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "你的最近搜索将显示在这里",
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Positioned(
+                  left: 16,
+                  top: 8,
+                  child: _SearchCloseButton(onTap: onClose, scheme: scheme),
+                ),
+              ],
             ),
           );
         }
@@ -1040,14 +1135,20 @@ class _SearchBrowseView extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 16, 20),
-                child: Text(
-                  "搜索",
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
+                child: Row(
+                  children: [
+                    _SearchCloseButton(onTap: onClose, scheme: scheme),
+                    const SizedBox(width: 10),
+                    Text(
+                      "搜索",
+                      style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1124,10 +1225,34 @@ class _SearchBrowseView extends StatelessWidget {
                   childAspectRatio: 1.65,
                 ),
                 delegate: SliverChildListDelegate([
-                  _SearchCategory(name: "歌曲", color: scheme.primary),
-                  _SearchCategory(name: "艺术家", color: scheme.tertiary),
-                  _SearchCategory(name: "专辑", color: scheme.secondary),
-                  _SearchCategory(name: "流派", color: scheme.primaryContainer),
+                  _SearchCategory(
+                    name: "歌曲",
+                    icon: Symbols.music_note,
+                    count: AudioLibrary.instance.audioCollection.length,
+                    color: scheme.primary,
+                    onTap: () => onCategoryTap("歌曲"),
+                  ),
+                  _SearchCategory(
+                    name: "艺术家",
+                    icon: Symbols.artist,
+                    count: AudioLibrary.instance.artistCollection.length,
+                    color: scheme.tertiary,
+                    onTap: () => onCategoryTap("艺术家"),
+                  ),
+                  _SearchCategory(
+                    name: "专辑",
+                    icon: Symbols.album,
+                    count: AudioLibrary.instance.albumCollection.length,
+                    color: scheme.secondary,
+                    onTap: () => onCategoryTap("专辑"),
+                  ),
+                  _SearchCategory(
+                    name: "流派",
+                    icon: Symbols.category,
+                    count: GenreService.instance.genres.length,
+                    color: scheme.primaryContainer,
+                    onTap: () => onCategoryTap("流派"),
+                  ),
                 ]),
               ),
             ),
@@ -1197,26 +1322,93 @@ class _HistoryItem extends StatelessWidget {
 }
 
 class _SearchCategory extends StatelessWidget {
-  const _SearchCategory({required this.name, required this.color});
+  const _SearchCategory({
+    required this.name,
+    required this.color,
+    required this.icon,
+    required this.count,
+    required this.onTap,
+  });
 
   final String name;
   final Color color;
+  final IconData icon;
+  final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: Container(
+      child: Material(
         color: color,
-        alignment: Alignment.bottomLeft,
-        padding: const EdgeInsets.all(12),
-        child: Text(
-          name,
-          style: TextStyle(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: scheme.onSurface),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "$count 项",
+                        style: TextStyle(
+                          color: scheme.onSurface.withValues(alpha: 0.75),
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 搜索面板左上角的关闭/返回按钮：进入搜索后总有一条退出路径
+class _SearchCloseButton extends StatelessWidget {
+  const _SearchCloseButton({required this.onTap, required this.scheme});
+
+  final VoidCallback onTap;
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: scheme.onSurface.withValues(alpha: 0.10),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Icon(
+            CupertinoIcons.chevron_back,
+            size: 18,
             color: scheme.onSurface,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ),

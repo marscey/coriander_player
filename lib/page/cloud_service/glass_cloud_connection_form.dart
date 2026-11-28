@@ -143,19 +143,17 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
     bool obscureText = false,
     Key? fieldKey,
   }) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: TextFormField(
         key: fieldKey,
         initialValue: initialValue,
-        decoration: InputDecoration(
+        decoration: glassInputDecoration(
+          context,
           labelText: label,
           hintText: hint,
-          border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          filled: true,
-          fillColor: scheme.surface.withValues(alpha: 0.3),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
         onSaved: onSaved,
         validator: validator,

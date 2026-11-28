@@ -1890,7 +1890,7 @@ class GlassPageHeader extends StatefulWidget {
 }
 
 class _GlassPageHeaderState extends State<GlassPageHeader> {
-  final _titleAreaKey = GlobalKey();
+  final _titleAreaKey = GlobalKey(debugLabel: 'cloudTitleArea');
   double? _measuredTitleHeight;
 
   @override

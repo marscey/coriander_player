@@ -167,7 +167,12 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
                 scrollNotifier: _scrollNotifier,
                 fadeStartNotifier: _fadeStartNotifier,
                 fadeEndNotifier: _fadeEndNotifier,
-                child: widget.body,
+                // 玻璃页面没有 Material 祖先，TextField / InkWell / ListTile
+                // 等 Material 组件会抛 "No Material widget found"，这里透明补一层。
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: widget.body,
+                ),
               ),
             ),
           ),
@@ -523,7 +528,7 @@ class GlassPageHeader extends StatefulWidget {
 }
 
 class _GlassPageHeaderState extends State<GlassPageHeader> {
-  final _titleAreaKey = GlobalKey();
+  final _titleAreaKey = GlobalKey(debugLabel: 'titleArea');
   double? _measuredTitleHeight;
 
   @override

@@ -18,6 +18,7 @@ import 'package:coriander_player/page/settings_page/theme_settings.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 class _SectionHeader extends StatelessWidget {
@@ -90,6 +91,7 @@ class SettingsPage extends StatelessWidget {
       const SettingsGroup(
         children: [
           DynamicThemeSwitch(),
+          PinCurrentThemeTile(),
           UseSystemThemeSwitch(),
           ThemeSelector(),
           UseSystemThemeModeSwitch(),
@@ -232,6 +234,45 @@ class _LiquidGlassSwitchState extends State<LiquidGlassSwitch> {
   }
 }
 
+/// 桌面端「实验性 Glass」开关（重启后生效）
+///
+/// 桌面端 UI 尚未完整适配 Glass，默认关闭；打开后与移动端共用同一套
+/// 玻璃预设，可能仍有半玻璃半 Material 的位置，仅供尝鲜。
+class DesktopGlassSwitch extends StatefulWidget {
+  const DesktopGlassSwitch({super.key});
+
+  @override
+  State<DesktopGlassSwitch> createState() => _DesktopGlassSwitchState();
+}
+
+class _DesktopGlassSwitchState extends State<DesktopGlassSwitch> {
+  @override
+  Widget build(BuildContext context) {
+    if (!PlatformHelper.isDesktop) return const SizedBox.shrink();
+    return SettingsTile(
+      description: "桌面端实验性 Glass 界面",
+      subtitle: "桌面端适配尚未完成，仅供尝鲜；启用后需重启应用生效",
+      action: AppSwitch(
+        value: AppPreference.instance.desktopGlassExperimental,
+        onChanged: (value) async {
+          setState(() {
+            AppPreference.instance.desktopGlassExperimental = value;
+          });
+          await AppPreference.instance.save();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('请重启应用以应用桌面端 Glass 界面设置'),
+                duration: Duration(seconds: 3),
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
+}
+
 /// 调试日志查看
 class DebugLogTile extends StatelessWidget {
   const DebugLogTile({super.key});
@@ -266,7 +307,12 @@ class DebugLogTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Icon(Icons.bug_report, size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+            Icon(Icons.bug_report,
+                size: 20,
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.6)),
           ],
         ),
       ),
@@ -289,7 +335,11 @@ class _DebugLogSheet extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Text('调试日志', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: scheme.onSurface)),
+                Text('调试日志',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface)),
                 const Spacer(),
                 TextButton(
                   onPressed: () async {
@@ -314,6 +364,16 @@ class _DebugLogSheet extends StatelessWidget {
                   child: const Text('打开目录'),
                 ),
                 TextButton(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: logs));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      const SnackBar(content: Text('日志已复制到剪贴板')),
+                    );
+                  },
+                  child: const Text('复制'),
+                ),
+                TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: const Text('关闭'),
                 ),
@@ -336,11 +396,12 @@ class _DebugLogSheet extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontFamily: 'monospace',
-                                  color: l.contains('MISS') || l.contains('error')
-                                      ? Colors.red
-                                      : l.contains('HIT')
-                                          ? Colors.green
-                                          : scheme.onSurface,
+                                  color:
+                                      l.contains('MISS') || l.contains('error')
+                                          ? Colors.red
+                                          : l.contains('HIT')
+                                              ? Colors.green
+                                              : scheme.onSurface,
                                 ),
                               ),
                             ))

@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
@@ -258,56 +257,12 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   Widget _buildBackground() {
     final scheme = Theme.of(context).colorScheme;
 
+    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
+    // 否则返回转场会抽掉一帧（表现为经过一页纯色）
     if (_resolvedCover != null) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          buildGlassBackground(scheme),
-          // 专辑封面作为背景
-          Positioned.fill(
-            child: Image(
-              image: _resolvedCover!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          ),
-          // 渐变暗化层（与 Artist V3 一致）
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    scheme.primary.withValues(alpha: 0.18),
-                    scheme.secondaryContainer.withValues(alpha: 0.55),
-                    scheme.surface.withValues(alpha: 0.9),
-                  ],
-                  stops: const [0.0, 0.45, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.22),
-                    Colors.black.withValues(alpha: 0.06),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // 模糊滤镜（与 Artist V3 一致：sigma 140）
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 140, sigmaY: 140),
-            child: const ColoredBox(color: Colors.transparent),
-          ),
-        ],
+      return buildCoverBlurBackground(
+        scheme: scheme,
+        cover: _resolvedCover!,
       );
     }
 

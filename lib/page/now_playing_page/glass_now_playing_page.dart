@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
@@ -147,50 +146,31 @@ class _GlassNowPlayingPageState extends State<GlassNowPlayingPage>
   }
 
   Widget _buildBackground(ColorScheme scheme) {
+    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
+    // 否则转场会抽掉一帧（表现为经过一页纯色）
     if (nowPlayingCover != null) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Image(
-            image: nowPlayingCover!,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  scheme.primary.withValues(alpha: 0.18),
-                  scheme.secondaryContainer.withValues(alpha: 0.55),
-                  scheme.surface.withValues(alpha: 0.9),
-                ],
-                stops: const [0.0, 0.45, 1.0],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.22),
-                  Colors.black.withValues(alpha: 0.06),
-                ],
-              ),
-            ),
-          ),
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 140, sigmaY: 140),
-            child: const ColoredBox(color: Colors.transparent),
-          ),
-        ],
+      return buildCoverBlurBackground(
+        scheme: scheme,
+        cover: nowPlayingCover!,
       );
     }
 
-    return buildGlassBackground(scheme);
+    // 没有封面（刚启动 / 未播放）时，不再回落到灰色底，
+    // 用一版固定的淡紫渐变，保持和播放态一致的观感。
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFB98FD8),
+            Color(0xFFD8C4EC),
+            Color(0xFFF3E9F6),
+          ],
+          stops: [0.0, 0.55, 1.0],
+        ),
+      ),
+    );
   }
 }
 
@@ -335,7 +315,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
                 final artist =
                     AudioLibrary.instance.artistCollection[artistName];
                 if (artist != null) {
-                  context.push(app_paths.ARTIST_DETAIL_PAGE, extra: artist);
+                  _safePush(context, app_paths.ARTIST_DETAIL_PAGE_NEW, artist);
                 }
               },
             ),
@@ -347,7 +327,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             final album =
                 AudioLibrary.instance.albumCollection[nowPlaying.album];
             if (album != null) {
-              context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album);
+              _safePush(context, app_paths.ALBUM_DETAIL_PAGE_NEW, album);
             }
           },
         ),
@@ -355,7 +335,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           title: '详细信息',
           icon: const Icon(Symbols.info, size: 20),
           onTap: () {
-            context.push(app_paths.AUDIO_DETAIL_PAGE, extra: nowPlaying);
+            _safePush(context, app_paths.AUDIO_DETAIL_PAGE_NEW, nowPlaying);
           },
         ),
         const GlassMenuDivider(),
@@ -394,6 +374,24 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  static DateTime _lastNavAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// 菜单项里直接 push 会在同一帧撞上 Navigator 的 keyReservation 断言
+  /// （表现为整页红屏 navigator.dart:4068）。这里先让菜单收起，隔一帧再跳，
+  /// 并顺手做 600ms 去抖，避免一次点击触发两次 push。
+  void _safePush(BuildContext context, String path, Object extra) {
+    final now = DateTime.now();
+    if (now.difference(_lastNavAt) <
+        const Duration(milliseconds: 600)) {
+      return;
+    }
+    _lastNavAt = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      context.push(path, extra: extra);
+    });
   }
 
   void _showAddToPlaylistSheet(BuildContext context, Audio audio) {
@@ -457,7 +455,31 @@ class _GlassNowPlayingBody extends StatelessWidget {
               child: switch (mode) {
                 NowPlayingViewMode.onlyMain =>
                   _GlassNowPlayingInfo(cover: cover),
-                NowPlayingViewMode.withLyric => const VerticalLyricView(),
+                NowPlayingViewMode.withLyric => const Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // 歌词区加一层暗色蒙版：主流播放器（Spotify / Apple Music）
+                      // 都是先把背景压暗，再保证白色歌词的对比度。淡紫/浅色主题
+                      // 下如果只改文字颜色，白字压在浅底上仍然看不清。
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black12,
+                              Colors.black45,
+                              Colors.black54,
+                              Colors.black45,
+                              Colors.black12,
+                            ],
+                            stops: [0.0, 0.2, 0.5, 0.8, 1.0],
+                          ),
+                        ),
+                      ),
+                      VerticalLyricView(),
+                    ],
+                  ),
                 NowPlayingViewMode.withPlaylist => const CurrentPlaylistView(),
               },
             ),

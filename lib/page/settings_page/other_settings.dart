@@ -382,20 +382,25 @@ class _MarqueeSpeedControlState extends State<MarqueeSpeedControl> {
       action: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppSlider(
-            value: settings.marqueeSpeed,
-            min: 10.0,
-            max: 120.0,
-            divisions: 11,
-            label: settings.marqueeSpeed.toStringAsFixed(0),
-            onChanged: (value) {
-              setState(() {
-                settings.marqueeSpeed = value;
-              });
-            },
-            onChangeEnd: (value) async {
-              await settings.saveSettings();
-            },
+          // Row(mainAxisSize.min) 里没有宽度约束，滑块必须给定宽度，
+          // 否则 LayoutBuilder 拿到无限宽，FractionallySizedBox 直接崩。
+          SizedBox(
+            width: 140,
+            child: AppSlider(
+              value: settings.marqueeSpeed,
+              min: 10.0,
+              max: 120.0,
+              divisions: 11,
+              label: settings.marqueeSpeed.toStringAsFixed(0),
+              onChanged: (value) {
+                setState(() {
+                  settings.marqueeSpeed = value;
+                });
+              },
+              onChangeEnd: (value) async {
+                await settings.saveSettings();
+              },
+            ),
           ),
           SizedBox(
             width: 40,

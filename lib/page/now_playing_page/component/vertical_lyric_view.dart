@@ -132,8 +132,6 @@ class _VerticalLyricViewState extends State<VerticalLyricView> {
   }
 }
 
-final LYRIC_VIEW_KEY = GlobalKey();
-
 class _VerticalLyricScrollView extends StatefulWidget {
   const _VerticalLyricScrollView({required this.lyric});
 
@@ -145,6 +143,7 @@ class _VerticalLyricScrollView extends StatefulWidget {
 }
 
 class _VerticalLyricScrollViewState extends State<_VerticalLyricScrollView> {
+  final _scrollViewKey = GlobalKey();
   final playbackService = PlayService.instance.playbackService;
   final lyricService = PlayService.instance.lyricService;
   late StreamSubscription lyricLineStreamSubscription;
@@ -155,7 +154,7 @@ class _VerticalLyricScrollViewState extends State<_VerticalLyricScrollView> {
   ];
 
   /// 用来定位到当前歌词
-  final currentLyricTileKey = GlobalKey();
+  final currentLyricTileKey = GlobalKey(debugLabel: 'lyricTile');
 
   @override
   void initState() {
@@ -207,7 +206,8 @@ class _VerticalLyricScrollViewState extends State<_VerticalLyricScrollView> {
         double opacity = 1.0;
         if ((mainLine >= 1 && i <= mainLine - 1) ||
             (mainLine < widget.lyric.lines.length - 1 && i >= mainLine + 1)) {
-          opacity = 0.30;
+          // 0.30 在封面蒙版上几乎看不清，抬到 0.62 并配合白色文字 + 阴影
+          opacity = 0.62;
         }
         return LyricViewTile(
           key: i == mainLine ? currentLyricTileKey : null,
@@ -242,7 +242,7 @@ class _VerticalLyricScrollViewState extends State<_VerticalLyricScrollView> {
   @override
   Widget build(BuildContext context) {
     return CustomScrollView(
-      key: LYRIC_VIEW_KEY,
+      key: _scrollViewKey,
       controller: scrollController,
       slivers: [
         const SliverFillRemaining(),

@@ -49,6 +49,21 @@ flutter build macos
 flutter build ios --simulator      # iOS simulator build
 flutter build apk                  # Android release
 
+# Install to a physical iOS device — ALWAYS use overwrite install (keeps app data)
+# `flutter install` uninstalls the old build first, which wipes the app data
+# container (cloud connections, settings, library index). Do NOT use it for
+# routine reinstalls; only when a clean install is explicitly requested.
+flutter build ios --release                                   # build the device bundle first
+xcrun devicectl device install app --device <UDID> build/ios/iphoneos/Runner.app
+
+# Optional safety net: back up / restore the app data container before installing
+xcrun devicectl device copy from --device <UDID> \
+  --domain-type appDataContainer --domain-identifier com.senyepss.corianderPlayer \
+  --source Documents --destination /tmp/coriander_appdata_backup
+xcrun devicectl device copy to --device <UDID> \
+  --domain-type appDataContainer --domain-identifier com.senyepss.corianderPlayer \
+  --source /tmp/coriander_appdata_backup/Documents --destination Documents
+
 # Static analysis (use flutter analyze, NOT dart analyze)
 flutter analyze
 
@@ -197,6 +212,7 @@ Single source of truth: `lib/app_storage.dart` (`getAppDataDir`, `getLogsDir`, `
 
 - **Flutter Integration Tests** (`integration_test/`): Must be in project root (Flutter hardcodes this path). All tests must be in a single `testWidgets` block because `flutter_rust_bridge` can only initialize once.
 - **Maestro Tests** (`test/maestro/`): YAML declarative UI tests. Requires Maestro CLI + app installed on simulator. Config in `test/maestro/config.yaml` (`appId: com.senyepss.corianderPlayer`).
+- **Single instance (desktop)**: `lib/single_instance.dart` binds loopback `45123` for the normal app and `45124` for `FLUTTER_TEST`/`testMode` runs. Duplicate normal launches notify the first instance and exit; duplicate test hosts are reclaimed by path-checked PID kill. Do not bypass this guard in tests — it is what keeps `flutter test` from leaving a dozen app processes behind.
 - **Analyzer**: `rust_builder/cargokit/build_tool/` is a vendored build tool with unresolved dependencies; its analysis errors are expected and should be ignored. Focus on `lib/` errors only.
 
 ### Important Conventions

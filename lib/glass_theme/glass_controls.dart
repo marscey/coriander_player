@@ -58,14 +58,14 @@ class AppSwitch extends StatelessWidget {
             width: 46,
             height: 28,
             shape: const LiquidRoundedSuperellipse(borderRadius: 14),
+            useOwnLayer: true,
             settings: navButtonSettings(glassIsDark(context)),
             child: Padding(
               padding: const EdgeInsets.all(3),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                alignment:
-                    value ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
@@ -139,19 +139,19 @@ class AppSlider extends StatelessWidget {
       return Material(
         type: MaterialType.transparency,
         child: SizedBox(
-        height: height,
-        child: Slider(
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          onChanged: onChanged,
-          onChangeStart: onChangeStart,
-          onChangeEnd: onChangeEnd,
-          activeColor: activeColor,
-          divisions: divisions,
-          label: label,
+          height: height,
+          child: Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            onChanged: onChanged,
+            onChangeStart: onChangeStart,
+            onChangeEnd: onChangeEnd,
+            activeColor: activeColor,
+            divisions: divisions,
+            label: label,
+          ),
         ),
-      ),
       );
     }
 
@@ -165,8 +165,11 @@ class AppSlider extends StatelessWidget {
       height: height,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final knobRadius = 9.0;
-          final trackWidth = constraints.maxWidth;
+          const knobRadius = 9.0;
+          // 放进无宽度约束的容器（例如 Row mainAxisSize.min）时，
+          // maxWidth 是 Infinity，直接给 FractionallySizedBox 会崩，这里兜底一个默认宽度。
+          final trackWidth =
+              constraints.hasBoundedWidth ? constraints.maxWidth : 140.0;
           final usable = math.max(1.0, trackWidth - knobRadius * 2);
 
           void update(double dx) {
@@ -174,76 +177,80 @@ class AppSlider extends StatelessWidget {
             onChanged?.call(min + ratio * (max - min));
           }
 
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: enabled ? (d) => update(d.localPosition.dx) : null,
-            onHorizontalDragUpdate:
-                enabled ? (d) => update(d.localPosition.dx) : null,
-            onHorizontalDragEnd: enabled
-                ? (_) => onChangeEnd?.call(value.clamp(min, max))
-                : null,
-            child: Opacity(
-              opacity: enabled ? 1.0 : 0.5,
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  // 轨道
-                  Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: scheme.onSurface.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(3),
+          return SizedBox(
+            width: trackWidth,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: enabled ? (d) => update(d.localPosition.dx) : null,
+              onHorizontalDragUpdate:
+                  enabled ? (d) => update(d.localPosition.dx) : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) => onChangeEnd?.call(value.clamp(min, max))
+                  : null,
+              child: Opacity(
+                opacity: enabled ? 1.0 : 0.5,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    // 轨道
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: scheme.onSurface.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
-                  ),
-                  // 缓冲部分（若提供）
-                  if (secondaryTrackValue != null)
+                    // 缓冲部分（若提供）
+                    if (secondaryTrackValue != null)
+                      FractionallySizedBox(
+                        widthFactor: max <= min
+                            ? 0.0
+                            : ((secondaryTrackValue! - min) / (max - min))
+                                .clamp(0.0, 1.0),
+                        child: Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: scheme.onSurface.withValues(alpha: 0.28),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                      ),
+                    // 已播放部分
                     FractionallySizedBox(
-                      widthFactor: max <= min
-                          ? 0.0
-                          : ((secondaryTrackValue! - min) / (max - min))
-                              .clamp(0.0, 1.0),
+                      widthFactor: progress,
                       child: Container(
                         height: 6,
                         decoration: BoxDecoration(
-                          color: scheme.onSurface.withValues(alpha: 0.28),
+                          color: tint,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                     ),
-                  // 已播放部分
-                  FractionallySizedBox(
-                    widthFactor: progress,
-                    child: Container(
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: tint,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  ),
-                  // 玻璃圆钮
-                  Positioned(
-                    left: progress * usable,
-                    child: GlassContainer(
-                      width: knobRadius * 2,
-                      height: knobRadius * 2,
-                      shape: LiquidRoundedSuperellipse(
-                        borderRadius: knobRadius,
-                      ),
-                      settings: navButtonSettings(glassIsDark(context)),
-                      child: Center(
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: thumbColor ?? tint,
-                            shape: BoxShape.circle,
+                    // 玻璃圆钮
+                    Positioned(
+                      left: progress * usable,
+                      child: GlassContainer(
+                        width: knobRadius * 2,
+                        height: knobRadius * 2,
+                        shape: const LiquidRoundedSuperellipse(
+                          borderRadius: knobRadius,
+                        ),
+                        useOwnLayer: true,
+            settings: navButtonSettings(glassIsDark(context)),
+                        child: Center(
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: thumbColor ?? tint,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -323,7 +330,8 @@ class _AppProgressBarState extends State<AppProgressBar>
 
     final h = widget._barHeight;
     final radius = widget.borderRadius ?? BorderRadius.circular(h / 2);
-    final tintColor = widget.valueColor?.value ?? widget.color ?? scheme.primary;
+    final tintColor =
+        widget.valueColor?.value ?? widget.color ?? scheme.primary;
     final trackColor =
         widget.backgroundColor ?? scheme.onSurface.withValues(alpha: 0.12);
 
@@ -505,6 +513,7 @@ class AppCheckbox extends StatelessWidget {
             height: size + 8,
             shape:
                 LiquidRoundedSuperellipse(borderRadius: (size + 8) / 2 * 0.45),
+            useOwnLayer: true,
             settings: navButtonSettings(glassIsDark(context)),
             child: Center(
               child: AnimatedContainer(
