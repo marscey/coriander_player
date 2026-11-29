@@ -503,7 +503,7 @@ class _SearchResultPageBody extends StatelessWidget {
                       const BoxConstraints(minWidth: 32, minHeight: 32),
                   onPressed: () => _locateAudio(context, item),
                   icon: Icon(
-                    Symbols.location_on,
+                    Icons.my_location,
                     size: 20,
                     color: scheme.onSurfaceVariant,
                   ),

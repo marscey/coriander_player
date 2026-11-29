@@ -549,22 +549,24 @@ class _AudioTileState extends State<AudioTile> {
                     ),
                   ),
                   const SizedBox(width: 6.0),
-                  // 右侧两行（时长 / 格式·大小）统一靠底对齐：时长未知时少一行，
-                  // 格式行仍然在同一高度，列表看起来才整齐
+                  // 右侧两行（时长 / 格式·大小）与左侧标题/副标题逐行对齐：
+                  // 整列垂直居中，行间距与左列一致；时长未知时少一行，格式行仍对齐副标题
                   Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       // 时长未知（索引命中、还没读标签）不显示 0:00:00
-                      if (audio.duration > 0)
+                      if (audio.duration > 0) ...[
                         Text(
                           Duration(seconds: audio.duration).toStringHMMSS(),
-                        style: TextStyle(
-                          color: (widget.focus || _isNowPlaying)
-                              ? scheme.primary
-                              : scheme.onSurface,
+                          style: TextStyle(
+                            color: (widget.focus || _isNowPlaying)
+                                ? scheme.primary
+                                : scheme.onSurface,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 2.0),
+                      ],
                       _buildAudioMetaRight(audio, scheme),
                     ],
                   ),

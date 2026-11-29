@@ -121,7 +121,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
             if (_hasPlayingCloudAudio)
               GlassMenuItem(
                 title: '定位播放文件',
-                icon: const Icon(Symbols.location_on, size: 20),
+                icon: const Icon(Icons.my_location, size: 20),
                 onTap: _locatePlayingConnection,
               ),
             GlassMenuItem(
@@ -199,7 +199,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
             IconButton(
               tooltip: "定位播放文件",
               onPressed: _locatePlayingConnection,
-              icon: const Icon(Symbols.location_on),
+              icon: const Icon(Icons.my_location),
             ),
           IconButton(
             tooltip: "添加连接",

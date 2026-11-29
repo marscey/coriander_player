@@ -268,8 +268,6 @@ class _HistoryChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(CupertinoIcons.clock, size: 14, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 6),
               Text(
                 query,
                 style: TextStyle(color: scheme.onSurface, fontSize: 14),
