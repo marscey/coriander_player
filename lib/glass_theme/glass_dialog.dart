@@ -59,10 +59,14 @@ class GlassDialog extends StatelessWidget {
       child: Center(
         child: GlassContainer(
           useOwnLayer: true,
-          quality: GlassQuality.premium,
+          // 与底部表单一致用 standard：premium 走全管线着色器抓纹理，模态弹窗在
+          // 部分真机上会触发 performance budget exceeded，面板发暗发灰。
+          quality: GlassQuality.standard,
           shape: const LiquidRoundedSuperellipse(borderRadius: 24),
           settings: dialogSettings(glassIsDark(context)),
-          child: ConstrainedBox(
+          child: ColoredBox(
+            color: scheme.surface.withValues(alpha: 0.28),
+            child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: width ?? (isMobile ? double.infinity : 480),
               maxHeight: (height ?? MediaQuery.of(context).size.height * 0.85) -
@@ -125,6 +129,7 @@ class GlassDialog extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

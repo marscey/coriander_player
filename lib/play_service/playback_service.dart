@@ -400,9 +400,6 @@ class PlaybackService extends ChangeNotifier {
         }
       }
 
-      // 音频已加载，清除恢复显示状态
-      _isRestoredState = false;
-
       setVolumeDsp(AppPreference.instance.playbackPref.volumeDsp);
 
       playService.lyricService.updateLyric();
@@ -444,6 +441,9 @@ class PlaybackService extends ChangeNotifier {
         LOGGER.i("[_loadAndPlay] play() completed, playerState=$playerState");
       }
 
+      // 恢复进度已 seek 完成、音频开始播放后，再切回播放器真实位置，
+      // 避免加载/seek 间隙进度条先跳到 0 再回弹（进度闪烁）。
+      _isRestoredState = false;
       _isBuffering = false;
       notifyListeners();
       ThemeProvider.instance.applyThemeFromAudio(nowPlaying!);

@@ -9,6 +9,7 @@ import 'package:coriander_player/play_service/recent_play_service.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/cupertino.dart';
 
 List<Playlist> PLAYLISTS = [];
 
@@ -239,4 +240,15 @@ class Playlist {
       builtInId: map["builtInId"],
     );
   }
+}
+
+/// 歌单图标：与歌单列表页保持同一套基准
+/// 我的最爱 → 实心爱心；最近播放 → 历史回退箭头；自建歌单 → 音符列表
+IconData playlistIcon(Playlist playlist) {
+  if (playlist.isBuiltIn) {
+    return playlist.builtInId == 'favorites'
+        ? CupertinoIcons.heart_fill
+        : CupertinoIcons.arrow_counterclockwise;
+  }
+  return CupertinoIcons.music_note_list;
 }

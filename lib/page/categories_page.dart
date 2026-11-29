@@ -2,7 +2,6 @@ import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/unified_list_tile.dart';
 import 'package:coriander_player/library/audio_library.dart';
-import 'package:coriander_player/library/genre_service.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +15,8 @@ class CategoriesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final artistCount = AudioLibrary.instance.artistCollection.length;
     final albumCount = AudioLibrary.instance.albumCollection.length;
-    final genreCount = GenreService.instance.genres.length;
+    // 流派数量直接读音乐库源数据：GenreService 缓存可能在音乐库重建后未及时刷新
+    final genreCount = AudioLibrary.instance.genreCollection.length;
     final totalCount = artistCount + albumCount + genreCount;
     final subtitle = totalCount > 0 ? "$totalCount 个分类项" : null;
 

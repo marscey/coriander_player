@@ -584,7 +584,8 @@ class _NowPlayingMainControls extends StatelessWidget {
           initialData: playbackService.playerState,
           builder: (context, snapshot) {
             // 恢复播放加载期间显示 loading 并禁用
-            if (playbackService.isStartingFromRestored) {
+            if (playbackService.isStartingFromRestored ||
+                playbackService.isBuffering) {
               return IconButton(
                 tooltip: "加载中",
                 onPressed: null,

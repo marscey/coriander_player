@@ -931,7 +931,7 @@ class _GlassPlaylistTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(CupertinoIcons.play_rectangle_fill, fill: 1, size: 22, color: scheme.primary),
+              Icon(playlistIcon(playlist), fill: 1, size: 22, color: scheme.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(

@@ -728,7 +728,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
 
   /// 构建播放/暂停按钮，恢复播放加载期间显示 loading 并禁用点击
   Widget _buildPlayButton(ColorScheme scheme) {
-    if (playbackService.isStartingFromRestored) {
+    if (playbackService.isStartingFromRestored || playbackService.isBuffering) {
       return SizedBox(
         width: 22,
         height: 22,

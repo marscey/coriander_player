@@ -208,7 +208,9 @@ class _AudioTileState extends State<AudioTile> {
                     "成功将「${audio.title}」添加到歌单「${target.name}」",
                   );
                 },
-                leadingIcon: const Icon(CupertinoIcons.music_note_list, fill: 1),
+                leadingIcon: Icon(
+                    playlistIcon(PlaylistManager.instance.allPlaylists[i]),
+                    fill: 1),
                 child: Text(PlaylistManager.instance.allPlaylists[i].name),
               ),
             ),
@@ -1082,7 +1084,7 @@ class _AudioTileState extends State<AudioTile> {
                     final alreadyAdded =
                         playlist.audios.containsKey(audio.path);
                     return ListTile(
-                      leading: Icon(CupertinoIcons.music_note_list, fill: 1,
+                      leading: Icon(playlistIcon(playlist), fill: 1,
                           color: alreadyAdded ? scheme.outline : null),
                       title: Text(playlist.name),
                       trailing: alreadyAdded
@@ -1146,7 +1148,7 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(CupertinoIcons.music_note_list, fill: 1, size: 22, color: iconColor),
+              Icon(playlistIcon(playlist), fill: 1, size: 22, color: iconColor),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(

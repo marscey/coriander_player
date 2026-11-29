@@ -1,6 +1,8 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
+import 'package:coriander_player/glass_theme/glass_controls.dart';
+import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/library/playlist.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
@@ -8,7 +10,8 @@ import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    hide GlassDialog;
 
 class PlaylistsPage extends StatefulWidget {
   const PlaylistsPage({super.key});
@@ -95,7 +98,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   ) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => const _EditPlaylistDialog(),
+      builder: (context) =>
+          _EditPlaylistDialog(initialName: playlist.name),
     );
     if (name == null) return;
     _manager.renamePlaylist(playlist, name);
@@ -104,22 +108,45 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   /// 删除歌单前二次确认，避免列表项上误触直接删除
   Future<void> _confirmDeletePlaylist(
       BuildContext context, Playlist playlist) async {
+    final useGlass = AppPreference.instance.glassActive;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AdaptiveDialog(
-        title: const Text('删除歌单'),
-        content: Text('确定要删除歌单「${playlist.name}」吗？此操作不可恢复。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('删除', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final message =
+            '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
+        if (useGlass) {
+          return GlassDialog(
+            title: '删除歌单',
+            width: 350,
+            child: Text(message),
+            actions: [
+              GlassDialogButton(
+                label: '取消',
+                onTap: () => Navigator.pop(ctx, false),
+              ),
+              GlassDialogButton(
+                label: '删除',
+                primary: true,
+                onTap: () => Navigator.pop(ctx, true),
+              ),
+            ],
+          );
+        }
+        return AdaptiveDialog(
+          title: const Text('删除歌单'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('删除', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed == true) {
       _manager.removePlaylist(playlist);
@@ -200,12 +227,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                   : scheme.primaryContainer,
               borderRadius: BorderRadius.circular(12.0),
             ),
-            child: Icon(fill: 1, 
-              item.isBuiltIn
-                  ? (item.builtInId == 'favorites'
-                      ? CupertinoIcons.heart_fill
-                      : CupertinoIcons.arrow_counterclockwise)
-                  : CupertinoIcons.music_note_list,
+            child: Icon(fill: 1,
+              playlistIcon(item),
               size: 28,
               color: item.isBuiltIn
                   ? scheme.onTertiaryContainer
@@ -390,12 +413,8 @@ class _GlassPlaylistTile extends StatelessWidget {
                       : scheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12.0),
                 ),
-                child: Icon(fill: 1, 
-                  item.isBuiltIn
-                      ? (item.builtInId == 'favorites'
-                          ? CupertinoIcons.heart_fill
-                          : CupertinoIcons.arrow_counterclockwise)
-                      : CupertinoIcons.music_note_list,
+                child: Icon(fill: 1,
+                  playlistIcon(item),
                   size: 28,
                   color: item.isBuiltIn
                       ? scheme.onTertiaryContainer
@@ -501,13 +520,76 @@ class _GlassPlaylistTile extends StatelessWidget {
   }
 }
 
-class _NewPlaylistDialog extends StatelessWidget {
-  const _NewPlaylistDialog();
+class _PlaylistNameDialog extends StatefulWidget {
+  const _PlaylistNameDialog({
+    this.initialName,
+    required this.title,
+    required this.confirmLabel,
+  });
+
+  final String? initialName;
+  final String title;
+  final String confirmLabel;
+
+  @override
+  State<_PlaylistNameDialog> createState() => _PlaylistNameDialogState();
+}
+
+class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _controller.text.trim();
+    Navigator.pop(context, text.isEmpty ? null : text);
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final editingController = TextEditingController();
+    final useGlass = AppPreference.instance.glassActive;
+
+    final field = TextField(
+      autofocus: true,
+      controller: _controller,
+      onSubmitted: (_) => _submit(),
+      decoration: glassInputDecoration(
+        context,
+        labelText: "歌单名称",
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+    );
+
+    if (useGlass) {
+      return GlassDialog(
+        title: widget.title,
+        width: 350,
+        child: field,
+        actions: [
+          GlassDialogButton(
+            label: '取消',
+            onTap: () => Navigator.pop(context),
+          ),
+          GlassDialogButton(
+            label: widget.confirmLabel,
+            primary: true,
+            onTap: _submit,
+          ),
+        ],
+      );
+    }
 
     return Dialog(
       insetPadding: EdgeInsets.zero,
@@ -525,7 +607,7 @@ class _NewPlaylistDialog extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
                 child: Text(
-                  "新建歌单",
+                  widget.title,
                   style: TextStyle(
                     color: scheme.onSurface,
                     fontSize: 18.0,
@@ -533,17 +615,7 @@ class _NewPlaylistDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              TextField(
-                autofocus: true,
-                controller: editingController,
-                onSubmitted: (value) {
-                  Navigator.pop(context, value);
-                },
-                decoration: const InputDecoration(
-                  labelText: "歌单名称",
-                  border: OutlineInputBorder(),
-                ),
-              ),
+              field,
               const SizedBox(height: 16.0),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -554,10 +626,8 @@ class _NewPlaylistDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 8.0),
                   TextButton(
-                    onPressed: () {
-                      Navigator.pop(context, editingController.text);
-                    },
-                    child: const Text("创建"),
+                    onPressed: _submit,
+                    child: Text(widget.confirmLabel),
                   ),
                 ],
               )
@@ -569,70 +639,29 @@ class _NewPlaylistDialog extends StatelessWidget {
   }
 }
 
-class _EditPlaylistDialog extends StatelessWidget {
-  const _EditPlaylistDialog();
+class _NewPlaylistDialog extends StatelessWidget {
+  const _NewPlaylistDialog();
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final editingController = TextEditingController();
+    return const _PlaylistNameDialog(
+      title: "新建歌单",
+      confirmLabel: "创建",
+    );
+  }
+}
 
-    return Dialog(
-      insetPadding: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0),
-      ),
-      child: SizedBox(
-        width: 350.0,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: Text(
-                  "修改歌单",
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 18.0,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              TextField(
-                autofocus: true,
-                controller: editingController,
-                onSubmitted: (value) {
-                  Navigator.pop(context, value);
-                },
-                decoration: const InputDecoration(
-                  labelText: "新歌单名称",
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16.0),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text("取消"),
-                  ),
-                  const SizedBox(width: 8.0),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context, editingController.text);
-                    },
-                    child: const Text("创建"),
-                  ),
-                ],
-              )
-            ],
-          ),
-        ),
-      ),
+class _EditPlaylistDialog extends StatelessWidget {
+  const _EditPlaylistDialog({this.initialName});
+
+  final String? initialName;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PlaylistNameDialog(
+      initialName: initialName,
+      title: "修改歌单",
+      confirmLabel: "保存",
     );
   }
 }

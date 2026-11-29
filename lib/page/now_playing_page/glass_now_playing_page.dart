@@ -878,7 +878,8 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
         ListenableBuilder(
           listenable: playbackService,
           builder: (context, _) {
-            if (playbackService.isStartingFromRestored) {
+            if (playbackService.isStartingFromRestored ||
+                playbackService.isBuffering) {
               return GlassButton.custom(
                 onTap: () {},
                 width: 72,
