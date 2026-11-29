@@ -10,7 +10,6 @@ import 'package:coriander_player/metadata/metadata_service.dart';
 import 'package:coriander_player/page/uni_page_components.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
-import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/cupertino.dart';
@@ -505,91 +504,88 @@ class _UniPageState<T> extends State<UniPage<T>> {
     }
   }
 
-  /// 添加到歌单对话框
+  /// 添加到歌单：底部歌单选择器
+  ///
+  /// 与单曲长按菜单里的「添加到歌单」走同一套底部表单（showAdaptiveSheet →
+  /// GlassBottomSheetBody），不再用居中 GlassDialog：
+  /// - GlassDialog 用 premium 纹理，在这台设备上反复抛
+  ///   `GlassQuality.premium performance budget exceeded`，面板发暗发灰；
+  /// - 原先用外层 context 调 Navigator.pop，弹窗路由与页面路由归属不一致时
+  ///   会把页面路由 pop 掉、弹窗孤儿化，表现为黑屏。这里用 sheet 自己的 ctx 关弹窗。
   void _showAddToPlaylistDialog(
       BuildContext context, MultiSelectController<Audio> controller) {
     final selected = controller.selected.toList();
     if (selected.isEmpty) return;
-    // 弹出歌单选择菜单
     final playlists = PlaylistManager.instance.allPlaylists;
     if (playlists.isEmpty) {
       showTextOnSnackBar('没有可用的歌单，请先创建歌单');
       return;
     }
-    final useGlass = AppPreference.instance.glassActive;
+    final scheme = Theme.of(context).colorScheme;
 
-    void addToPlaylist(Playlist playlist) {
+    void addToPlaylist(BuildContext sheetCtx, Playlist playlist) {
       PlaylistManager.instance.addAudiosToPlaylist(playlist, selected);
-      Navigator.pop(context);
+      Navigator.pop(sheetCtx);
+      controller.clear();
+      controller.useMultiSelectView(false);
       showTextOnSnackBar(
         '已添加 ${selected.length} 首到歌单「${playlist.name}」',
       );
     }
 
-    if (useGlass) {
-      // Glass 模式：使用 GlassDialog 保持视觉一致性
-      showDialog(
-        context: context,
-        barrierColor: Colors.black.withValues(alpha: 0.35),
-        builder: (ctx) => GlassDialog(
-          title: '添加到歌单',
-          width: 420,
-          height: 480,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          actions: [
-            GlassDialogButton(
-              label: '取消',
-              icon: Symbols.close,
-              onTap: () => Navigator.pop(ctx),
+    showAdaptiveSheet(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            child: Row(
+              children: [
+                Icon(Symbols.playlist_add, color: scheme.primary, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '添加到歌单',
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-          child: ListView.separated(
-            padding: EdgeInsets.zero,
-            itemCount: playlists.length,
-            separatorBuilder: (_, __) => Divider(
-              height: 1,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.08),
-            ),
-            itemBuilder: (ctx, i) {
-              final playlist = playlists[i];
-              return _GlassPlaylistTile(
-                playlist: playlist,
-                onTap: () => addToPlaylist(playlist),
-              );
-            },
           ),
-        ),
-      );
-    } else {
-      // 普通模式：保持 AlertDialog
-      showDialog(
-        context: context,
-        builder: (ctx) => AdaptiveDialog(
-          title: const Text('添加到歌单'),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: ListView.builder(
+          Divider(
+            height: 1,
+            color: scheme.onSurface.withValues(alpha: 0.1),
+          ),
+          Flexible(
+            child: ListView.separated(
+              padding: const EdgeInsets.only(top: 6, bottom: 8),
               shrinkWrap: true,
+              physics: const ClampingScrollPhysics(),
               itemCount: playlists.length,
-              itemBuilder: (ctx, i) => ListTile(
-                leading: const Icon(Symbols.playlist_play),
-                title: Text(playlists[i].name),
-                onTap: () => addToPlaylist(playlists[i]),
+              separatorBuilder: (_, __) => Divider(
+                height: 1,
+                color: scheme.onSurface.withValues(alpha: 0.08),
+              ),
+              itemBuilder: (ctx, i) => _GlassPlaylistTile(
+                playlist: playlists[i],
+                onTap: () => addToPlaylist(ctx, playlists[i]),
               ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('取消'),
-            ),
-          ],
-        ),
-      );
-    }
+        ],
+      ),
+    );
   }
 
   @override
