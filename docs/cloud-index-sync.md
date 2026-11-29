@@ -21,7 +21,7 @@
 ## 2. 为什么必须客户端建索引
 
 - WebDAV（RFC 4918）只有 `PROPFIND` / `GET`，没有服务端搜索；DASL/SEARCH（RFC 5323）只有 Nextcloud 等少数实现，Alist / 网关都不支持。
-- `PROPFIND Depth: infinity` 是 MAY，很多网关直接 403 —— 引擎会先试一次，失败自动降级为 `Depth: 1` 目录级并发 DFS。
+- `PROPFIND Depth: infinity` 是 MAY，很多网关直接 403 —— 引擎会先试一次（探测超时 8 秒），失败自动降级为 `Depth: 1` 目录级并发 DFS。探测结果记入 `connection_state.depth_infinity`：已知不支持的连接下次直接跳过探测（Alist 这类网关会"接受请求但算很久"，不跳过的话每次白等）。
 - 主流播放器同理：网易爆米花「绑定后自动扫描并索引，递归深度 10 层」；Infuse 索引分「元数据 / 海报 / 读文件细节」三步，第三步最慢。
 
 ## 3. 架构
@@ -63,7 +63,7 @@
 
 | # | 项目 | 结果 |
 |---|---|---|
-| 1 | 新增连接后自动开始后台同步；连接页顶部出现进度横幅（已扫描目录数 / 发现音频数 / 当前路径 / 进度条），可暂停、继续、取消 | 待真机验证 |
+| 1 | 新增连接后自动开始后台同步；连接页顶部出现进度横幅（已扫描目录数 / 发现音频数 / 当前路径 / 进度条），可暂停、继续、取消 | ✅ 真机（iPhone，Alist 连接）：日志 `[CloudIndexSync] 同步结束: ok, dirs=1092, audios=13836, +14927 -0 ~0`，约 58 秒；横幅交互待用户目视确认 |
 | 2 | 同步期间可自由切页、返回、播放；UI 无卡顿（爬取与 XML 解析在 Isolate，落库按批事务，notify 节流 250ms） | 待真机验证 |
 | 3 | 搜索页输入关键词，命中索引里未入库的文件；结果可直接播放（Range 流）；详情页「在云服务中显示」可定位到网盘目录 | 待真机验证 |
 | 4 | 设置 → 网盘 → 网盘索引 → 同步管理：每个连接显示上次同步时间 / 音频数 / 目录数，「立即同步」；最近 5 次同步记录（时间 / 状态 / 音频数 / 耗时 / +−~） | 待真机验证 |
@@ -75,6 +75,7 @@
 
 ## 5. 已知边界 / 后续
 
+- 真机踩坑记录：① debug 包从桌面启动必崩（`Cannot create a FlutterEngine instance in debug mode without Flutter tooling`），真机验证请用 `flutter build ios --profile`；② sqflite iOS 对返回结果行的 `PRAGMA`（如 `journal_mode=WAL`）用 `execute` 会抛 "not an error"，`onConfigure` 里不要执行 PRAGMA；③ profile 包 Dart `print` 不进控制台，验证靠 devicectl 拉 `Documents/logs`。
 - 真后台（iOS BGProcessingTask / Android WorkManager）未做：App 被杀后同步中断，下次启动按「6 小时」规则续。
 - 暂未做「仅 Wi-Fi」开关；索引同步流量很小（只有 PROPFIND 响应），一般无需限制。
 - 索引里的音频没有时长 / 艺术家等标签；需要标签的仍走「扫描到音乐库」。

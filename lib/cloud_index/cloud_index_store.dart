@@ -87,6 +87,9 @@ class ConnectionIndexState {
   final int audios;
   final int audioCountInDb;
 
+  /// null = 未知；true = 服务端支持 `Depth: infinity`；false = 不支持，下次直接跳过探测
+  final bool? depthInfinity;
+
   const ConnectionIndexState({
     required this.connectionId,
     this.lastSuccessAt,
@@ -95,6 +98,7 @@ class ConnectionIndexState {
     this.files = 0,
     this.audios = 0,
     this.audioCountInDb = 0,
+    this.depthInfinity,
   });
 
   bool get hasIndex => audioCountInDb > 0 || dirs > 0;
@@ -102,7 +106,7 @@ class ConnectionIndexState {
 
 class CloudIndexStore {
   static const _dbName = 'cloud_index.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
   static const keepRunsPerConnection = 10;
 
   static CloudIndexStore? _instance;
@@ -124,10 +128,12 @@ class CloudIndexStore {
     try {
       final dir = await getAppDataDir();
       final path = p.join(dir.path, _dbName);
+      // 注意：不要在 onConfigure 里执行会返回结果行的 PRAGMA（如 journal_mode=WAL），
+      // sqflite 的 iOS 实现会抛 "not an error" 导致整库打不开。
       _db = await openDatabase(
         path,
         version: _dbVersion,
-        onConfigure: (db) => db.execute('PRAGMA journal_mode=WAL'),
+        onUpgrade: _onUpgrade,
         onCreate: _onCreate,
       );
       LOGGER.i('[CloudIndexStore] opened $path');
@@ -136,6 +142,13 @@ class CloudIndexStore {
       LOGGER.e('[CloudIndexStore] 打开索引库失败，索引功能停用: $e', stackTrace: st);
       _db = null;
       _initing = null;
+    }
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+          'ALTER TABLE connection_state ADD COLUMN depth_infinity INTEGER');
     }
   }
 
@@ -183,7 +196,8 @@ CREATE TABLE connection_state (
   last_attempt_at INTEGER,
   dirs INTEGER NOT NULL DEFAULT 0,
   files INTEGER NOT NULL DEFAULT 0,
-  audios INTEGER NOT NULL DEFAULT 0
+  audios INTEGER NOT NULL DEFAULT 0,
+  depth_infinity INTEGER
 )''');
   }
 
@@ -248,6 +262,7 @@ CREATE TABLE connection_state (
       );
     }
     final r = rows.first;
+    final di = r['depth_infinity'];
     return ConnectionIndexState(
       connectionId: connectionId,
       lastSuccessAt: r['last_success_at'] == null
@@ -260,6 +275,18 @@ CREATE TABLE connection_state (
       files: r['files'] as int? ?? 0,
       audios: r['audios'] as int? ?? 0,
       audioCountInDb: audioCount ?? 0,
+      depthInfinity: di == null ? null : di == 1,
+    );
+  }
+
+  /// 记录该连接是否支持 `Depth: infinity`
+  Future<void> setDepthInfinity(String connectionId, bool supported) async {
+    final db = _database;
+    if (db == null) return;
+    await db.rawInsert(
+      'INSERT INTO connection_state(connection_id, depth_infinity) VALUES(?, ?) '
+      'ON CONFLICT(connection_id) DO UPDATE SET depth_infinity = excluded.depth_infinity',
+      [connectionId, supported ? 1 : 0],
     );
   }
 

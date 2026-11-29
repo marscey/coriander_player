@@ -243,6 +243,7 @@ class CloudIndexSyncService extends ChangeNotifier {
     });
 
     try {
+      final state = await store.getConnectionState(connection.id);
       task.isolate = await Isolate.spawn(
         crawlerEntry,
         SyncRequest(
@@ -251,6 +252,7 @@ class CloudIndexSyncService extends ChangeNotifier {
           username: connection.username,
           password: connection.password,
           messages: port.sendPort,
+          tryDepthInfinity: state.depthInfinity != false,
         ),
         onError: port.sendPort,
         onExit: port.sendPort,
@@ -418,6 +420,11 @@ class CloudIndexSyncService extends ChangeNotifier {
         if (conn != null) {
           await manager.updateConnection(conn.copyWith(lastSync: DateTime.now()));
         }
+      } catch (_) {}
+    }
+    if (result.depthInfinityWorks != null && !result.cancelled) {
+      try {
+        await store.setDepthInfinity(id, result.depthInfinityWorks!);
       } catch (_) {}
     }
 

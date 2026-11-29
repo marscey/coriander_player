@@ -95,6 +95,13 @@ class SyncRequest {
   /// 单个 PROPFIND 请求超时
   final Duration requestTimeout;
 
+  /// 是否先探测 `Depth: infinity`（已知不支持的连接直接跳过，省掉探测等待）
+  final bool tryDepthInfinity;
+
+  /// 探测 `Depth: infinity` 的超时（比常规请求短：服务端接受请求但算整棵树很慢时
+  /// 不要干等 30 秒）
+  final Duration depthProbeTimeout;
+
   const SyncRequest({
     required this.connectionId,
     required this.serverUrl,
@@ -103,6 +110,8 @@ class SyncRequest {
     required this.messages,
     this.concurrency = 4,
     this.requestTimeout = const Duration(seconds: 30),
+    this.tryDepthInfinity = true,
+    this.depthProbeTimeout = const Duration(seconds: 8),
   });
 }
 
@@ -150,6 +159,10 @@ class SyncFinished {
   final List<String> failedDirs;
   final bool cancelled;
   final String? error;
+
+  /// null = 本次没探测；true = Depth: infinity 可用；false = 不支持（下次跳过）
+  final bool? depthInfinityWorks;
+
   const SyncFinished({
     required this.dirsScanned,
     required this.filesFound,
@@ -157,6 +170,7 @@ class SyncFinished {
     required this.failedDirs,
     this.cancelled = false,
     this.error,
+    this.depthInfinityWorks,
   });
 }
 

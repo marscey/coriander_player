@@ -59,6 +59,7 @@ class _Crawler {
 
   DateTime _lastProgress = DateTime.fromMillisecondsSinceEpoch(0);
   String? _fatalError;
+  bool? depthInfinityWorks;
 
   _Crawler(this.req)
       : _authHeader = 'Basic ${base64Encode(utf8.encode('${req.username}:${req.password}'))}';
@@ -68,24 +69,32 @@ class _Crawler {
       final rootUrl = WebDavPath.join(req.serverUrl, '');
       final rootRequestPath = WebDavPath.normalize(rootUrl.path);
 
-      // 1. 先试 Depth: infinity
+      // 1. 先试 Depth: infinity（已知不支持的连接跳过）
       var fullTree = false;
-      try {
-        final res = await _propfind(rootUrl, depth: 'infinity');
-        if (res.statusCode == 207) {
-          final entries = _parse(res.body, '', rootRequestPath);
-          // 有任何跨层级的路径，说明服务端真的把整棵树给我们了
-          fullTree = entries.any((e) => e.path.contains('/'));
-          if (fullTree) {
-            _applyFlatTree(entries);
+      if (req.tryDepthInfinity) {
+        try {
+          final res = await _propfind(rootUrl, depth: 'infinity',
+              timeout: req.depthProbeTimeout);
+          if (res.statusCode == 207) {
+            final entries = _parse(res.body, '', rootRequestPath);
+            // 有任何跨层级的路径，说明服务端真的把整棵树给我们了
+            fullTree = entries.any((e) => e.path.contains('/'));
+            depthInfinityWorks = fullTree;
+            if (fullTree) {
+              _applyFlatTree(entries);
+            } else {
+              _emitAndEnqueue('', entries);
+            }
           } else {
-            _emitAndEnqueue('', entries);
+            depthInfinityWorks = false;
+            _log('Depth: infinity 不被支持 (${res.statusCode})，降级为 Depth: 1 递归');
           }
-        } else {
-          _log('Depth: infinity 不被支持 (${res.statusCode})，降级为 Depth: 1 递归');
+        } catch (e) {
+          depthInfinityWorks = false;
+          _log('Depth: infinity 失败 ($e)，降级为 Depth: 1 递归');
         }
-      } catch (e) {
-        _log('Depth: infinity 失败 ($e)，降级为 Depth: 1 递归');
+      } else {
+        _log('已知不支持 Depth: infinity，直接 Depth: 1 递归');
       }
 
       // 2. 降级：目录级并发 DFS
@@ -113,6 +122,7 @@ class _Crawler {
       failedDirs: List.unmodifiable(failedDirs),
       cancelled: cancelled,
       error: _fatalError,
+      depthInfinityWorks: depthInfinityWorks,
     ));
   }
 
@@ -215,7 +225,9 @@ class _Crawler {
 
   bool _retryable(int status) => status >= 500 || status == 429 || status == 408;
 
-  Future<http.Response> _propfind(Uri url, {required String depth}) async {
+  Future<http.Response> _propfind(Uri url,
+      {required String depth, Duration? timeout}) async {
+    final t = timeout ?? req.requestTimeout;
     final request = http.Request('PROPFIND', url)
       ..headers.addAll({
         'Authorization': _authHeader,
@@ -235,11 +247,11 @@ class _Crawler {
 </propfind>''';
     final streamed = await _client
         .send(request)
-        .timeout(req.requestTimeout, onTimeout: () {
+        .timeout(t, onTimeout: () {
       throw TimeoutException('PROPFIND timeout: ${url.path}');
     });
     return http.Response.fromStream(streamed)
-        .timeout(req.requestTimeout, onTimeout: () {
+        .timeout(t, onTimeout: () {
       throw TimeoutException('PROPFIND body timeout: ${url.path}');
     });
   }
