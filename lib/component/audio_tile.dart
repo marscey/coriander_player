@@ -548,7 +548,7 @@ class _AudioTileState extends State<AudioTile> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8.0),
+                  const SizedBox(width: 6.0),
                   // 右侧两行（时长 / 格式·大小）统一靠底对齐：时长未知时少一行，
                   // 格式行仍然在同一高度，列表看起来才整齐
                   Column(
@@ -570,7 +570,7 @@ class _AudioTileState extends State<AudioTile> {
                   ),
                   if (widget.action != null)
                     Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
+                      padding: const EdgeInsets.only(left: 4.0),
                       child: widget.action!,
                     ),
                 ]),

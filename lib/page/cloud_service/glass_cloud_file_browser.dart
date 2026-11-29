@@ -1036,7 +1036,10 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final isSelected = _selectedFiles.contains(file.path);
     final isOnPlayingPath = _isOnPlayingPath(file);
     final isPlayingAudio = isOnPlayingPath && !file.isDirectory;
-    final nameColor = isPlayingAudio ? scheme.primary : scheme.onSurface;
+    final isLocated =
+        widget.locateToPath != null && file.path == widget.locateToPath;
+    final nameColor =
+        (isPlayingAudio || isLocated) ? scheme.primary : scheme.onSurface;
     final subColor = isPlayingAudio ? scheme.primary : scheme.onSurfaceVariant;
 
     return InkWell(
@@ -1072,10 +1075,16 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          color: scheme.surface.withValues(alpha: 0.4),
+          color: isLocated
+              ? scheme.primaryContainer.withValues(alpha: 0.35)
+              : scheme.surface.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
-          border:
-              isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
+          border: isSelected
+              ? Border.all(color: scheme.primary, width: 1.5)
+              : isLocated
+                  ? Border.all(
+                      color: scheme.primary.withValues(alpha: 0.4), width: 1)
+                  : null,
         ),
         child: SizedBox(
           height: 52,
@@ -1326,6 +1335,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final scheme = Theme.of(context).colorScheme;
     final isSelected = _selectedFiles.contains(file.path);
     final isOnPlayingPath = _isOnPlayingPath(file);
+    final isLocated =
+        widget.locateToPath != null && file.path == widget.locateToPath;
 
     return InkWell(
       onTap: () {
@@ -1360,10 +1371,16 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          color: scheme.surface.withValues(alpha: 0.4),
+          color: isLocated
+              ? scheme.primaryContainer.withValues(alpha: 0.35)
+              : scheme.surface.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
-          border:
-              isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
+          border: isSelected
+              ? Border.all(color: scheme.primary, width: 1.5)
+              : isLocated
+                  ? Border.all(
+                      color: scheme.primary.withValues(alpha: 0.4), width: 1)
+                  : null,
         ),
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -1383,7 +1400,10 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
               const SizedBox(height: 8),
               Text(
                 file.name,
-                style: TextStyle(fontSize: 12, color: scheme.onSurface),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isLocated ? scheme.primary : scheme.onSurface,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

@@ -371,13 +371,18 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
     final isHovered = _hoveredPaths.contains(file.path);
     final isOnPlayingPath = _isOnPlayingPath(file);
     final isPlayingAudio = isOnPlayingPath && !file.isDirectory;
-    final nameColor = isPlayingAudio ? scheme.primary : scheme.onSurface;
+    final isLocated =
+        widget.locateToPath != null && file.path == widget.locateToPath;
+    final nameColor =
+        (isPlayingAudio || isLocated) ? scheme.primary : scheme.onSurface;
 
     Color bgColor = Colors.transparent;
     if (isSelected) {
       bgColor = scheme.secondaryContainer;
     } else if (isHovered) {
       bgColor = scheme.surfaceContainerHighest.withValues(alpha: 0.15);
+    } else if (isLocated) {
+      bgColor = scheme.primaryContainer.withValues(alpha: 0.22);
     }
 
     return Material(
@@ -544,7 +549,10 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
     final isHovered = _hoveredPaths.contains(file.path);
     final isOnPlayingPath = _isOnPlayingPath(file);
     final isPlayingAudio = isOnPlayingPath && !file.isDirectory;
-    final nameColor = isPlayingAudio ? scheme.primary : scheme.onSurface;
+    final isLocated =
+        widget.locateToPath != null && file.path == widget.locateToPath;
+    final nameColor =
+        (isPlayingAudio || isLocated) ? scheme.primary : scheme.onSurface;
     final subColor = isPlayingAudio ? scheme.primary : scheme.onSurfaceVariant;
 
     Color bgColor = Colors.transparent;
@@ -552,6 +560,9 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       bgColor = scheme.secondaryContainer;
     } else if (isHovered) {
       bgColor = scheme.surfaceContainerHighest.withValues(alpha: 0.15);
+    } else if (isLocated) {
+      // 从搜索结果定位过来的目标项：浅主题色底 + 主题色字，和正在播放区分开
+      bgColor = scheme.primaryContainer.withValues(alpha: 0.22);
     }
 
     return Material(

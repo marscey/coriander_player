@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/album_tile.dart';
@@ -11,7 +9,6 @@ import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
 import 'package:coriander_player/page/search_page/search_bottom_bar.dart';
 import 'package:coriander_player/page/search_page/search_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -229,6 +226,8 @@ class _GlassSearchResultPage extends StatelessWidget {
         : MediaQuery.viewPaddingOf(context).bottom;
     const searchBarHeight = 50.0;
     final searchBarTotal = searchBarHeight + sysBottom + 12.0;
+    // body 铺在透明导航栏下层，首屏标题需要自己留出状态栏 + 导航栏高度
+    final topPad = MediaQuery.paddingOf(context).top + 56 + 12;
 
     return ValueListenableBuilder<UnionSearchResult>(
       valueListenable: searchResult,
@@ -236,53 +235,102 @@ class _GlassSearchResultPage extends StatelessWidget {
         final totalCount =
             result.audios.length + result.artists.length + result.album.length;
 
-        return GlassScaffold(
-          // 子页面路由是 opaque:false（返回不闪白），下层页面会一直参与绘制，
-          // 所以每个子页面必须自己铺背景；透明会把来源页（如类别页）透出来叠在一起。
-          background: buildGlassBackground(scheme),
-          edgeFade: false,
-          appBarHeight: 56.0,
-          bottomBarHeight: searchBarTotal,
-          resizeToAvoidBottomInset: true,
-          appBar: GlassAppBar(
-            buttonSettings: navButtonSettings(glassIsDark(context)),
-            preferredSize: const Size.fromHeight(56.0),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-            leading: GlassButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-              iconSize: 20,
-              width: 44,
-              height: 44,
-              useOwnLayer: true,
-              onTap: () {
-                if (GoRouter.of(context).canPop()) {
-                  context.pop();
-                }
-              },
-            ),
-            title: Text(
-              // 导航栏固定显示"搜索结果"；搜索词在下面的大标题里
-              '搜索结果',
-              style: const TextStyle(
-                fontSize: 17.0,
-                fontWeight: FontWeight.w600,
+        return DefaultTabController(
+          length: 4,
+          child: GlassScaffold(
+            // 子页面路由是 opaque:false（返回不闪白），下层页面会一直参与绘制，
+            // 所以每个子页面必须自己铺背景；透明会把来源页（如类别页）透出来叠在一起。
+            background: buildGlassBackground(scheme),
+            edgeFade: false,
+            appBarHeight: 56.0,
+            bottomBarHeight: searchBarTotal,
+            resizeToAvoidBottomInset: true,
+            appBar: GlassAppBar(
+              buttonSettings: navButtonSettings(glassIsDark(context)),
+              preferredSize: const Size.fromHeight(56.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+              centerTitle: false,
+              leading: GlassButton(
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                iconSize: 20,
+                width: 44,
+                height: 44,
+                useOwnLayer: true,
+                onTap: () {
+                  if (GoRouter.of(context).canPop()) {
+                    context.pop();
+                  }
+                },
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              // 分类标签和返回按钮同级，直接排在导航栏返回键右侧，
+              // 不再悬浮在 body 顶部跟导航栏叠在一起
+              title: _ResultFilterTabBar(scheme: scheme),
             ),
-          ),
-          bottomBar: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, sysBottom + 12),
-            child: SearchBottomBar(
-              controller: searchBarController,
-              onSubmitted: onSubmitted,
+            bottomBar: Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, sysBottom + 12),
+              child: SearchBottomBar(
+                controller: searchBarController,
+                onSubmitted: onSubmitted,
+              ),
             ),
-          ),
-          body: _SearchResultScrollContent(
-            result: result,
-            totalCount: totalCount,
-            scheme: scheme,
+            body: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20, topPad, 20, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "“${result.query}”",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "共 $totalCount 条结果",
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _SearchResultPageBody(
+                        result: result,
+                        filter: _SearchResultFilter.all,
+                        useGlass: true,
+                      ),
+                      _SearchResultPageBody(
+                        result: result,
+                        filter: _SearchResultFilter.music,
+                        useGlass: true,
+                      ),
+                      _SearchResultPageBody(
+                        result: result,
+                        filter: _SearchResultFilter.artist,
+                        useGlass: true,
+                      ),
+                      _SearchResultPageBody(
+                        result: result,
+                        filter: _SearchResultFilter.album,
+                        useGlass: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -290,199 +338,43 @@ class _GlassSearchResultPage extends StatelessWidget {
   }
 }
 
-/// 搜索结果页的滚动内容：大标题 + 小标题 → TabBar → TabBarView
-class _SearchResultScrollContent extends StatelessWidget {
-  const _SearchResultScrollContent({
-    required this.result,
-    required this.totalCount,
-    required this.scheme,
-  });
+/// 导航栏内的分类切换条：与返回按钮同处 GlassAppBar 一行
+class _ResultFilterTabBar extends StatelessWidget {
+  const _ResultFilterTabBar({required this.scheme});
 
-  final UnionSearchResult result;
-  final int totalCount;
   final ColorScheme scheme;
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: NestedScrollView(
-        floatHeaderSlivers: false,
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          // 大标题 + 小标题 + TabBar 做成一个可折叠的 pinned header：
-          // 往上滑时标题收起、TabBar 吸在导航栏正下方（导航栏是悬浮在 body 之上的，
-          // 吸顶位置必须加上状态栏 + 导航栏高度，否则会被导航栏盖住）
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _CollapsingHeaderDelegate(
-              scheme: scheme,
-              query: result.query,
-              totalCount: totalCount,
-              topInset: MediaQuery.paddingOf(context).top + 56,
-            ),
+    return Material(
+      type: MaterialType.transparency,
+      child: SizedBox(
+        height: 40,
+        child: TabBar(
+          labelColor: scheme.onSurface,
+          unselectedLabelColor: scheme.onSurfaceVariant,
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
-        ],
-        body: TabBarView(
-          children: [
-            _SearchResultPageBody(
-              result: result,
-              filter: _SearchResultFilter.all,
-              useGlass: true,
-            ),
-            _SearchResultPageBody(
-              result: result,
-              filter: _SearchResultFilter.music,
-              useGlass: true,
-            ),
-            _SearchResultPageBody(
-              result: result,
-              filter: _SearchResultFilter.artist,
-              useGlass: true,
-            ),
-            _SearchResultPageBody(
-              result: result,
-              filter: _SearchResultFilter.album,
-              useGlass: true,
-            ),
-          ],
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+          ),
+          indicator: BoxDecoration(
+            color: scheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelPadding: const EdgeInsets.symmetric(vertical: 2),
+          tabs: _SearchResultFilter.values
+              .map((filter) => Tab(text: filter.name))
+              .toList(),
         ),
       ),
     );
   }
-}
-
-// ─── 可折叠吸顶 header：标题区收起 → TabBar 固定在导航栏下方 ─
-class _CollapsingHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _CollapsingHeaderDelegate({
-    required this.scheme,
-    required this.query,
-    required this.totalCount,
-    required this.topInset,
-  });
-
-  final ColorScheme scheme;
-  final String query;
-  final int totalCount;
-
-  /// 导航栏底部到屏幕顶部的距离（状态栏 + 56 的 GlassAppBar）
-  final double topInset;
-
-  static const double _tabH = 48.0;
-  static const double _titleH = 92.0; // 12 上边距 + 28 号大标题 + 4 + 14 号小标题 + 12 下边距
-
-  @override
-  double get maxExtent => topInset + _titleH + _tabH;
-
-  @override
-  double get minExtent => topInset + _tabH;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    // t: 0 完全展开 → 1 标题完全收起
-    final t = (shrinkOffset / _titleH).clamp(0.0, 1.0);
-    final scrolled = t > 0.02;
-    return Container(
-      decoration: BoxDecoration(
-        // 收起后给 TabBar 一层底色，和导航栏衔接；透明度随收起进度渐入
-        color: scrolled
-            ? scheme.surface.withValues(alpha: 0.65 * t)
-            : Colors.transparent,
-        border: scrolled
-            ? Border(
-                bottom: BorderSide(
-                  color: scheme.outline.withValues(alpha: 0.15 * t),
-                  width: 0.5,
-                ),
-              )
-            : null,
-      ),
-      child: Column(
-        children: [
-          SizedBox(height: topInset),
-          // 标题区：按收起进度裁掉高度并淡出
-          ClipRect(
-            child: Align(
-              alignment: Alignment.topCenter,
-              heightFactor: 1 - t,
-              child: Opacity(
-                opacity: 1 - t,
-                child: SizedBox(
-                  height: _titleH,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "“$query”",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: scheme.onSurface,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "共 $totalCount 条结果",
-                          style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(
-            height: _tabH,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              // TabBar 需要 Material ancestor 才能正确处理点击动画
-              child: Material(
-                type: MaterialType.transparency,
-                child: TabBar(
-                  labelColor: scheme.onSurface,
-                  unselectedLabelColor: scheme.onSurfaceVariant,
-                  labelStyle: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  indicator: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  dividerColor: Colors.transparent,
-                  labelPadding: const EdgeInsets.symmetric(vertical: 2),
-                  tabs: _SearchResultFilter.values
-                      .map((filter) => Tab(text: filter.name))
-                      .toList(),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _CollapsingHeaderDelegate oldDelegate) =>
-      scheme != oldDelegate.scheme ||
-      query != oldDelegate.query ||
-      totalCount != oldDelegate.totalCount ||
-      topInset != oldDelegate.topInset;
 }
 
 // ────────────────────────────────────────────────────
@@ -593,7 +485,7 @@ class _SearchResultPageBody extends StatelessWidget {
     return [
       _buildSectionHeader(scheme, "歌曲", result.audios.length),
       SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         sliver: SliverList.builder(
           itemCount: result.audios.length,
           itemBuilder: (context, i) {
@@ -607,7 +499,8 @@ class _SearchResultPageBody extends StatelessWidget {
                   tooltip: '定位',
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
                   onPressed: () => _locateAudio(context, item),
                   icon: Icon(
                     Symbols.location_on,
