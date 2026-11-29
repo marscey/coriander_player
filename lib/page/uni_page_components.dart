@@ -58,34 +58,24 @@ class RemoveFromLibrary extends StatelessWidget {
           onPressed: selected.isEmpty
               ? null
               : () {
-                  showDialog(
+                  showGlassAwareDialog<bool>(
                     context: context,
-                    builder: (ctx) => AdaptiveDialog(
-                      title: const Text('确认移除'),
-                      content: Text('确定将 ${selected.length} 首音频从音乐库中移除吗？'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('取消'),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            for (final audio in selected) {
-                              await AudioLibrary.instance.removeAudio(audio);
-                            }
-                            multiSelectController.clear();
-                            multiSelectController.useMultiSelectView(false);
-                            Navigator.pop(ctx);
-                            showTextOnSnackBar(
-                              '已从音乐库移除 ${selected.length} 首音频',
-                            );
-                          },
-                          child: Text(
-                            '移除',
-                            style: TextStyle(color: scheme.error),
-                          ),
-                        ),
-                      ],
+                    builder: (ctx) => AdaptiveConfirmDialog(
+                      title: '确认移除',
+                      message:
+                          '确定将 ${selected.length} 首音频从音乐库中移除吗？',
+                      confirmLabel: '移除',
+                      destructive: true,
+                      onConfirm: () async {
+                        for (final audio in selected) {
+                          await AudioLibrary.instance.removeAudio(audio);
+                        }
+                        multiSelectController.clear();
+                        multiSelectController.useMultiSelectView(false);
+                        showTextOnSnackBar(
+                          '已从音乐库移除 ${selected.length} 首音频',
+                        );
+                      },
                     ),
                   );
                 },
@@ -362,7 +352,7 @@ class BatchScrapeMetadata extends StatelessWidget {
     int completed = 0;
     final total = audios.length;
 
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(

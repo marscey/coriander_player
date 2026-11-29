@@ -14,6 +14,7 @@ import 'package:coriander_player/library/genre_service.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -1495,7 +1496,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
     final imageUrl = service.getFileUrl(file.path);
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
@@ -1629,7 +1630,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final manager = context.read<CloudServiceManager>();
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _ScanToLibraryDialog(
@@ -1645,7 +1646,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final manager = context.read<CloudServiceManager>();
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _ScanToLibraryDialog(
@@ -1661,7 +1662,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final manager = context.read<CloudServiceManager>();
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _AddToLibraryDialog(
@@ -1679,7 +1680,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final manager = context.read<CloudServiceManager>();
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _AddToLibraryDialog(

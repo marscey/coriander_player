@@ -428,34 +428,23 @@ class _UniPageState<T> extends State<UniPage<T>> {
     final selected = controller.selected;
     if (selected.isEmpty) return;
     final scheme = Theme.of(context).colorScheme;
-    showDialog(
+    showGlassAwareDialog<bool>(
       context: context,
-      builder: (ctx) => AdaptiveDialog(
-        title: const Text('确认移除'),
-        content: Text('确定将 ${selected.length} 首音频从音乐库中移除吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () async {
-              for (final audio in selected) {
-                await AudioLibrary.instance.removeAudio(audio);
-              }
-              controller.clear();
-              controller.useMultiSelectView(false);
-              if (context.mounted) Navigator.pop(ctx);
-              showTextOnSnackBar(
-                '已从音乐库移除 ${selected.length} 首音频',
-              );
-            },
-            child: Text(
-              '移除',
-              style: TextStyle(color: scheme.error),
-            ),
-          ),
-        ],
+      builder: (ctx) => AdaptiveConfirmDialog(
+        title: '确认移除',
+        message: '确定将 ${selected.length} 首音频从音乐库中移除吗？',
+        confirmLabel: '移除',
+        destructive: true,
+        onConfirm: () async {
+          for (final audio in selected) {
+            await AudioLibrary.instance.removeAudio(audio);
+          }
+          controller.clear();
+          controller.useMultiSelectView(false);
+          showTextOnSnackBar(
+            '已从音乐库移除 ${selected.length} 首音频',
+          );
+        },
       ),
     );
   }

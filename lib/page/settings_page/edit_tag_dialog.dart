@@ -13,6 +13,7 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/src/rust/api/tag_reader.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 
 /// 编辑音频标签对话框
@@ -619,7 +620,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
   /// 点击查看封面大图
   void _showCoverPreview(BuildContext context, ColorScheme scheme) {
     if (_selectedCoverData == null) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.black,

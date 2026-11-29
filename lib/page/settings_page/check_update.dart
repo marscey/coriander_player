@@ -6,6 +6,7 @@ import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/src/rust/api/utils.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:github/github.dart';
@@ -54,7 +55,7 @@ class _CheckForUpdateState extends State<CheckForUpdate> {
                           0;
                       if (newestVer > currVer) {
                         if (context.mounted) {
-                          showDialog(
+                          showGlassAwareDialog(
                             context: context,
                             builder: (context) =>
                                 NewestUpdateView(release: newest),

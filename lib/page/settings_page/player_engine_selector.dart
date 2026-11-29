@@ -77,7 +77,7 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
 
           if (context.mounted) {
             final useGlass = AppPreference.instance.glassActive;
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               barrierDismissible: false,
               builder: (context) => useGlass

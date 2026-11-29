@@ -1144,7 +1144,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
     final service = manager.getService(widget.connectionId);
     if (service == null) return;
     final imageUrl = service.getFileUrl(file.path);
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (ctx) => Dialog(
         child: Column(
@@ -1335,7 +1335,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       );
       return;
     }
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _ScanToLibraryDialog(
@@ -1357,7 +1357,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       );
       return;
     }
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _ScanToLibraryDialog(
@@ -1379,7 +1379,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       );
       return;
     }
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _AddToLibraryDialog(
@@ -1409,7 +1409,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       );
       return;
     }
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _AddToLibraryDialog(

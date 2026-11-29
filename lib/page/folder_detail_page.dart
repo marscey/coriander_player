@@ -4,6 +4,7 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
@@ -909,7 +910,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   void _previewLocalImage(_LocalEntry entry) {
     final file = io.File(entry.path);
     if (!file.existsSync()) return;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (ctx) => Dialog(
         child: Column(

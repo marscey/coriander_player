@@ -11,6 +11,7 @@ import 'package:coriander_player/page/settings_page/theme_picker_dialog.dart';
 import 'package:coriander_player/page/settings_page/glass_theme_picker_dialog.dart';
 import 'package:coriander_player/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +24,7 @@ class ThemeSelector extends StatelessWidget {
       description: "修改主题",
       action: FilledButton.icon(
         onPressed: () async {
-          final seedColor = await showDialog<Color>(
+          final seedColor = await showGlassAwareDialog<Color>(
             context: context,
             builder: (context) => AppPreference.instance.glassActive
                 ? const GlassThemePickerDialog()
@@ -202,7 +203,7 @@ class SelectFontCombobox extends StatelessWidget {
           }
 
           if (context.mounted) {
-            final selectedFont = await showDialog<InstalledFont>(
+            final selectedFont = await showGlassAwareDialog<InstalledFont>(
               context: context,
               builder: (context) => _FontSelector(installedFont: installedFont),
             );

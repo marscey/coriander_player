@@ -11,6 +11,7 @@ import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     hide GlassDialog;
@@ -87,7 +88,7 @@ class CacheManagementSettings extends StatelessWidget {
           final (cacheSizes, cacheCounts) = await loadCacheInfo();
 
           if (context.mounted) {
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               barrierDismissible: false,
               builder: (ctx) => _CacheDetailDialog(
@@ -137,7 +138,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
     // Close and reopen to show updated data
     Navigator.pop(context);
     if (mounted) {
-      showDialog(
+      showGlassAwareDialog(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => _CacheDetailDialog(

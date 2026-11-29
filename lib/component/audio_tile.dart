@@ -286,28 +286,17 @@ class _AudioTileState extends State<AudioTile> {
         /// remove from library
         MenuItemButton(
           onPressed: () {
-            showDialog(
+            showGlassAwareDialog<bool>(
               context: context,
-              builder: (ctx) => AdaptiveDialog(
-                title: const Text('确认移除'),
-                content: Text('确定将"${audio.title}"从音乐库中移除吗？'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('取消'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      AudioLibrary.instance.removeAudio(audio);
-                      Navigator.pop(ctx);
-                      showTextOnSnackBar('已从音乐库移除"${audio.title}"');
-                    },
-                    child: Text(
-                      '移除',
-                      style: TextStyle(color: scheme.error),
-                    ),
-                  ),
-                ],
+              builder: (ctx) => AdaptiveConfirmDialog(
+                title: '确认移除',
+                message: '确定将"${audio.title}"从音乐库中移除吗？',
+                confirmLabel: '移除',
+                destructive: true,
+                onConfirm: () {
+                  AudioLibrary.instance.removeAudio(audio);
+                  showTextOnSnackBar('已从音乐库移除"${audio.title}"');
+                },
               ),
             );
           },
@@ -901,72 +890,23 @@ class _AudioTileState extends State<AudioTile> {
     }
   }
 
-  /// 移除音频的二次确认对话框（Glass 模式用 GlassDialog）
+  /// 移除音频的二次确认弹窗（统一走自适应确认组件）
   void _confirmRemoveAudio(BuildContext context, Audio audio) {
-    final scheme = Theme.of(context).colorScheme;
-    final useGlass = AppPreference.instance.glassActive;
-
     void doRemove() {
       AudioLibrary.instance.removeAudio(audio);
       showTextOnSnackBar('已从音乐库移除"${audio.title}"');
     }
 
-    if (useGlass) {
-      showDialog(
-        context: context,
-        barrierColor: Colors.black.withValues(alpha: 0.35),
-        builder: (ctx) => GlassDialog(
-          title: '确认移除',
-          width: 380,
-          padding: const EdgeInsets.all(20),
-          actions: [
-            GlassDialogButton(
-              label: '取消',
-              icon: CupertinoIcons.xmark,
-              onTap: () => Navigator.pop(ctx),
-            ),
-            GlassDialogButton(
-              label: '移除',
-              icon: CupertinoIcons.trash_fill,
-              primary: true,
-              onTap: () {
-                Navigator.pop(ctx);
-                doRemove();
-              },
-            ),
-          ],
-          child: Text(
-            '确定将"${audio.title}"从音乐库中移除吗？',
-            style: TextStyle(
-              color: scheme.onSurface,
-              fontSize: 15,
-              height: 1.5,
-            ),
-          ),
-        ),
-      );
-    } else {
-      showDialog(
-        context: context,
-        builder: (ctx) => AdaptiveDialog(
-          title: const Text('确认移除'),
-          content: Text('确定将"${audio.title}"从音乐库中移除吗？'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                doRemove();
-              },
-              child: Text('移除', style: TextStyle(color: scheme.error)),
-            ),
-          ],
-        ),
-      );
-    }
+    showGlassAwareDialog<bool>(
+      context: context,
+      builder: (ctx) => AdaptiveConfirmDialog(
+        title: '确认移除',
+        message: '确定将"${audio.title}"从音乐库中移除吗？',
+        confirmLabel: '移除',
+        destructive: true,
+        onConfirm: doRemove,
+      ),
+    );
   }
 
   /// 移动端单音频"添加到歌单"歌单选择器

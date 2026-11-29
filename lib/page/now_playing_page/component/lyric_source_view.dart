@@ -150,7 +150,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
         MenuItemButton(
           onPressed: () {
             final nowPlaying = PlayService.instance.playbackService.nowPlaying;
-            showDialog<String>(
+            showGlassAwareDialog<String>(
               context: context,
               builder: (context) => _SetLyricSourceDialog(audio: nowPlaying!),
             );

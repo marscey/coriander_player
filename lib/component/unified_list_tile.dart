@@ -109,8 +109,9 @@ class UnifiedListTile extends StatelessWidget {
                         color: useGlass ? glassIconFg : fgColor, size: 28),
                   ),
                 ),
-                // 标题 + 副标题
-                Flexible(
+                // 标题 + 副标题（Expanded 占满中间剩余空间，右侧 trailing 钉死在右缘，
+                // 不会随标题长短左右漂移）
+                Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 12.0),
                     child: Column(

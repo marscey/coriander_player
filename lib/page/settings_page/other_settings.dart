@@ -11,6 +11,7 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:filepicker_windows/filepicker_windows.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 
 class CloseBehaviorControl extends StatefulWidget {
@@ -113,7 +114,7 @@ class AudioLibraryEditor extends StatelessWidget {
         icon: const Icon(CupertinoIcons.folder_fill, fill: 1),
         label: const Text("文件夹管理"),
         onPressed: () {
-          showDialog(
+          showGlassAwareDialog(
             context: context,
             barrierDismissible: false,
             builder: (context) => const AudioLibraryEditorDialog(),

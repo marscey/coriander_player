@@ -345,7 +345,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           title: '编辑标签',
           icon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1, size: 20),
           onTap: () {
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               builder: (context) => GlassEditTagDialog(audio: nowPlaying),
             ).then((saved) {
@@ -361,7 +361,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           title: '刮削元数据',
           icon: const Icon(CupertinoIcons.search, fill: 1, size: 20),
           onTap: () {
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               builder: (context) =>
                   GlassEditTagDialog(audio: nowPlaying, autoSearch: true),

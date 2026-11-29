@@ -123,7 +123,7 @@ class _FoldersPageState extends State<FoldersPage> {
 
   Future<void> _saveAndRebuild() async {
     final appDataDir = await getAppDataDir();
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
@@ -333,27 +333,15 @@ class _FoldersPageState extends State<FoldersPage> {
 
   void _confirmRemoveFolder(String path) {
     final folderName = p.basename(path);
-    showDialog(
+    showGlassAwareDialog<bool>(
       context: context,
-      builder: (ctx) => AdaptiveDialog(
-        title: const Text('移除文件夹'),
-        content: Text('确定要移除文件夹「$folderName」吗？\n\n这不会删除磁盘上的文件，只是从音乐库中移除。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _removeFolder(path);
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: const Text('移除'),
-          ),
-        ],
+      builder: (ctx) => AdaptiveConfirmDialog(
+        title: '移除文件夹',
+        message:
+            '确定要移除文件夹「$folderName」吗？\n\n这不会删除磁盘上的文件，只是从音乐库中移除。',
+        confirmLabel: '移除',
+        destructive: true,
+        onConfirm: () => _removeFolder(path),
       ),
     );
   }

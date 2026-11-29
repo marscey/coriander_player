@@ -194,7 +194,7 @@ class _LyricOffsetBtn extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final currentOffset = lyricService.lyricOffsetMs;
 
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {

@@ -5,19 +5,38 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     hide GlassDialog;
 
+/// 弹窗统一入口：Glass 模式自动套用提亮后的玻璃遮罩（12% 黑），
+/// 非 Glass 模式走系统默认遮罩。新弹窗一律用这个方法打开，不要再手写 barrierColor。
+///
+/// 命名避开 Flutter Material 自带的 `showAdaptiveDialog`。
+Future<T?> showGlassAwareDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  Color? barrierColor,
+  bool useRootNavigator = false,
+  RouteSettings? routeSettings,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierColor: barrierColor ?? glassDialogBarrierColor(),
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+    builder: builder,
+  );
+}
+
 /// 统一的自适应对话框：Glass 模式用玻璃弹窗，其余平台/关闭开关时用 Material。
 ///
-/// 用法与 [AlertDialog] 基本一致，只需把 `AdaptiveDialog(` 换成 `AdaptiveDialog(`：
+/// 用法与 [AlertDialog] 基本一致：
 /// ```dart
-/// showDialog(
+/// showAdaptiveDialog<bool>(
 ///   context: context,
 ///   builder: (ctx) => AdaptiveDialog(
 ///     title: const Text('删除歌单'),
 ///     content: const Text('确定要删除吗？'),
-///     actions: [
-///       TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
-///       TextButton(onPressed: _delete, child: const Text('删除')),
-///     ],
+///     actions: [...],
 ///   ),
 /// );
 /// ```
@@ -43,10 +62,11 @@ class AdaptiveDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final actionWidgets = actions ?? const <Widget>[];
 
     if (!AppPreference.instance.glassActive) {
-      return AdaptiveDialog(
+      return AlertDialog(
         title: title,
         content: content,
         actions: actionWidgets,
@@ -61,20 +81,25 @@ class AdaptiveDialog extends StatelessWidget {
       child: content ?? const SizedBox.shrink(),
       actions: [
         for (int i = 0; i < actionWidgets.length; i++)
-          _adaptAction(actionWidgets[i],
+          _adaptAction(context, scheme, actionWidgets[i],
               primary: i == actionWidgets.length - 1),
       ],
     );
   }
 
-  /// 把 Material 的 TextButton 转成玻璃按钮；遇到复杂组件则原样保留
-  Widget _adaptAction(Widget action, {required bool primary}) {
+  /// 把 Material 的 TextButton 转成玻璃按钮；遇到复杂组件则原样保留。
+  /// 文字为错误色（破坏性操作）时映射成红色破坏性按钮。
+  Widget _adaptAction(
+      BuildContext context, ColorScheme scheme, Widget action,
+      {required bool primary}) {
     if (action is TextButton) {
       final label = _textOf(action.child);
       if (label != null) {
+        final destructive = _isDestructive(action.child, scheme);
         return GlassDialogButton(
           label: label,
-          primary: primary,
+          primary: primary && !destructive,
+          destructive: destructive,
           onTap: action.onPressed,
         );
       }
@@ -82,9 +107,96 @@ class AdaptiveDialog extends StatelessWidget {
     return action;
   }
 
+  bool _isDestructive(Widget? child, ColorScheme scheme) {
+    if (child is Text) {
+      final color = child.style?.color;
+      if (color == scheme.error) return true;
+    }
+    return false;
+  }
+
   String? _textOf(Widget? child) {
     if (child is Text) return child.data;
     return null;
+  }
+}
+
+/// 统一的二次确认弹窗：取消 + 确认/删除。
+///
+/// Glass 模式用玻璃弹窗，破坏性操作（[destructive]）确认按钮走错误红色；
+/// 非 Glass 模式用 Material [AlertDialog]。用 [showAdaptiveDialog] 打开。
+class AdaptiveConfirmDialog extends StatelessWidget {
+  const AdaptiveConfirmDialog({
+    super.key,
+    required this.title,
+    required this.message,
+    this.confirmLabel = '确定',
+    this.cancelLabel = '取消',
+    this.destructive = false,
+    this.onConfirm,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final String cancelLabel;
+  final bool destructive;
+  final VoidCallback? onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    if (!AppPreference.instance.glassActive) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(cancelLabel),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, true);
+              onConfirm?.call();
+            },
+            child: Text(
+              confirmLabel,
+              style: TextStyle(
+                  color: destructive ? scheme.error : scheme.onSurface),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return GlassDialog(
+      title: title,
+      child: Text(
+        message,
+        style: TextStyle(
+          color: scheme.onSurface,
+          fontSize: 15,
+          height: 1.5,
+        ),
+      ),
+      actions: [
+        GlassDialogButton(
+          label: cancelLabel,
+          onTap: () => Navigator.pop(context, false),
+        ),
+        GlassDialogButton(
+          label: confirmLabel,
+          destructive: destructive,
+          primary: !destructive,
+          onTap: () {
+            Navigator.pop(context, true);
+            onConfirm?.call();
+          },
+        ),
+      ],
+    );
   }
 }
 

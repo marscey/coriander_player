@@ -7,6 +7,7 @@ import 'package:coriander_player/hotkeys_helper.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/library/genre_service.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     hide GlassDialog;
@@ -22,7 +23,7 @@ class ArtistSeparatorEditor extends StatelessWidget {
         icon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1),
         label: const Text("管理艺术家分隔符"),
         onPressed: () {
-          showDialog(
+          showGlassAwareDialog(
             context: context,
             builder: (context) => const _ArtistSeparatorEditDialog(),
           );

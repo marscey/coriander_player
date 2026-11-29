@@ -85,7 +85,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   }
 
   void newPlaylist(BuildContext context) async {
-    final name = await showDialog<String>(
+    final name = await showGlassAwareDialog<String>(
       context: context,
       barrierColor: glassDialogBarrierColor(),
       builder: (context) => const _NewPlaylistDialog(),
@@ -98,7 +98,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     BuildContext context,
     Playlist playlist,
   ) async {
-    final name = await showDialog<String>(
+    final name = await showGlassAwareDialog<String>(
       context: context,
       barrierColor: glassDialogBarrierColor(),
       builder: (context) =>
@@ -111,46 +111,16 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   /// 删除歌单前二次确认，避免列表项上误触直接删除
   Future<void> _confirmDeletePlaylist(
       BuildContext context, Playlist playlist) async {
-    final useGlass = AppPreference.instance.glassActive;
-    final confirmed = await showDialog<bool>(
+    final message =
+        '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
+    final confirmed = await showGlassAwareDialog<bool>(
       context: context,
-      barrierColor: glassDialogBarrierColor(),
-      builder: (ctx) {
-        final message =
-            '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
-        if (useGlass) {
-          return GlassDialog(
-            title: '删除歌单',
-            width: 350,
-            child: Text(message),
-            actions: [
-              GlassDialogButton(
-                label: '取消',
-                onTap: () => Navigator.pop(ctx, false),
-              ),
-              GlassDialogButton(
-                label: '删除',
-                destructive: true,
-                onTap: () => Navigator.pop(ctx, true),
-              ),
-            ],
-          );
-        }
-        return AdaptiveDialog(
-          title: const Text('删除歌单'),
-          content: Text(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('删除', style: TextStyle(color: Colors.red)),
-            ),
-          ],
-        );
-      },
+      builder: (ctx) => AdaptiveConfirmDialog(
+        title: '删除歌单',
+        message: message,
+        confirmLabel: '删除',
+        destructive: true,
+      ),
     );
     if (confirmed == true) {
       _manager.removePlaylist(playlist);
@@ -490,34 +460,34 @@ class _GlassPlaylistTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 child: GlassMenu(
-                menuWidth: 220,
-                quality: navButtonQuality,
-                triggerBuilder: (context, toggleMenu) => GlassButton(
-                  onTap: toggleMenu,
-                  icon: Icon(CupertinoIcons.ellipsis_vertical,
-                      fill: 1, size: 20, color: scheme.onSurfaceVariant),
-                  iconSize: 20,
-                  width: 36,
-                  height: 36,
-                  useOwnLayer: true,
+                  menuWidth: 220,
+                  quality: navButtonQuality,
+                  // 触发件保持普通图标样式，只把弹出的菜单做成玻璃。
+                  triggerBuilder: (context, toggleMenu) => GestureDetector(
+                    onTap: toggleMenu,
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Icon(CupertinoIcons.ellipsis_vertical,
+                          fill: 1, size: 20, color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                  items: [
+                    GlassMenuItem(
+                      title: '编辑',
+                      icon: const Icon(CupertinoIcons.pencil_circle_fill,
+                          fill: 1, size: 20),
+                      onTap: onEdit,
+                    ),
+                    GlassMenuItem(
+                      title: '删除',
+                      icon: const Icon(CupertinoIcons.trash_fill,
+                          fill: 1, size: 20),
+                      isDestructive: true,
+                      onTap: onDelete,
+                    ),
+                  ],
                 ),
-                items: [
-                  GlassMenuItem(
-                    title: '编辑',
-                    icon: const Icon(CupertinoIcons.pencil_circle_fill,
-                        fill: 1, size: 20),
-                    onTap: onEdit,
-                  ),
-                  GlassMenuItem(
-                    title: '删除',
-                    icon: const Icon(CupertinoIcons.trash_fill,
-                        fill: 1, size: 20),
-                    isDestructive: true,
-                    onTap: onDelete,
-                  ),
-                ],
               ),
-            ),
           ],
         ),
       ),

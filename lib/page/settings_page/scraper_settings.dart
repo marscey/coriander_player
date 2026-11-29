@@ -26,7 +26,7 @@ class ScraperSettings extends StatelessWidget {
         icon: const Icon(CupertinoIcons.slider_horizontal_3, fill: 1),
         label: const Text("刮削设置"),
         onPressed: () {
-          showDialog(
+          showGlassAwareDialog(
             context: context,
             barrierDismissible: false,
             builder: (context) => const ScraperSettingsDialog(),
@@ -298,7 +298,7 @@ class _ScraperSettingsDialogState extends State<ScraperSettingsDialog> {
     final useGlass = AppPreference.instance.glassActive;
     final scheme = Theme.of(context).colorScheme;
 
-    final result = await showDialog<String>(
+    final result = await showGlassAwareDialog<String>(
       context: context,
       builder: (context) => useGlass
           ? GlassDialog(

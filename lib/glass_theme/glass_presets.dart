@@ -175,10 +175,13 @@ LiquidGlassSettings sheetSettings(bool isDark) => _settings(
     );
 
 /// 模态对话框
+///
+/// 与底部表单同一档霜白/模糊：对话框同样盖在整屏列表（封面色块）之上，
+/// 玻璃色太透、模糊太小时，下层封面会被采样成一块块模糊色块（马赛克感）。
 LiquidGlassSettings dialogSettings(bool isDark) => _settings(
-      blur: 10,
+      blur: 16,
       thickness: 10,
-      glassColor: isDark ? const Color(0xD91C1C1E) : const Color(0x1FFFFFFF),
+      glassColor: isDark ? const Color(0xE61C1C1E) : const Color(0x52FFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,

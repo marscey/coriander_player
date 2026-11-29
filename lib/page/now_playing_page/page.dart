@@ -24,6 +24,7 @@ import 'package:coriander_player/lyric/lyric.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
@@ -336,7 +337,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
         ),
         MenuItemButton(
           onPressed: () {
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               builder: (context) => EditTagDialog(audio: nowPlaying),
             ).then((saved) {
@@ -352,7 +353,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
         ),
         MenuItemButton(
           onPressed: () {
-            showDialog(
+            showGlassAwareDialog(
               context: context,
               builder: (context) =>
                   EditTagDialog(audio: nowPlaying, autoSearch: true),
