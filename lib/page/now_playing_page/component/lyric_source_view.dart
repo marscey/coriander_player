@@ -15,7 +15,7 @@ import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class SetLyricSourceBtn extends StatelessWidget {
   const SetLyricSourceBtn({super.key});
@@ -78,7 +78,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: Icon(Symbols.search_rounded, fill: 1, color: scheme.onSurface),
+              leading: Icon(CupertinoIcons.search, fill: 1, color: scheme.onSurface),
               title: const Text('指定默认歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -95,8 +95,8 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == false
-                  ? Icon(Symbols.check_rounded, fill: 1, color: scheme.primary)
-                  : Icon(Symbols.language_rounded, fill: 1, color: scheme.onSurface),
+                  ? Icon(CupertinoIcons.checkmark_alt, fill: 1, color: scheme.primary)
+                  : Icon(CupertinoIcons.globe, fill: 1, color: scheme.onSurface),
               title: const Text('在线歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -105,8 +105,8 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == true
-                  ? Icon(Symbols.check_rounded, fill: 1, color: scheme.primary)
-                  : Icon(Symbols.folder_rounded, fill: 1, color: scheme.onSurface),
+                  ? Icon(CupertinoIcons.checkmark_alt, fill: 1, color: scheme.primary)
+                  : Icon(CupertinoIcons.folder_fill, fill: 1, color: scheme.onSurface),
               title: const Text('本地歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -133,7 +133,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
         onPressed: PlayService.instance.playbackService.nowPlaying == null
             ? null
             : () => _showMobileSheet(context),
-        icon: const Icon(Symbols.lyrics_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.waveform, fill: 1),
         color: scheme.onSecondaryContainer,
       );
     }
@@ -159,12 +159,12 @@ class _SetLyricSourceBtn extends StatelessWidget {
         ),
         MenuItemButton(
           onPressed: lyricService.useOnlineLyric,
-          leadingIcon: isLocal == false ? const Icon(Symbols.check_rounded, fill: 1) : null,
+          leadingIcon: isLocal == false ? const Icon(CupertinoIcons.checkmark_alt, fill: 1) : null,
           child: const Text("在线"),
         ),
         MenuItemButton(
           onPressed: lyricService.useLocalLyric,
-          leadingIcon: isLocal == true ? const Icon(Symbols.check_rounded, fill: 1) : null,
+          leadingIcon: isLocal == true ? const Icon(CupertinoIcons.checkmark_alt, fill: 1) : null,
           child: const Text("本地"),
         ),
       ],
@@ -178,7 +178,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
                   controller.open();
                 }
               },
-        icon: const Icon(Symbols.lyrics_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.waveform, fill: 1),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -320,7 +320,7 @@ class _SetLyricSourceBodyState extends State<_SetLyricSourceBody> {
             labelText: "搜索关键词",
             hintText: "输入歌词搜索关键词",
             suffixIcon: IconButton(
-              icon: const Icon(Symbols.search_rounded, fill: 1),
+              icon: const Icon(CupertinoIcons.search, fill: 1),
               onPressed: _performSearch,
             ),
             border: OutlineInputBorder(

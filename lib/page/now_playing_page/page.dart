@@ -24,7 +24,7 @@ import 'package:coriander_player/lyric/lyric.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
@@ -293,7 +293,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
       return IconButton(
         tooltip: "更多",
         onPressed: null,
-        icon: const Icon(Symbols.more_vert_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1),
         color: scheme.onSecondaryContainer,
       );
     }
@@ -312,7 +312,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
                   extra: artist,
                 );
               },
-              leadingIcon: const Icon(Symbols.people_rounded, fill: 1),
+              leadingIcon: const Icon(CupertinoIcons.person_2_fill, fill: 1),
               child: Text(nowPlaying.splitedArtists[i]),
             ),
           ),
@@ -324,14 +324,14 @@ class _NowPlayingMoreAction extends StatelessWidget {
                 AudioLibrary.instance.albumCollection[nowPlaying.album]!;
             context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album);
           },
-          leadingIcon: const Icon(Symbols.album_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.music_albums_fill, fill: 1),
           child: Text(nowPlaying.album),
         ),
         MenuItemButton(
           onPressed: () {
             context.push(app_paths.AUDIO_DETAIL_PAGE, extra: nowPlaying);
           },
-          leadingIcon: const Icon(Symbols.info_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.info_circle_fill, fill: 1),
           child: const Text("详细信息"),
         ),
         MenuItemButton(
@@ -347,7 +347,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.edit_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.pencil, fill: 1),
           child: const Text("编辑标签"),
         ),
         MenuItemButton(
@@ -364,7 +364,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.search_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.search, fill: 1),
           child: const Text("刮削元数据"),
         ),
       ],
@@ -377,7 +377,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.more_vert_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -405,7 +405,7 @@ class _DesktopLyricSwitch extends StatelessWidget {
                     : desktopLyricService.killDesktopLyric,
             icon: snapshot.connectionState == ConnectionState.done
                 ? Icon(
-                    desktopLyricService.isLocked ? Symbols.lock_rounded : Symbols.toast_rounded,
+                    desktopLyricService.isLocked ? CupertinoIcons.lock_fill : CupertinoIcons.chat_bubble_fill,
                     fill: snapshot.data == null ? 0 : 1,
                   )
                 : const SizedBox(
@@ -488,7 +488,7 @@ class _NowPlayingVolDspSliderState extends State<_NowPlayingVolDspSlider> {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.volume_up_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.volume_up, fill: 1),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -508,11 +508,11 @@ class _NowPlayingPlayModeSwitch extends StatelessWidget {
       builder: (context, playMode, _) {
         late IconData result;
         if (playMode == PlayMode.forward) {
-          result = Symbols.repeat_rounded;
+          result = CupertinoIcons.play_arrow_solid;
         } else if (playMode == PlayMode.loop) {
-          result = Symbols.repeat_on_rounded;
+          result = CupertinoIcons.repeat;
         } else {
-          result = Symbols.repeat_one_on_rounded;
+          result = CupertinoIcons.repeat_1;
         }
 
         return IconButton(
@@ -553,7 +553,7 @@ class _NowPlayingShuffleSwitch extends StatelessWidget {
         onPressed: () {
           playbackService.useShuffle(!shuffle);
         },
-        icon: Icon(fill: 1, shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded),
+        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle : CupertinoIcons.shuffle),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -575,7 +575,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "上一曲",
           onPressed: playbackService.lastAudio,
-          icon: const Icon(Symbols.skip_previous_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.backward_end_fill, fill: 1),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
         const SizedBox(width: 16),
@@ -612,8 +612,8 @@ class _NowPlayingMainControls extends StatelessWidget {
               onPressed: onTap,
               icon: Icon(fill: 1, 
                 playerState == PlayerState.playing
-                    ? Symbols.pause_rounded
-                    : Symbols.play_arrow_rounded,
+                    ? CupertinoIcons.pause_fill
+                    : CupertinoIcons.play_arrow_solid,
               ),
               style: LargeFilledIconButtonStyle(primary: true, scheme: scheme),
             );
@@ -623,7 +623,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "下一曲",
           onPressed: playbackService.nextAudio,
-          icon: const Icon(Symbols.skip_next_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.forward_end_fill, fill: 1),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
       ],
@@ -956,7 +956,7 @@ class __NowPlayingInfoState extends State<_NowPlayingInfo> {
         color: scheme.surfaceContainerHighest,
       ),
       child: Icon(fill: 1, 
-        Symbols.music_note_rounded,
+        CupertinoIcons.music_note,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
       ),

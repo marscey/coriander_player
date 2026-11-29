@@ -14,8 +14,8 @@ import 'package:coriander_player/lyric/lyric_source.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:window_manager/window_manager.dart';
 
 class TitleBar extends StatelessWidget {
@@ -196,7 +196,7 @@ class _TitleBarSearchBtn extends StatelessWidget {
     return IconButton(
       tooltip: "搜索",
       onPressed: () => context.go(app_paths.SEARCH_PAGE),
-      icon: const Icon(Symbols.search_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.search, fill: 1),
     );
   }
 }
@@ -209,7 +209,7 @@ class _OpenDrawerBtn extends StatelessWidget {
     return IconButton(
       tooltip: "打开导航栏",
       onPressed: Scaffold.of(context).openDrawer,
-      icon: const Icon(Symbols.side_navigation_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.sidebar_left, fill: 1),
     );
   }
 }
@@ -227,7 +227,7 @@ class _ToggleSideNavBtn extends StatelessWidget {
           tooltip: expanded ? "收起导航栏" : "展开导航栏",
           onPressed: SideNavController.instance.toggle,
           icon: Icon(fill: 1, 
-            expanded ? Symbols.side_navigation_rounded : Symbols.menu_rounded,
+            expanded ? CupertinoIcons.sidebar_left : CupertinoIcons.line_horizontal_3,
           ),
         );
       },
@@ -247,7 +247,7 @@ class NavBackBtn extends StatelessWidget {
           context.pop();
         }
       },
-      icon: const Icon(Symbols.navigate_before_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.chevron_left, fill: 1),
     );
   }
 }
@@ -379,19 +379,19 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
           tooltip: _isFullScreen ? "退出全屏" : "全屏",
           onPressed: _isProcessing ? null : _toggleFullScreen,
           icon: Icon(fill: 1, 
-            _isFullScreen ? Symbols.close_fullscreen_rounded : Symbols.open_in_full_rounded,
+            _isFullScreen ? CupertinoIcons.xmark : CupertinoIcons.rectangle_expand_vertical,
           ),
         ),
         IconButton(
           tooltip: "最小化",
           onPressed: windowManager.minimize,
-          icon: const Icon(Symbols.remove_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.minus, fill: 1),
         ),
         IconButton(
           tooltip: _isFullScreen ? "全屏模式下不可用" : (_isMaximized ? "还原" : "最大化"),
           onPressed: _isFullScreen || _isProcessing ? null : _toggleMaximized,
           icon: Icon(fill: 1, 
-            _isMaximized ? Symbols.fullscreen_exit_rounded : Symbols.fullscreen_rounded,
+            _isMaximized ? CupertinoIcons.rectangle_compress_vertical : CupertinoIcons.rectangle_expand_vertical,
           ),
         ),
         IconButton(
@@ -425,7 +425,7 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
               exit(0);
             }
           },
-          icon: const Icon(Symbols.close_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.xmark, fill: 1),
         ),
       ],
     );

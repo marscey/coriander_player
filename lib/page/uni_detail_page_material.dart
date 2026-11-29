@@ -7,7 +7,7 @@ import 'package:coriander_player/page/uni_page_components.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 /// `ArtistDetailPage`, `AlbumDetailPage` 页面的主要组件。
 ///
@@ -457,7 +457,7 @@ class _UniDetailPageState<P, S, T>
                     IconButton.filledTonal(
                       tooltip: "返回",
                       onPressed: () => context.pop(),
-                      icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20.0),
+                      icon: const Icon(CupertinoIcons.back, fill: 1, size: 20.0),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(40, 40),
                         backgroundColor: scheme.surfaceContainerHighest
@@ -488,7 +488,7 @@ class _UniDetailPageState<P, S, T>
                   ),
                   IconButton(
                     tooltip: "更多",
-                    icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 22.0),
+                    icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 22.0),
                     onPressed: () {},
                   ),
                 ],
@@ -613,7 +613,7 @@ class _AlbumInfoSection extends StatelessWidget {
                         future: pic,
                         builder: (context, snapshot) {
                           final placeholder = Icon(fill: 1, 
-                            Symbols.broken_image_rounded,
+                            CupertinoIcons.photo,
                             size: picSize,
                             color: scheme.onSurface,
                           );

@@ -7,7 +7,7 @@ import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class ShufflePlay<T> extends StatelessWidget {
   final List<T> contentList;
@@ -20,7 +20,7 @@ class ShufflePlay<T> extends StatelessWidget {
       onPressed: () => PlayService.instance.playbackService.shuffleAndPlay(
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.shuffle_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.shuffle, fill: 1),
     );
   }
 }
@@ -37,7 +37,7 @@ class SequentialPlay<T> extends StatelessWidget {
         0,
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.repeat_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.play_arrow_solid, fill: 1),
     );
   }
 }
@@ -89,7 +89,7 @@ class RemoveFromLibrary extends StatelessWidget {
                     ),
                   );
                 },
-          icon: Icon(Symbols.delete_rounded, fill: 1,
+          icon: Icon(CupertinoIcons.trash_fill, fill: 1,
               color: selected.isEmpty ? null : scheme.error),
           label: Text(
             '移除 (${selected.length})',
@@ -162,7 +162,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(fill: 1, 
-                      Symbols.sort_rounded,
+                      CupertinoIcons.sort_up,
                       size: 24,
                       color: scheme.onSecondaryContainer,
                     ),
@@ -173,7 +173,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                     ),
                     const SizedBox(width: 4.0),
                     Icon(fill: 1, 
-                      Symbols.arrow_drop_down_rounded,
+                      CupertinoIcons.chevron_down,
                       size: 24,
                       color: scheme.onSecondaryContainer,
                     ),
@@ -202,7 +202,7 @@ class SortOrderSwitch<T> extends StatelessWidget {
       onPressed: () => setSortOrder(
         isAscending ? SortOrder.decending : SortOrder.ascending,
       ),
-      icon: Icon(fill: 1, isAscending ? Symbols.arrow_upward_rounded : Symbols.arrow_downward_rounded),
+      icon: Icon(fill: 1, isAscending ? CupertinoIcons.arrow_up : CupertinoIcons.arrow_down),
     );
   }
 }
@@ -221,7 +221,7 @@ class ContentViewSwitch<T> extends StatelessWidget {
       onPressed: () => setContentView(
         isListView ? ContentView.table : ContentView.list,
       ),
-      icon: Icon(fill: 1, isListView ? Symbols.list_rounded : Symbols.table_rounded),
+      icon: Icon(fill: 1, isListView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2_fill),
     );
   }
 }
@@ -270,7 +270,7 @@ class AddAllToPlaylist extends StatelessWidget {
               controller.open();
             }
           },
-          icon: const Icon(Symbols.add_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.plus, fill: 1),
           label: const Text("添加到歌单"),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
@@ -305,8 +305,8 @@ class MultiSelectSelectOrClearAll<T> extends StatelessWidget {
         },
         icon: Icon(fill: 1, 
           multiSelectController.selected.isEmpty
-              ? Symbols.select_all_rounded
-              : Symbols.clear_all_rounded,
+              ? CupertinoIcons.checkmark_square_fill
+              : CupertinoIcons.xmark_square_fill,
         ),
       ),
     );
@@ -326,7 +326,7 @@ class MultiSelectExit<T> extends StatelessWidget {
         multiSelectController.useMultiSelectView(false);
         multiSelectController.clear();
       },
-      icon: const Icon(Symbols.cancel_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.xmark, fill: 1),
     );
   }
 }
@@ -347,7 +347,7 @@ class BatchScrapeMetadata extends StatelessWidget {
           onPressed: selected.isEmpty
               ? null
               : () => _startBatchScrape(context, selected),
-          icon: const Icon(Symbols.search_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.search, fill: 1),
           label: Text('刮削 (${selected.length})'),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),

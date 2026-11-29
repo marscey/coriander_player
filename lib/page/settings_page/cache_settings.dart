@@ -11,15 +11,15 @@ import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     hide GlassDialog;
-import 'package:material_symbols_icons/symbols.dart';
 
 /// 缓存类型枚举
 enum CacheType {
-  cloudAudio('云音频缓存', Symbols.cloud_rounded),
-  lyric('歌词缓存', Symbols.lyrics_rounded),
-  cover('封面缓存', Symbols.image_rounded);
+  cloudAudio('云音频缓存', CupertinoIcons.cloud),
+  lyric('歌词缓存', CupertinoIcons.waveform),
+  cover('封面缓存', CupertinoIcons.photo);
 
   final String label;
   final IconData icon;
@@ -80,7 +80,7 @@ class CacheManagementSettings extends StatelessWidget {
     return SettingsTile(
       description: "缓存管理",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.tune_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.slider_horizontal_3, fill: 1),
         label: const Text("缓存设置"),
         onPressed: () async {
           // 加载缓存信息
@@ -169,7 +169,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
       return GlassDialog(
         titleWidget: Row(
           children: [
-            Icon(Symbols.storage_rounded, fill: 1, color: scheme.primary),
+            Icon(CupertinoIcons.rectangle_stack_fill, fill: 1, color: scheme.primary),
             const SizedBox(width: 8.0),
             Text(
               "缓存管理",
@@ -201,9 +201,9 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             TabBar(
               controller: _tabController,
               tabs: const [
-                Tab(icon: Icon(Symbols.cloud_rounded, fill: 1, size: 18.0), text: "云音频"),
-                Tab(icon: Icon(Symbols.lyrics_rounded, fill: 1, size: 18.0), text: "歌词"),
-                Tab(icon: Icon(Symbols.image_rounded, fill: 1, size: 18.0), text: "封面"),
+                Tab(icon: Icon(CupertinoIcons.cloud, fill: 1, size: 18.0), text: "云音频"),
+                Tab(icon: Icon(CupertinoIcons.waveform, fill: 1, size: 18.0), text: "歌词"),
+                Tab(icon: Icon(CupertinoIcons.photo, fill: 1, size: 18.0), text: "封面"),
               ],
             ),
             const SizedBox(height: 12.0),
@@ -237,7 +237,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             children: [
               Row(
                 children: [
-                  Icon(Symbols.storage_rounded, fill: 1, color: scheme.primary),
+                  Icon(CupertinoIcons.rectangle_stack_fill, fill: 1, color: scheme.primary),
                   const SizedBox(width: 8.0),
                   Text(
                     "缓存管理",
@@ -254,9 +254,9 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               TabBar(
                 controller: _tabController,
                 tabs: const [
-                  Tab(icon: Icon(Symbols.cloud_rounded, fill: 1, size: 18.0), text: "云音频"),
-                  Tab(icon: Icon(Symbols.lyrics_rounded, fill: 1, size: 18.0), text: "歌词"),
-                  Tab(icon: Icon(Symbols.image_rounded, fill: 1, size: 18.0), text: "封面"),
+                  Tab(icon: Icon(CupertinoIcons.cloud, fill: 1, size: 18.0), text: "云音频"),
+                  Tab(icon: Icon(CupertinoIcons.waveform, fill: 1, size: 18.0), text: "歌词"),
+                  Tab(icon: Icon(CupertinoIcons.photo, fill: 1, size: 18.0), text: "封面"),
                 ],
               ),
               const SizedBox(height: 12.0),
@@ -321,7 +321,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                 child: useGlass
                     ? _buildGlassActionButton(
                         scheme,
-                        icon: Symbols.delete_rounded,
+                        icon: CupertinoIcons.trash_fill,
                         label: '清空缓存',
                         expand: true,
                         onPressed: count == 0 || _clearing
@@ -334,7 +334,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                               },
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
+                        icon: const Icon(CupertinoIcons.trash_fill, fill: 1, size: 18.0),
                         label: const Text('清空缓存'),
                         onPressed: count == 0 || _clearing
                             ? null
@@ -356,13 +356,13 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                   child: useGlass
                       ? _buildGlassActionButton(
                           scheme,
-                          icon: Symbols.folder_open_rounded,
+                          icon: CupertinoIcons.folder_fill,
                           label: '更改目录',
                           expand: true,
                           onPressed: _clearing ? null : _changeCloudCacheDir,
                         )
                       : OutlinedButton.icon(
-                          icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
+                          icon: const Icon(CupertinoIcons.folder_fill, fill: 1, size: 18.0),
                           label: const Text('更改目录'),
                           onPressed: _clearing ? null : _changeCloudCacheDir,
                         ),
@@ -372,13 +372,13 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                   child: useGlass
                       ? _buildGlassActionButton(
                           scheme,
-                          icon: Symbols.folder_open_rounded,
+                          icon: CupertinoIcons.folder_fill,
                           label: '打开目录',
                           expand: true,
                           onPressed: () => _openDirectory(cache.cacheDir),
                         )
                       : OutlinedButton.icon(
-                          icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
+                          icon: const Icon(CupertinoIcons.folder_fill, fill: 1, size: 18.0),
                           label: const Text('打开目录'),
                           onPressed: () => _openDirectory(cache.cacheDir),
                         ),
@@ -411,7 +411,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               useGlass
                   ? _buildGlassActionButton(
                       scheme,
-                      icon: Symbols.delete_rounded,
+                      icon: CupertinoIcons.trash_fill,
                       label: '清空歌词缓存',
                       onPressed: count == 0 || _clearing
                           ? null
@@ -427,7 +427,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                             },
                     )
                   : OutlinedButton.icon(
-                      icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
+                      icon: const Icon(CupertinoIcons.trash_fill, fill: 1, size: 18.0),
                       label: const Text('清空歌词缓存'),
                       onPressed: count == 0 || _clearing
                           ? null
@@ -447,12 +447,12 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                 useGlass
                     ? _buildGlassActionButton(
                         scheme,
-                        icon: Symbols.folder_open_rounded,
+                        icon: CupertinoIcons.folder_fill,
                         label: '打开目录',
                         onPressed: () => _openDirectory(dirPath),
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
+                        icon: const Icon(CupertinoIcons.folder_fill, fill: 1, size: 18.0),
                         label: const Text('打开目录'),
                         onPressed: () => _openDirectory(dirPath),
                       ),
@@ -484,7 +484,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               useGlass
                   ? _buildGlassActionButton(
                       scheme,
-                      icon: Symbols.delete_rounded,
+                      icon: CupertinoIcons.trash_fill,
                       label: '清空封面缓存',
                       onPressed: count == 0 || _clearing
                           ? null
@@ -500,7 +500,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                             },
                     )
                   : OutlinedButton.icon(
-                      icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
+                      icon: const Icon(CupertinoIcons.trash_fill, fill: 1, size: 18.0),
                       label: const Text('清空封面缓存'),
                       onPressed: count == 0 || _clearing
                           ? null
@@ -520,12 +520,12 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                 useGlass
                     ? _buildGlassActionButton(
                         scheme,
-                        icon: Symbols.folder_open_rounded,
+                        icon: CupertinoIcons.folder_fill,
                         label: '打开目录',
                         onPressed: () => _openDirectory(dirPath),
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
+                        icon: const Icon(CupertinoIcons.folder_fill, fill: 1, size: 18.0),
                         label: const Text('打开目录'),
                         onPressed: () => _openDirectory(dirPath),
                       ),
@@ -567,7 +567,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             children: [
               Row(
                 children: [
-                  Icon(Symbols.database_rounded, fill: 1, size: 16.0, color: scheme.primary),
+                  Icon(CupertinoIcons.rectangle_stack_fill, fill: 1, size: 16.0, color: scheme.primary),
                   const SizedBox(width: 8.0),
                   Text(
                     '缓存容量上限',
@@ -682,7 +682,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
         children: [
           Row(
             children: [
-              Icon(Symbols.database_rounded, fill: 1, size: 16.0, color: scheme.primary),
+              Icon(CupertinoIcons.rectangle_stack_fill, fill: 1, size: 16.0, color: scheme.primary),
               const SizedBox(width: 8.0),
               Text(
                 '缓存容量上限',

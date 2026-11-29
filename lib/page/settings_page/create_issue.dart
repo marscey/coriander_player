@@ -4,8 +4,8 @@ import 'package:coriander_player/hotkeys_helper.dart';
 // import 'package:coriander_player/page/settings_page/cpfeedback_key.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:github/github.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 
@@ -19,7 +19,7 @@ class CreateIssueTile extends StatelessWidget {
       action: FilledButton.icon(
         onPressed: () => context.push(app_paths.SETTINGS_ISSUE_PAGE),
         label: const Text("创建问题"),
-        icon: const Icon(Symbols.help_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.question_circle_fill, fill: 1),
       ),
     );
   }
@@ -99,7 +99,7 @@ class _SettingsIssuePageState extends State<SettingsIssuePage> {
                 child: IconButton(
                   tooltip: "返回",
                   onPressed: () => context.pop(),
-                  icon: const Icon(Symbols.arrow_back_rounded, fill: 1),
+                  icon: const Icon(CupertinoIcons.back, fill: 1),
                 ),
               ),
             Row(

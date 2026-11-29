@@ -12,8 +12,8 @@ import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/lyric/lyric.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class MiniNowPlaying extends StatefulWidget {
   const MiniNowPlaying({super.key});
@@ -228,7 +228,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
               final playbackService = PlayService.instance.playbackService;
               final nowPlaying = playbackService.nowPlaying;
               final placeholder = Icon(fill: 1, 
-                Symbols.broken_image_rounded,
+                CupertinoIcons.photo,
                 size: 48.0,
                 color: scheme.onSecondaryContainer,
               );
@@ -333,7 +333,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                   const SizedBox(width: 4.0),
                   IconButton(
                     tooltip: '播放列表',
-                    icon: Icon(Symbols.queue_music_rounded, fill: 1,
+                    icon: Icon(CupertinoIcons.music_note_list, fill: 1,
                         color: scheme.onSecondaryContainer),
                     onPressed: () => _showPlaylistBottomSheet(context),
                   ),
@@ -368,8 +368,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                         onPressed: onPressed,
                         icon: Icon(fill: 1, 
                           snapshot.data! == PlayerState.playing
-                              ? Symbols.pause_rounded
-                              : Symbols.play_arrow_rounded,
+                              ? CupertinoIcons.pause_fill
+                              : CupertinoIcons.play_arrow_solid,
                         ),
                       );
                     },

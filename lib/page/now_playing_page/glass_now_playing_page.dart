@@ -23,7 +23,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 /// Now Playing 页面 — iOS 26 Liquid Glass 风格
 ///
@@ -198,7 +197,7 @@ class _GlassNowPlayingTopBar extends StatelessWidget {
           child: Row(
             children: [
               GlassButton(
-                icon: Icon(Symbols.keyboard_arrow_down_rounded, fill: 1, size: 24),
+                icon: Icon(CupertinoIcons.chevron_down, fill: 1, size: 24),
                 iconSize: 24,
                 width: 44,
                 height: 44,
@@ -262,7 +261,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
 
     if (nowPlaying == null) {
       return GlassButton(
-        icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -276,7 +275,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
       quality: navButtonQuality,
       triggerBuilder: (context, toggleMenu) => GlassButton(
         onTap: toggleMenu,
-        icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -288,7 +287,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           listenable: PlaylistManager.instance,
           builder: (context, _) => GlassMenuItem(
             title: '添加到歌单',
-            icon: const Icon(Symbols.queue_music_rounded, fill: 1, size: 20),
+            icon: const Icon(CupertinoIcons.music_note_list, fill: 1, size: 20),
             onTap: () {
               _showAddToPlaylistSheet(context, nowPlaying);
             },
@@ -296,7 +295,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '添加到我的最爱',
-          icon: const Icon(Symbols.favorite_rounded, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.heart_fill, fill: 1, size: 20),
           onTap: () {
             final favorites = BUILTIN_FAVORITES;
             final added = favorites.audios.containsKey(nowPlaying.path);
@@ -313,7 +312,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ...nowPlaying.splitedArtists.where((n) => n.isNotEmpty).map(
               (artistName) => GlassMenuItem(
                 title: artistName,
-                icon: const Icon(Symbols.person_rounded, fill: 1, size: 20),
+                icon: const Icon(CupertinoIcons.person_2_fill, fill: 1, size: 20),
                 onTap: () {
                   final artist =
                       AudioLibrary.instance.artistCollection[artistName] ??
@@ -326,7 +325,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         if (nowPlaying.album.isNotEmpty)
           GlassMenuItem(
             title: '查看专辑',
-            icon: const Icon(Symbols.album_rounded, fill: 1, size: 20),
+            icon: const Icon(CupertinoIcons.music_albums_fill, fill: 1, size: 20),
             onTap: () {
               final album =
                   AudioLibrary.instance.albumCollection[nowPlaying.album] ??
@@ -336,7 +335,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           ),
         GlassMenuItem(
           title: '详细信息',
-          icon: const Icon(Symbols.info_rounded, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.info_circle_fill, fill: 1, size: 20),
           onTap: () {
             _safePush(context, app_paths.AUDIO_DETAIL_PAGE_NEW, nowPlaying);
           },
@@ -344,7 +343,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: '编辑标签',
-          icon: const Icon(Symbols.edit_rounded, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.pencil, fill: 1, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -360,7 +359,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '刮削元数据',
-          icon: const Icon(Symbols.search_rounded, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.search, fill: 1, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -413,7 +412,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             ),
             ...playlists.map(
               (pl) => ListTile(
-                leading: const Icon(Symbols.queue_music_rounded, fill: 1),
+                leading: const Icon(CupertinoIcons.music_note_list, fill: 1),
                 title: Text(pl.name),
                 onTap: () {
                   final added = pl.audios.containsKey(audio.path);
@@ -692,7 +691,7 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
       height: size,
       color: scheme.surfaceContainerHighest,
       child: Icon(fill: 1, 
-        Symbols.music_note_rounded,
+        CupertinoIcons.music_note,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
       ),
@@ -867,7 +866,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
       children: [
         // 上一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_previous_rounded, fill: 1, size: 28),
+          icon: const Icon(CupertinoIcons.backward_end_fill, fill: 1, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -920,8 +919,8 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
                   shape: const LiquidRoundedSuperellipse(borderRadius: 36),
                   child: Icon(fill: 1, 
                     playerState == PlayerState.playing
-                        ? Symbols.pause_rounded
-                        : Symbols.play_arrow_rounded,
+                        ? CupertinoIcons.pause_fill
+                        : CupertinoIcons.play_arrow_solid,
                     size: 32,
                     color: scheme.onSurface,
                   ),
@@ -933,7 +932,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
         const SizedBox(width: 20),
         // 下一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_next_rounded, fill: 1, size: 28),
+          icon: const Icon(CupertinoIcons.forward_end_fill, fill: 1, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -956,17 +955,17 @@ class _GlassNowPlayingViewSwitchButton extends StatelessWidget {
       builder: (context, mode, _) {
         final (icon, tooltip, nextMode) = switch (mode) {
           NowPlayingViewMode.onlyMain => (
-              Symbols.lyrics_rounded,
+              CupertinoIcons.waveform,
               '查看歌词',
               NowPlayingViewMode.withLyric,
             ),
           NowPlayingViewMode.withLyric => (
-              Symbols.queue_music_rounded,
+              CupertinoIcons.music_note_list,
               '查看播放列表',
               NowPlayingViewMode.withPlaylist,
             ),
           NowPlayingViewMode.withPlaylist => (
-              Symbols.music_note_rounded,
+              CupertinoIcons.music_note,
               '返回封面',
               NowPlayingViewMode.onlyMain,
             ),
@@ -1000,7 +999,7 @@ class _GlassNowPlayingShuffleSwitch extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: playbackService.shuffle,
       builder: (context, shuffle, _) => GlassButton(
-        icon: Icon(fill: 1, shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded, size: 20),
+        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle : CupertinoIcons.shuffle, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -1026,11 +1025,11 @@ class _GlassNowPlayingPlayModeSwitch extends StatelessWidget {
       builder: (context, playMode, _) {
         late IconData result;
         if (playMode == PlayMode.forward) {
-          result = Symbols.repeat_rounded;
+          result = CupertinoIcons.play_arrow_solid;
         } else if (playMode == PlayMode.loop) {
-          result = Symbols.repeat_on_rounded;
+          result = CupertinoIcons.repeat;
         } else {
-          result = Symbols.repeat_one_on_rounded;
+          result = CupertinoIcons.repeat_1;
         }
 
         return GlassButton(

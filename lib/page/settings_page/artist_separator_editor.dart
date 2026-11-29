@@ -7,9 +7,9 @@ import 'package:coriander_player/hotkeys_helper.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/library/genre_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     hide GlassDialog;
-import 'package:material_symbols_icons/symbols.dart';
 
 class ArtistSeparatorEditor extends StatelessWidget {
   const ArtistSeparatorEditor({super.key});
@@ -19,7 +19,7 @@ class ArtistSeparatorEditor extends StatelessWidget {
     return SettingsTile(
       description: "自定义艺术家分隔符",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.edit_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.pencil, fill: 1),
         label: const Text("管理艺术家分隔符"),
         onPressed: () {
           showDialog(
@@ -63,7 +63,7 @@ class __ArtistSeparatorEditDialogState
             children: [
               Expanded(child: Text(item)),
               GlassButton(
-                icon: const Icon(Symbols.remove_rounded, fill: 1, size: 18),
+                icon: const Icon(CupertinoIcons.minus, fill: 1, size: 18),
                 iconSize: 18,
                 width: 36,
                 height: 36,
@@ -89,7 +89,7 @@ class __ArtistSeparatorEditDialogState
             children.remove(item);
           });
         },
-        icon: const Icon(Symbols.remove_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.minus, fill: 1),
       ),
     );
   }
@@ -128,7 +128,7 @@ class __ArtistSeparatorEditDialogState
               ),
               const SizedBox(width: 8.0),
               GlassButton(
-                icon: const Icon(Symbols.done_rounded, fill: 1, size: 18),
+                icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18),
                 iconSize: 18,
                 width: 36,
                 height: 36,
@@ -149,7 +149,7 @@ class __ArtistSeparatorEditDialogState
           decoration: InputDecoration(
             suffixIcon: IconButton(
               onPressed: _addArtistSeparator,
-              icon: const Icon(Symbols.done_rounded, fill: 1),
+              icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1),
             ),
           ),
           onSubmitted: (value) {
@@ -273,7 +273,7 @@ class __ArtistSeparatorEditDialogState
                               decoration: InputDecoration(
                                 suffixIcon: IconButton(
                                   onPressed: _addArtistSeparator,
-                                  icon: const Icon(Symbols.done_rounded, fill: 1),
+                                  icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1),
                                 ),
                               ),
                               onSubmitted: (value) {

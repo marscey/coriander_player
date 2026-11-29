@@ -7,8 +7,8 @@ import 'package:coriander_player/page/uni_detail_page_material.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/page/uni_page_components.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class AlbumDetailPageMaterial extends StatelessWidget {
   const AlbumDetailPageMaterial({super.key, required this.album});
@@ -59,7 +59,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
       ],
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title_rounded,
+          icon: CupertinoIcons.textformat,
           name: "标题",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -73,7 +73,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.artist_rounded,
+          icon: CupertinoIcons.person_2_fill,
           name: "艺术家",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -87,7 +87,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.art_track_rounded,
+          icon: CupertinoIcons.music_albums_fill,
           name: "音轨",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -101,7 +101,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.add_rounded,
+          icon: CupertinoIcons.plus,
           name: "创建时间",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -115,7 +115,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.edit_rounded,
+          icon: CupertinoIcons.pencil,
           name: "修改时间",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {

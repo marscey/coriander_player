@@ -6,7 +6,7 @@ import 'package:coriander_player/library/playlist.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/page/uni_page_components.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class PlaylistDetailPageMaterial extends StatefulWidget {
   const PlaylistDetailPageMaterial({super.key, required this.playlist});
@@ -58,7 +58,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
               backgroundColor: WidgetStatePropertyAll(scheme.error),
               foregroundColor: WidgetStatePropertyAll(scheme.onError),
             ),
-            icon: const Icon(Symbols.delete_rounded, fill: 1),
+            icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
           ),
         MultiSelectSelectOrClearAll(
           multiSelectController: multiSelectController,
@@ -68,7 +68,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
       ],
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title_rounded,
+          icon: CupertinoIcons.textformat,
           name: "标题",
           method: (list, order) {
             switch (order) {
@@ -82,7 +82,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.artist_rounded,
+          icon: CupertinoIcons.person_2_fill,
           name: "艺术家",
           method: (list, order) {
             switch (order) {
@@ -96,7 +96,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.album_rounded,
+          icon: CupertinoIcons.music_albums_fill,
           name: "专辑",
           method: (list, order) {
             switch (order) {
@@ -110,7 +110,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.add_rounded,
+          icon: CupertinoIcons.plus,
           name: "创建时间",
           method: (list, order) {
             switch (order) {
@@ -124,7 +124,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.edit_rounded,
+          icon: CupertinoIcons.pencil,
           name: "修改时间",
           method: (list, order) {
             switch (order) {

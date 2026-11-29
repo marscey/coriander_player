@@ -8,9 +8,9 @@ import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/play_service/recent_play_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class RecentPlaysPage extends StatefulWidget {
   const RecentPlaysPage({super.key});
@@ -106,7 +106,7 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
             if (_hasPlayingAudioInRecent) ...[
               GlassMenuItem(
                 title: '定位播放文件',
-                icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
+                icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
                 onTap: _locatePlaying,
               ),
               GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
@@ -118,7 +118,7 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Symbols.history_rounded, fill: 1, size: 64, color: scheme.outline),
+                  Icon(CupertinoIcons.arrow_counterclockwise, fill: 1, size: 64, color: scheme.outline),
                   const SizedBox(height: 16),
                   Text('暂无播放记录',
                       style: TextStyle(color: scheme.onSurfaceVariant)),

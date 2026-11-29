@@ -4,7 +4,7 @@ import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class AlbumsPage extends StatelessWidget {
   const AlbumsPage({super.key});
@@ -29,7 +29,7 @@ class AlbumsPage extends StatelessWidget {
           enableContentViewSwitch: true,
           sortMethods: [
             SortMethodDesc(
-              icon: Symbols.title_rounded,
+              icon: CupertinoIcons.textformat,
               name: "标题",
               method: (list, order) {
                 switch (order) {
@@ -43,7 +43,7 @@ class AlbumsPage extends StatelessWidget {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.music_note_rounded,
+              icon: CupertinoIcons.music_note,
               name: "作品数量",
               method: (list, order) {
                 switch (order) {

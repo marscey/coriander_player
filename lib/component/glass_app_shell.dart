@@ -19,7 +19,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─── 最近搜索历史管理器 ──────────────────────────────────
@@ -399,8 +398,8 @@ const _kTabBranchIndices = [0, 1, 2, 4];
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music_rounded, fill: 1),
-    activeIcon: Icon(Symbols.library_music_rounded, fill: 1),
+    icon: Icon(CupertinoIcons.music_house_fill, fill: 1),
+    activeIcon: Icon(CupertinoIcons.music_house_fill, fill: 1),
   ),
   GlassBottomBarTab(
     label: '歌单',
@@ -541,7 +540,7 @@ class _PlayBarPill extends StatelessWidget {
         ),
       ),
       child: Icon(fill: 1, 
-        Symbols.music_note_rounded,
+        CupertinoIcons.music_note,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
       ),

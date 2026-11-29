@@ -4,7 +4,7 @@ import 'package:coriander_player/page/now_playing_page/component/lyric_source_vi
 import 'package:coriander_player/play_service/lyric_service.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 enum LyricTextAlign {
@@ -103,9 +103,9 @@ class _LyricAlignSwitchBtn extends StatelessWidget {
       tooltip: "切换歌词对齐方向",
       color: scheme.onSecondaryContainer,
       icon: Icon(fill: 1, switch (lyricViewController.lyricTextAlign) {
-        LyricTextAlign.left => Symbols.format_align_left_rounded,
-        LyricTextAlign.center => Symbols.format_align_center_rounded,
-        LyricTextAlign.right => Symbols.format_align_right_rounded,
+        LyricTextAlign.left => CupertinoIcons.text_alignleft,
+        LyricTextAlign.center => CupertinoIcons.text_aligncenter,
+        LyricTextAlign.right => CupertinoIcons.text_alignright,
       }),
     );
   }
@@ -123,7 +123,7 @@ class _IncreaseFontSizeBtn extends StatelessWidget {
       onPressed: lyricViewController.increaseFontSize,
       tooltip: "增大歌词字体",
       color: scheme.onSecondaryContainer,
-      icon: const Icon(Symbols.text_increase_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.textformat_size, fill: 1),
     );
   }
 }
@@ -140,7 +140,7 @@ class _DecreaseFontSizeBtn extends StatelessWidget {
       onPressed: lyricViewController.decreaseFontSize,
       tooltip: "减小歌词字体",
       color: scheme.onSecondaryContainer,
-      icon: const Icon(Symbols.text_decrease_rounded, fill: 1),
+      icon: const Icon(CupertinoIcons.textformat_size, fill: 1),
     );
   }
 }
@@ -171,7 +171,7 @@ class _LyricOffsetBtn extends StatelessWidget {
           icon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Symbols.timer_rounded, fill: 1, size: 18),
+              Icon(CupertinoIcons.timer_fill, fill: 1, size: 18),
               if (currentOffset != 0) ...[
                 const SizedBox(width: 4),
                 Text(

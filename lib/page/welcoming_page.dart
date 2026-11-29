@@ -16,8 +16,8 @@ import 'package:coriander_player/utils.dart';
 import 'package:filepicker_windows/filepicker_windows.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:window_manager/window_manager.dart';
 import 'dart:io';
 
@@ -247,7 +247,7 @@ class _FolderSelectorViewState extends State<FolderSelectorView> {
                   });
                 },
                 color: scheme.error,
-                icon: const Icon(Symbols.delete_rounded, fill: 1),
+                icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
               ),
             ),
           ),
@@ -345,7 +345,7 @@ class __WindowControllsState extends State<_WindowControlls>
         IconButton(
           tooltip: "最小化",
           onPressed: windowManager.minimize,
-          icon: const Icon(Symbols.remove_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.minus, fill: 1),
         ),
         FutureBuilder(
           future: windowManager.isMaximized(),
@@ -357,7 +357,7 @@ class __WindowControllsState extends State<_WindowControlls>
                   ? windowManager.unmaximize
                   : windowManager.maximize,
               icon: Icon(fill: 1, 
-                isMaximized ? Symbols.fullscreen_exit_rounded : Symbols.fullscreen_rounded,
+                isMaximized ? CupertinoIcons.rectangle_compress_vertical : CupertinoIcons.rectangle_expand_vertical,
               ),
             );
           },
@@ -380,7 +380,7 @@ class __WindowControllsState extends State<_WindowControlls>
             await windowManager.close();
             exit(0);
           },
-          icon: const Icon(Symbols.close_rounded, fill: 1),
+          icon: const Icon(CupertinoIcons.xmark, fill: 1),
         ),
       ],
     );

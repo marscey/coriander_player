@@ -1,7 +1,7 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 /// 统一列表项组件 — 三个 Tab 页面共用
 ///
@@ -150,7 +150,7 @@ class UnifiedListTile extends StatelessWidget {
                 // 右侧
                 trailing ??
                     Icon(fill: 1, 
-                      Symbols.chevron_right_rounded,
+                      CupertinoIcons.chevron_right,
                       color: scheme.onSurfaceVariant,
                     ),
               ],

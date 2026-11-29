@@ -1,8 +1,8 @@
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/component/responsive_builder.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 /// title, actions, body
 ///
@@ -45,7 +45,7 @@ class PageScaffold extends StatelessWidget {
               child: IconButton(
                 tooltip: "返回",
                 onPressed: () => context.pop(),
-                icon: const Icon(Symbols.arrow_back_rounded, fill: 1),
+                icon: const Icon(CupertinoIcons.back, fill: 1),
               ),
             )
           : null;
@@ -109,7 +109,7 @@ class PageScaffold extends StatelessWidget {
                               ? controller.close()
                               : controller.open();
                         },
-                        icon: const Icon(Symbols.more_vert_rounded, fill: 1),
+                        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1),
                       ),
                     ),
                   ),

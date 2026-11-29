@@ -7,7 +7,7 @@ import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class PlaylistAudioItem extends StatefulWidget {
   final Audio audio;
@@ -88,7 +88,7 @@ class _PlaylistAudioItemState extends State<PlaylistAudioItem> {
           ),
         ),
         child: Icon(fill: 1, 
-          Symbols.music_note_rounded,
+          CupertinoIcons.music_note,
           color: defaultTextColor.withValues(alpha: 0.7),
           size: 20,
         ),

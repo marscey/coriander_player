@@ -10,8 +10,8 @@ import 'package:coriander_player/page/folder_detail_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:filepicker_windows/filepicker_windows.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:path/path.dart' as p;
 
 class FoldersPage extends StatefulWidget {
@@ -194,19 +194,19 @@ class _FoldersPageState extends State<FoldersPage> {
               // 播放定位按钮（仅当有本地音频播放时显示）
               if (_hasPlayingLocalAudio)
                 IconButton(
-                  icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
+                  icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
                   tooltip: "定位播放文件",
                   onPressed: _locatePlayingFolder,
                 ),
               // 添加文件夹按钮
               IconButton(
-                icon: Icon(Symbols.add_rounded, fill: 1, size: 20),
+                icon: Icon(CupertinoIcons.plus, fill: 1, size: 20),
                 tooltip: "添加文件夹",
                 onPressed: _addFolder,
               ),
               // 保存并重建索引按钮
               IconButton(
-                icon: const Icon(Symbols.save_rounded, fill: 1, size: 20),
+                icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 20),
                 tooltip: "保存并重建索引",
                 onPressed: _saveAndRebuild,
               ),
@@ -232,7 +232,7 @@ class _FoldersPageState extends State<FoldersPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Symbols.folder_open_rounded, fill: 1,
+          Icon(CupertinoIcons.folder_fill, fill: 1,
               size: 64, color: scheme.onSurfaceVariant.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
           Text(
@@ -244,7 +244,7 @@ class _FoldersPageState extends State<FoldersPage> {
           ),
           const SizedBox(height: 8),
           FilledButton.icon(
-            icon: const Icon(Symbols.add_rounded, fill: 1, size: 18),
+            icon: const Icon(CupertinoIcons.plus, fill: 1, size: 18),
             label: const Text("添加文件夹"),
             onPressed: _addFolder,
           ),
@@ -281,7 +281,7 @@ class _FoldersPageState extends State<FoldersPage> {
                   PlayingIndicatorOverlay(
                     size: PlayingIndicatorSize.medium,
                     isActivelyPlaying: isPlaying,
-                    child: Icon(Symbols.folder_rounded, fill: 1, size: 32, color: scheme.primary),
+                    child: Icon(CupertinoIcons.folder_fill, fill: 1, size: 32, color: scheme.primary),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -317,7 +317,7 @@ class _FoldersPageState extends State<FoldersPage> {
                   ),
                   // 删除按钮
                   IconButton(
-                    icon: Icon(Symbols.delete_rounded, fill: 1,
+                    icon: Icon(CupertinoIcons.trash_fill, fill: 1,
                         size: 18, color: scheme.error.withValues(alpha: 0.7)),
                     tooltip: "移除",
                     onPressed: () => _confirmRemoveFolder(folder.path),

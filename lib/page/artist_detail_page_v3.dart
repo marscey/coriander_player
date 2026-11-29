@@ -19,7 +19,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 /// 艺术家详情页 v3 — iOS 26 Liquid Glass 风格
 
@@ -33,8 +32,8 @@ const double _kSpacing = 8.0; // Tab 间距
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music_rounded, fill: 1),
-    activeIcon: Icon(Symbols.library_music_rounded, fill: 1),
+    icon: Icon(CupertinoIcons.music_house_fill, fill: 1),
+    activeIcon: Icon(CupertinoIcons.music_house_fill, fill: 1),
   ),
   GlassBottomBarTab(
     label: '歌单',
@@ -155,7 +154,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.title_rounded,
+        icon: CupertinoIcons.textformat,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -167,7 +166,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.album_rounded,
+        icon: CupertinoIcons.music_albums_fill,
         name: "专辑",
         method: (list, order) {
           switch (order) {
@@ -179,7 +178,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.add_rounded,
+        icon: CupertinoIcons.plus,
         name: "创建时间",
         method: (list, order) {
           switch (order) {
@@ -191,7 +190,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.edit_rounded,
+        icon: CupertinoIcons.pencil,
         name: "修改时间",
         method: (list, order) {
           switch (order) {
@@ -308,7 +307,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         buttonSettings: navButtonSettings(glassIsDark(context)),
         leading: GlassButton(
-          icon: Icon(Symbols.arrow_back_ios_new_rounded, fill: 1, size: 20),
+          icon: Icon(CupertinoIcons.back, fill: 1, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,
@@ -338,7 +337,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
             quality: navButtonQuality,
             triggerBuilder: (context, toggleMenu) => GlassButton(
               onTap: toggleMenu,
-              icon: Icon(Symbols.more_horiz_rounded, fill: 1, size: 22),
+              icon: Icon(CupertinoIcons.ellipsis, fill: 1, size: 22),
               iconSize: 22,
               width: 44,
               height: 44,
@@ -367,8 +366,8 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                 title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
                 icon: Icon(fill: 1, 
                   currSortOrder == SortOrder.ascending
-                      ? Symbols.arrow_upward_rounded
-                      : Symbols.arrow_downward_rounded,
+                      ? CupertinoIcons.arrow_up
+                      : CupertinoIcons.arrow_down,
                   size: 20,
                 ),
                 onTap: () => setSortOrder(
@@ -382,8 +381,8 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                 title: currContentView == ContentView.list ? '列表视图' : '表格视图',
                 icon: Icon(fill: 1, 
                   currContentView == ContentView.list
-                      ? Symbols.list_rounded
-                      : Symbols.table_rounded,
+                      ? CupertinoIcons.list_bullet
+                      : CupertinoIcons.square_grid_2x2_fill,
                   size: 20,
                 ),
                 onTap: () => setContentView(
@@ -736,7 +735,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                     future: widget.artist.picture,
                     builder: (context, snapshot) {
                       final placeholder = Icon(fill: 1, 
-                        Symbols.broken_image_rounded,
+                        CupertinoIcons.photo,
                         size: 48.0,
                         color: scheme.onSurface,
                       );
@@ -1011,7 +1010,7 @@ class _PlayBarPill extends StatelessWidget {
         ),
       ),
       child: Icon(fill: 1, 
-        Symbols.music_note_rounded,
+        CupertinoIcons.music_note,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
       ),
@@ -1115,7 +1114,7 @@ class _AlbumTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8.0),
-            Icon(Symbols.chevron_right_rounded, fill: 1, size: 18.0, color: scheme.onSurface),
+            Icon(CupertinoIcons.chevron_right, fill: 1, size: 18.0, color: scheme.onSurface),
           ],
         ),
       ),

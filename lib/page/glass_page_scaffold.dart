@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // ─── InheritedWidget：共享滚动偏移量 + 动态淡入淡出阈值 ─
 
@@ -134,7 +133,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     if (widget.showSettingsButton && !widget.isSelectionMode) {
       allMenuItems.add(GlassMenuItem(
         title: '设置',
-        icon: const Icon(Symbols.settings_rounded, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.gear, fill: 1, size: 20),
         onTap: () => context.push(app_paths.SETTINGS_PAGE),
       ));
       if (widget.menuItems.isNotEmpty) {
@@ -224,7 +223,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     final Widget? leadingButton;
     if (widget.isSelectionMode) {
       leadingButton = GlassButton(
-        icon: const Icon(Symbols.close_rounded, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -247,7 +246,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
       );
     } else if (widget.showBackButton && canPop) {
       leadingButton = GlassButton(
-        icon: const Icon(Symbols.arrow_back_ios_new_rounded, fill: 1, size: 18),
+        icon: const Icon(CupertinoIcons.back, fill: 1, size: 18),
         iconSize: 18,
         width: 44,
         height: 44,
@@ -268,7 +267,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
             quality: navButtonQuality,
             triggerBuilder: (context, toggleMenu) => GlassButton(
               onTap: toggleMenu,
-              icon: const Icon(Symbols.more_horiz_rounded, fill: 1, size: 22),
+              icon: const Icon(CupertinoIcons.ellipsis, fill: 1, size: 22),
               iconSize: 22,
               width: 44,
               height: 44,
@@ -373,7 +372,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(fill: 1, 
-                  isAll ? Symbols.deselect_rounded : Symbols.select_all_rounded,
+                  isAll ? CupertinoIcons.square_fill : CupertinoIcons.checkmark_square_fill,
                   size: 16,
                   color: scheme.primary,
                 ),

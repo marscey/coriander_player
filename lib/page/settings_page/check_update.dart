@@ -6,9 +6,9 @@ import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/src/rust/api/utils.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:github/github.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class CheckForUpdate extends StatefulWidget {
   const CheckForUpdate({super.key});
@@ -28,7 +28,7 @@ class _CheckForUpdateState extends State<CheckForUpdate> {
         mainAxisSize: MainAxisSize.min,
         children: [
           FilledButton.icon(
-            icon: const Icon(Symbols.update_rounded, fill: 1),
+            icon: const Icon(CupertinoIcons.arrow_clockwise, fill: 1),
             label: const Text("检查更新"),
             onPressed: isChecking
                 ? null
@@ -135,7 +135,7 @@ class NewestUpdateView extends StatelessWidget {
           ),
           GlassDialogButton(
             label: "获取更新",
-            icon: Symbols.arrow_outward_rounded,
+            icon: CupertinoIcons.arrow_up_right,
             primary: true,
             onTap: () {
               if (release.htmlUrl != null) {
@@ -218,7 +218,7 @@ class NewestUpdateView extends StatelessWidget {
 
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Symbols.arrow_outward_rounded, fill: 1),
+                    icon: const Icon(CupertinoIcons.arrow_up_right, fill: 1),
                     label: const Text("获取更新"),
                   ),
                 ],

@@ -117,8 +117,8 @@ class _NowPlayingLargeViewSwitch extends StatelessWidget {
         },
         icon: Icon(fill: 1, 
           switch (value) {
-            NowPlayingViewMode.withPlaylist => Symbols.lyrics_rounded,
-            _ => Symbols.queue_music_rounded,
+            NowPlayingViewMode.withPlaylist => CupertinoIcons.waveform,
+            _ => CupertinoIcons.music_note_list,
           },
         ),
         color: scheme.onSecondaryContainer,

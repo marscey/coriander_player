@@ -9,7 +9,7 @@ import 'package:coriander_player/page/now_playing_page/component/lyric_view_tile
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 bool ALWAYS_SHOW_LYRIC_VIEW_CONTROLS = false;
@@ -106,7 +106,7 @@ class _VerticalLyricViewState extends State<VerticalLyricView> {
                                 });
                               },
                               icon: Icon(fill: 1, 
-                                showControls ? Symbols.close_rounded : Symbols.lyrics_rounded,
+                                showControls ? CupertinoIcons.xmark : CupertinoIcons.waveform,
                                 size: 18,
                               ),
                               padding: EdgeInsets.zero,

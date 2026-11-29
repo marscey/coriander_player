@@ -18,8 +18,8 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:path/path.dart' as p;
 import 'dart:io';
 
@@ -151,7 +151,7 @@ class _AudioTileState extends State<AudioTile> {
                 MenuItemButton(
                   onPressed: () => context.push(app_paths.ARTIST_DETAIL_PAGE,
                       extra: e.value),
-                  leadingIcon: const Icon(Symbols.artist_rounded, fill: 1),
+                  leadingIcon: const Icon(CupertinoIcons.person_2_fill, fill: 1),
                   child: Text(e.key),
                 ),
             ],
@@ -163,7 +163,7 @@ class _AudioTileState extends State<AudioTile> {
           MenuItemButton(
             onPressed: () =>
                 context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album),
-            leadingIcon: const Icon(Symbols.album_rounded, fill: 1),
+            leadingIcon: const Icon(CupertinoIcons.music_albums_fill, fill: 1),
             child: Text(audio.album),
           ),
 
@@ -172,7 +172,7 @@ class _AudioTileState extends State<AudioTile> {
           onPressed: () {
             PlayService.instance.playbackService.addToNext(audio);
           },
-          leadingIcon: const Icon(Symbols.plus_one_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.plus_circle_fill, fill: 1),
           child: const Text("下一首播放"),
         ),
 
@@ -183,7 +183,7 @@ class _AudioTileState extends State<AudioTile> {
               widget.multiSelectController!.useMultiSelectView(true);
               widget.multiSelectController!.select(audio);
             },
-            leadingIcon: const Icon(Symbols.select_rounded, fill: 1),
+            leadingIcon: const Icon(CupertinoIcons.checkmark_square_fill, fill: 1),
             child: const Text("多选"),
           ),
 
@@ -208,7 +208,7 @@ class _AudioTileState extends State<AudioTile> {
                     "成功将「${audio.title}」添加到歌单「${target.name}」",
                   );
                 },
-                leadingIcon: const Icon(Symbols.queue_music_rounded, fill: 1),
+                leadingIcon: const Icon(CupertinoIcons.music_note_list, fill: 1),
                 child: Text(PlaylistManager.instance.allPlaylists[i].name),
               ),
             ),
@@ -228,7 +228,7 @@ class _AudioTileState extends State<AudioTile> {
             PlaylistManager.instance.addAudioToPlaylist(favorites, audio);
             showTextOnSnackBar("成功将「${audio.title}」添加到「我的最爱\"");
           },
-          leadingIcon: const Icon(Symbols.favorite_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.heart_fill, fill: 1),
           child: const Text("添加到我的最爱"),
         ),
 
@@ -237,7 +237,7 @@ class _AudioTileState extends State<AudioTile> {
           onPressed: () {
             context.push(app_paths.AUDIO_DETAIL_PAGE, extra: audio);
           },
-          leadingIcon: const Icon(Symbols.info_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.info_circle_fill, fill: 1),
           child: const Text("详细信息"),
         ),
 
@@ -257,7 +257,7 @@ class _AudioTileState extends State<AudioTile> {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.edit_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.pencil, fill: 1),
           child: const Text("编辑标签"),
         ),
 
@@ -277,7 +277,7 @@ class _AudioTileState extends State<AudioTile> {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.search_rounded, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.search, fill: 1),
           child: const Text("刮削元数据"),
         ),
 
@@ -309,7 +309,7 @@ class _AudioTileState extends State<AudioTile> {
               ),
             );
           },
-          leadingIcon: Icon(Symbols.delete_rounded, fill: 1, color: scheme.error),
+          leadingIcon: Icon(CupertinoIcons.trash_fill, fill: 1, color: scheme.error),
           child: Text('从音乐库移除', style: TextStyle(color: scheme.error)),
         ),
       ],
@@ -330,7 +330,7 @@ class _AudioTileState extends State<AudioTile> {
               ),
             ),
             child: Icon(fill: 1, 
-              Symbols.music_note_rounded,
+              CupertinoIcons.music_note,
               color: scheme.onSurface.withValues(alpha: 0.7),
               size: 24,
             ),
@@ -532,7 +532,7 @@ class _AudioTileState extends State<AudioTile> {
                               Padding(
                                 padding: const EdgeInsets.only(left: 4.0),
                                 child: Icon(fill: 1, 
-                                  Symbols.cloud_rounded,
+                                  CupertinoIcons.cloud,
                                   size: 14,
                                   color: scheme.outline,
                                 ),
@@ -668,17 +668,17 @@ class _AudioTileState extends State<AudioTile> {
     // 菜单项定义（顺序与桌面端右键菜单基本一致）
     final items = <_ContextMenuEntry>[
       _ContextMenuEntry(
-        icon: Symbols.plus_one_rounded,
+        icon: CupertinoIcons.plus_circle_fill,
         title: '下一首播放',
         onTap: () => PlayService.instance.playbackService.addToNext(audio),
       ),
       _ContextMenuEntry(
-        icon: Symbols.playlist_add_rounded,
+        icon: CupertinoIcons.plus,
         title: '添加到歌单',
         onTap: () => _showPlaylistPickerForAudio(context, audio),
       ),
       _ContextMenuEntry(
-        icon: Symbols.favorite_rounded,
+        icon: CupertinoIcons.heart_fill,
         title: '添加到我的最爱',
         onTap: () {
           final favorites = BUILTIN_FAVORITES;
@@ -691,7 +691,7 @@ class _AudioTileState extends State<AudioTile> {
         },
       ),
       _ContextMenuEntry(
-        icon: Symbols.select_rounded,
+        icon: CupertinoIcons.checkmark_square_fill,
         title: '多选',
         onTap: () {
           if (!widget.multiSelectController!.enableMultiSelectView) {
@@ -701,12 +701,12 @@ class _AudioTileState extends State<AudioTile> {
         },
       ),
       _ContextMenuEntry(
-        icon: Symbols.info_rounded,
+        icon: CupertinoIcons.info_circle_fill,
         title: '详细信息',
         onTap: () => context.push(app_paths.AUDIO_DETAIL_PAGE, extra: audio),
       ),
       _ContextMenuEntry(
-        icon: Symbols.edit_rounded,
+        icon: CupertinoIcons.pencil,
         title: '编辑标签',
         onTap: () {
           Navigator.push(
@@ -726,7 +726,7 @@ class _AudioTileState extends State<AudioTile> {
         },
       ),
       _ContextMenuEntry(
-        icon: Symbols.search_rounded,
+        icon: CupertinoIcons.search,
         title: '刮削元数据',
         onTap: () {
           Navigator.push(
@@ -746,7 +746,7 @@ class _AudioTileState extends State<AudioTile> {
         },
       ),
       _ContextMenuEntry(
-        icon: Symbols.delete_rounded,
+        icon: CupertinoIcons.trash_fill,
         title: '从音乐库移除',
         isDestructive: true,
         onTap: () => _confirmRemoveAudio(context, audio),
@@ -773,7 +773,7 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(Symbols.music_note_rounded, fill: 1, color: scheme.primary, size: 20),
+                  Icon(CupertinoIcons.music_note, fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -920,12 +920,12 @@ class _AudioTileState extends State<AudioTile> {
           actions: [
             GlassDialogButton(
               label: '取消',
-              icon: Symbols.close_rounded,
+              icon: CupertinoIcons.xmark,
               onTap: () => Navigator.pop(ctx),
             ),
             GlassDialogButton(
               label: '移除',
-              icon: Symbols.delete_rounded,
+              icon: CupertinoIcons.trash_fill,
               primary: true,
               onTap: () {
                 Navigator.pop(ctx);
@@ -1007,7 +1007,7 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(Symbols.playlist_add_rounded, fill: 1, color: scheme.primary, size: 20),
+                  Icon(CupertinoIcons.plus, fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1082,11 +1082,11 @@ class _AudioTileState extends State<AudioTile> {
                     final alreadyAdded =
                         playlist.audios.containsKey(audio.path);
                     return ListTile(
-                      leading: Icon(Symbols.queue_music_rounded, fill: 1,
+                      leading: Icon(CupertinoIcons.music_note_list, fill: 1,
                           color: alreadyAdded ? scheme.outline : null),
                       title: Text(playlist.name),
                       trailing: alreadyAdded
-                          ? const Icon(Symbols.check_rounded, fill: 1, size: 20)
+                          ? const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 20)
                           : null,
                       onTap: () {
                         Navigator.pop(ctx);
@@ -1146,7 +1146,7 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(Symbols.queue_music_rounded, fill: 1, size: 22, color: iconColor),
+              Icon(CupertinoIcons.music_note_list, fill: 1, size: 22, color: iconColor),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -1161,9 +1161,9 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
                 ),
               ),
               if (alreadyAdded)
-                Icon(Symbols.check_rounded, fill: 1, size: 18, color: scheme.outline)
+                Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18, color: scheme.outline)
               else
-                Icon(Symbols.chevron_right_rounded, fill: 1,
+                Icon(CupertinoIcons.chevron_right, fill: 1,
                     size: 18, color: scheme.onSurfaceVariant),
             ],
           ),

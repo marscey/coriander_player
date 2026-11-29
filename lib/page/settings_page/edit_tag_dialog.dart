@@ -13,7 +13,7 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/src/rust/api/tag_reader.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 /// 编辑音频标签对话框
 ///
@@ -161,7 +161,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
         backgroundColor: scheme.surface,
         appBar: AppBar(
           leading: IconButton.filledTonal(
-            icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20.0),
+            icon: const Icon(CupertinoIcons.back, fill: 1, size: 20.0),
             onPressed: () => Navigator.pop(context, false),
             style: IconButton.styleFrom(
               minimumSize: const Size(40, 40),
@@ -276,13 +276,13 @@ class _EditTagDialogState extends State<EditTagDialog> {
             child: Column(
               children: [
                 _buildCompactField(_titleController, "标题", scheme,
-                    icon: Symbols.music_note_rounded),
+                    icon: CupertinoIcons.music_note),
                 const SizedBox(height: 6.0),
                 _buildCompactField(_artistController, "艺术家", scheme,
-                    icon: Symbols.person_rounded),
+                    icon: CupertinoIcons.person_2_fill),
                 const SizedBox(height: 6.0),
                 _buildCompactField(_albumController, "专辑", scheme,
-                    icon: Symbols.album_rounded),
+                    icon: CupertinoIcons.music_albums_fill),
                 const SizedBox(height: 6.0),
                 // 轨道号 / 年份 / 流派 三列紧凑行
                 Row(
@@ -373,7 +373,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                       height: 14.0,
                       child: CircularProgressIndicator(strokeWidth: 2.0),
                     )
-                  : const Icon(Symbols.search_rounded, fill: 1, size: 16.0),
+                  : const Icon(CupertinoIcons.search, fill: 1, size: 16.0),
               label: const Text("在线搜索", style: TextStyle(fontSize: 13)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -421,7 +421,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(fill: 1, 
-                Symbols.search_rounded,
+                CupertinoIcons.search,
                 size: 32.0,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
               ),
@@ -451,7 +451,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
   Widget _buildHeader(ColorScheme scheme) {
     return Row(
       children: [
-        Icon(Symbols.edit_rounded, fill: 1, color: scheme.primary),
+        Icon(CupertinoIcons.pencil, fill: 1, color: scheme.primary),
         const SizedBox(width: 8.0),
         Text(
           widget.autoSearch ? "刮削元数据" : "编辑标签",
@@ -471,12 +471,12 @@ class _EditTagDialogState extends State<EditTagDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTextField(_titleController, "标题", scheme,
-              icon: Symbols.music_note_rounded),
+              icon: CupertinoIcons.music_note),
           const SizedBox(height: 8.0),
           _buildTextField(_artistController, "艺术家", scheme,
-              icon: Symbols.person_rounded),
+              icon: CupertinoIcons.person_2_fill),
           const SizedBox(height: 8.0),
-          _buildTextField(_albumController, "专辑", scheme, icon: Symbols.album_rounded),
+          _buildTextField(_albumController, "专辑", scheme, icon: CupertinoIcons.music_albums_fill),
           const SizedBox(height: 8.0),
           Row(
             children: [
@@ -486,7 +486,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                   "轨道号",
                   scheme,
                   keyboardType: TextInputType.number,
-                  icon: Symbols.numbers_rounded,
+                  icon: CupertinoIcons.number,
                 ),
               ),
               const SizedBox(width: 8.0),
@@ -496,13 +496,13 @@ class _EditTagDialogState extends State<EditTagDialog> {
                   "年份",
                   scheme,
                   keyboardType: TextInputType.number,
-                  icon: Symbols.calendar_today_rounded,
+                  icon: CupertinoIcons.clock_fill,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8.0),
-          _buildTextField(_genreController, "流派", scheme, icon: Symbols.genres_rounded),
+          _buildTextField(_genreController, "流派", scheme, icon: CupertinoIcons.tag_fill),
           const SizedBox(height: 12.0),
           FilledButton.icon(
             onPressed: _isSearching ? null : _searchOnline,
@@ -513,7 +513,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                     child: CircularProgressIndicator(
                         strokeWidth: 2.0, color: Colors.white),
                   )
-                : const Icon(Symbols.search_rounded, fill: 1, size: 18.0),
+                : const Icon(CupertinoIcons.search, fill: 1, size: 18.0),
             label: const Text("在线搜索"),
           ),
           if (_searchError != null)
@@ -599,7 +599,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(fill: 1, 
-            Symbols.album_rounded,
+            CupertinoIcons.music_albums_fill,
             size: 32.0,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
           ),
@@ -720,7 +720,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
             if (isSelected)
               Padding(
                 padding: const EdgeInsets.only(left: 4.0),
-                child: Icon(Symbols.check_circle_rounded, fill: 1,
+                child: Icon(CupertinoIcons.checkmark_circle_fill, fill: 1,
                     color: scheme.primary, size: 16.0),
               ),
           ],
@@ -748,7 +748,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                   child: CircularProgressIndicator(
                       strokeWidth: 2.0, color: Colors.white),
                 )
-              : const Icon(Symbols.save_rounded, fill: 1, size: 18.0),
+              : const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18.0),
           label: const Text("应用并保存"),
         ),
       ],

@@ -9,7 +9,7 @@ import 'package:coriander_player/play_service/engine/player_engine_type.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class PlayerEngineSelector extends StatefulWidget {
   const PlayerEngineSelector({super.key});
@@ -52,13 +52,13 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
           return const ButtonSegment<PlayerEngineType>(
             value: PlayerEngineType.bass,
             label: Text("BASS"),
-            icon: Icon(Symbols.music_note_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.music_note, fill: 1),
           );
         case PlayerEngineType.mediaKit:
           return const ButtonSegment<PlayerEngineType>(
             value: PlayerEngineType.mediaKit,
             label: Text("MediaKit"),
-            icon: Icon(Symbols.speaker_group_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.speaker_fill, fill: 1),
           );
       }
     }).toList();

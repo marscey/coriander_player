@@ -11,7 +11,7 @@ import 'package:coriander_player/page/settings_page/theme_picker_dialog.dart';
 import 'package:coriander_player/page/settings_page/glass_theme_picker_dialog.dart';
 import 'package:coriander_player/theme_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 class ThemeSelector extends StatelessWidget {
@@ -36,7 +36,7 @@ class ThemeSelector extends StatelessWidget {
           await AppSettings.instance.saveSettings();
         },
         label: const Text("主题选择器"),
-        icon: const Icon(Symbols.palette_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.paintbrush_fill, fill: 1),
       ),
     );
   }
@@ -61,11 +61,11 @@ class _ThemeModeControlState extends State<ThemeModeControl> {
         segments: const [
           ButtonSegment<ThemeMode>(
             value: ThemeMode.light,
-            icon: Icon(Symbols.light_mode_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.sun_max_fill, fill: 1),
           ),
           ButtonSegment<ThemeMode>(
             value: ThemeMode.dark,
-            icon: Icon(Symbols.dark_mode_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.moon_fill, fill: 1),
           ),
         ],
         selected: {settings.themeMode},
@@ -123,7 +123,7 @@ class PinCurrentThemeTile extends StatelessWidget {
           showTextOnSnackBar("已固定当前主题色，动态主题已关闭");
         },
         label: const Text("固定当前主题"),
-        icon: const Icon(Symbols.push_pin_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.pin_fill, fill: 1),
       ),
     );
   }
@@ -232,7 +232,7 @@ class SelectFontCombobox extends StatelessWidget {
           }
         },
         label: const Text("选择字体"),
-        icon: const Icon(Symbols.text_fields_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.textformat, fill: 1),
       ),
     );
   }

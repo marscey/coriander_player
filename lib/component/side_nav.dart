@@ -4,8 +4,8 @@ import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/responsive_builder.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class DestinationDesc {
   final IconData icon;
@@ -18,12 +18,12 @@ class DestinationDesc {
 /// 分支顺序必须与 entry.dart 中 StatefulShellRoute.indexedStack 的 branches 顺序一致
 /// 设置已移至顶级路由（push 进入，不嵌套在 shell 内）
 final destinations = <DestinationDesc>[
-  DestinationDesc(Symbols.library_music_rounded, "音乐库", app_paths.AUDIOS_PAGE),
-  DestinationDesc(Symbols.list_rounded, "歌单", app_paths.PLAYLISTS_PAGE),
-  DestinationDesc(Symbols.category_rounded, "类别", app_paths.CATEGORIES_PAGE),
-  DestinationDesc(Symbols.folder_rounded, "本地", app_paths.FOLDERS_PAGE),
-  DestinationDesc(Symbols.cloud_rounded, "连接", app_paths.CLOUD_CONNECTIONS_PAGE),
-  DestinationDesc(Symbols.search_rounded, "搜索", app_paths.SEARCH_PAGE),
+  DestinationDesc(CupertinoIcons.music_house_fill, "音乐库", app_paths.AUDIOS_PAGE),
+  DestinationDesc(CupertinoIcons.music_note_list, "歌单", app_paths.PLAYLISTS_PAGE),
+  DestinationDesc(CupertinoIcons.square_grid_2x2_fill, "类别", app_paths.CATEGORIES_PAGE),
+  DestinationDesc(CupertinoIcons.folder_fill, "本地", app_paths.FOLDERS_PAGE),
+  DestinationDesc(CupertinoIcons.cloud, "连接", app_paths.CLOUD_CONNECTIONS_PAGE),
+  DestinationDesc(CupertinoIcons.search, "搜索", app_paths.SEARCH_PAGE),
 ];
 
 class SideNav extends StatelessWidget {

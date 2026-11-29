@@ -11,7 +11,7 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:filepicker_windows/filepicker_windows.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class CloseBehaviorControl extends StatefulWidget {
   const CloseBehaviorControl({super.key});
@@ -34,12 +34,12 @@ class _CloseBehaviorControlState extends State<CloseBehaviorControl> {
         segments: const [
           ButtonSegment<bool>(
             value: true,
-            icon: Icon(Symbols.minimize_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.minus, fill: 1),
             label: Text("最小化到托盘"),
           ),
           ButtonSegment<bool>(
             value: false,
-            icon: Icon(Symbols.close_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.xmark, fill: 1),
             label: Text("退出程序"),
           ),
         ],
@@ -77,12 +77,12 @@ class _DefaultLyricSourceControlState extends State<DefaultLyricSourceControl> {
         segments: const [
           ButtonSegment<bool>(
             value: true,
-            icon: Icon(Symbols.cloud_off_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.cloud, fill: 1),
             label: Text("本地"),
           ),
           ButtonSegment<bool>(
             value: false,
-            icon: Icon(Symbols.cloud_rounded, fill: 1),
+            icon: Icon(CupertinoIcons.cloud, fill: 1),
             label: Text("在线"),
           ),
         ],
@@ -110,7 +110,7 @@ class AudioLibraryEditor extends StatelessWidget {
     return SettingsTile(
       description: "文件夹管理",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.folder_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.folder_fill, fill: 1),
         label: const Text("文件夹管理"),
         onPressed: () {
           showDialog(
@@ -186,7 +186,7 @@ class _AudioLibraryEditorDialogState extends State<AudioLibraryEditorDialog> {
                                   folders.removeAt(i);
                                 });
                               },
-                              icon: const Icon(Symbols.delete_rounded, fill: 1),
+                              icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
                             ),
                           ),
                         )

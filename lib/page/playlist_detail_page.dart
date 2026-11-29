@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 /// 歌单详情页 — iOS 26 Liquid Glass 风格（Mode 6: Fade Header）
 ///
@@ -96,7 +95,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.title_rounded,
+        icon: CupertinoIcons.textformat,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -108,7 +107,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.artist_rounded,
+        icon: CupertinoIcons.person_2_fill,
         name: "艺术家",
         method: (list, order) {
           switch (order) {
@@ -120,7 +119,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.album_rounded,
+        icon: CupertinoIcons.music_albums_fill,
         name: "专辑",
         method: (list, order) {
           switch (order) {
@@ -132,7 +131,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.add_rounded,
+        icon: CupertinoIcons.plus,
         name: "创建时间",
         method: (list, order) {
           switch (order) {
@@ -144,7 +143,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.edit_rounded,
+        icon: CupertinoIcons.pencil,
         name: "修改时间",
         method: (list, order) {
           switch (order) {
@@ -254,8 +253,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
           icon: Icon(fill: 1, 
             currSortOrder == SortOrder.ascending
-                ? Symbols.arrow_upward_rounded
-                : Symbols.arrow_downward_rounded,
+                ? CupertinoIcons.arrow_up
+                : CupertinoIcons.arrow_down,
             size: 20,
           ),
           onTap: () => setSortOrder(
@@ -268,7 +267,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
           icon: Icon(fill: 1, 
-            currContentView == ContentView.list ? Symbols.list_rounded : Symbols.table_rounded,
+            currContentView == ContentView.list ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2_fill,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -654,7 +653,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         : audiosList.first.cover,
                     builder: (context, snapshot) {
                       final placeholder = Icon(fill: 1, 
-                        Symbols.queue_music_rounded,
+                        CupertinoIcons.music_note_list,
                         size: 48.0,
                         color: scheme.onSurface,
                       );
@@ -740,7 +739,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                       Padding(
                         padding: const EdgeInsets.only(right: 10.0),
                         child: _buildMultiSelectAction(
-                          icon: Symbols.delete_forever_rounded,
+                          icon: CupertinoIcons.trash_fill,
                           label: '移除选中',
                           scheme: scheme,
                           onTap: () {

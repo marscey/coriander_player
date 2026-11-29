@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 /// 专辑详情页 — iOS 26 Liquid Glass 风格（Mode 6: Fade Header）
 ///
@@ -92,7 +91,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.numbers_rounded,
+        icon: CupertinoIcons.number,
         name: "音轨",
         method: (list, order) {
           switch (order) {
@@ -104,7 +103,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.title_rounded,
+        icon: CupertinoIcons.textformat,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -116,7 +115,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.artist_rounded,
+        icon: CupertinoIcons.person_2_fill,
         name: "艺术家",
         method: (list, order) {
           switch (order) {
@@ -215,8 +214,8 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
           icon: Icon(fill: 1, 
             currSortOrder == SortOrder.ascending
-                ? Symbols.arrow_upward_rounded
-                : Symbols.arrow_downward_rounded,
+                ? CupertinoIcons.arrow_up
+                : CupertinoIcons.arrow_down,
             size: 20,
           ),
           onTap: () => setSortOrder(
@@ -229,7 +228,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
           icon: Icon(fill: 1, 
-            currContentView == ContentView.list ? Symbols.list_rounded : Symbols.table_rounded,
+            currContentView == ContentView.list ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2_fill,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -456,7 +455,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                         : widget.album.works.first.cover,
                     builder: (context, snapshot) {
                       final placeholder = Icon(fill: 1, 
-                        Symbols.album_rounded,
+                        CupertinoIcons.music_albums_fill,
                         size: 48.0,
                         color: scheme.onSurface,
                       );

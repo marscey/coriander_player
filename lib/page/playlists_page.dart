@@ -5,9 +5,9 @@ import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class PlaylistsPage extends StatefulWidget {
   const PlaylistsPage({super.key});
@@ -145,9 +145,9 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
             child: Icon(fill: 1, 
               item.isBuiltIn
                   ? (item.builtInId == 'favorites'
-                      ? Symbols.favorite_rounded
-                      : Symbols.history_rounded)
-                  : Symbols.queue_music_rounded,
+                      ? CupertinoIcons.heart_fill
+                      : CupertinoIcons.arrow_counterclockwise)
+                  : CupertinoIcons.music_note_list,
               size: 28,
               color: item.isBuiltIn
                   ? scheme.onTertiaryContainer
@@ -194,14 +194,14 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                   IconButton(
                     tooltip: "编辑",
                     onPressed: () => editPlaylist(context, item),
-                    icon: const Icon(Symbols.edit_rounded, fill: 1),
+                    icon: const Icon(CupertinoIcons.pencil, fill: 1),
                   ),
                   const SizedBox(width: 8.0),
                   IconButton(
                     tooltip: "删除",
                     onPressed: () => _manager.removePlaylist(item),
                     color: scheme.error,
-                    icon: const Icon(Symbols.delete_rounded, fill: 1),
+                    icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
                   ),
                 ],
               ),
@@ -238,7 +238,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       },
       primaryAction: FilledButton.icon(
         onPressed: () => newPlaylist(context),
-        icon: const Icon(Symbols.add_rounded, fill: 1),
+        icon: const Icon(CupertinoIcons.plus, fill: 1),
         label: const Text("新建歌单"),
         style: const ButtonStyle(
           fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
@@ -248,12 +248,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         if (_hasPlayingAudio)
           GlassMenuItem(
             title: '定位播放文件',
-            icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
+            icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
             onTap: _locatePlayingPlaylist,
           ),
         GlassMenuItem(
           title: '新建歌单',
-          icon: const Icon(Symbols.add_rounded, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.plus, fill: 1, size: 20),
           onTap: () => newPlaylist(context),
         ),
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
@@ -266,7 +266,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       enableContentViewSwitch: true,
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title_rounded,
+          icon: CupertinoIcons.textformat,
           name: "名称",
           method: (list, order) {
             switch (order) {
@@ -280,7 +280,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.music_note_rounded,
+          icon: CupertinoIcons.music_note,
           name: "歌曲数量",
           method: (list, order) {
             switch (order) {
@@ -351,9 +351,9 @@ class _GlassPlaylistTile extends StatelessWidget {
                 child: Icon(fill: 1, 
                   item.isBuiltIn
                       ? (item.builtInId == 'favorites'
-                          ? Symbols.favorite_rounded
-                          : Symbols.history_rounded)
-                      : Symbols.queue_music_rounded,
+                          ? CupertinoIcons.heart_fill
+                          : CupertinoIcons.arrow_counterclockwise)
+                      : CupertinoIcons.music_note_list,
                   size: 28,
                   color: item.isBuiltIn
                       ? scheme.onTertiaryContainer
@@ -424,14 +424,14 @@ class _GlassPlaylistTile extends StatelessWidget {
               IconButton(
                 tooltip: "编辑",
                 onPressed: onEdit,
-                icon: Icon(Symbols.edit_rounded, fill: 1,
+                icon: Icon(CupertinoIcons.pencil, fill: 1,
                     color: scheme.onSurface.withValues(alpha: 0.7), size: 20),
               ),
               IconButton(
                 tooltip: "删除",
                 onPressed: onDelete,
                 color: scheme.error,
-                icon: Icon(Symbols.delete_rounded, fill: 1, size: 20),
+                icon: Icon(CupertinoIcons.trash_fill, fill: 1, size: 20),
               ),
             ],
           ],

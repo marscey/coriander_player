@@ -7,8 +7,8 @@ import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class AudioDetailPage extends StatelessWidget {
   const AudioDetailPage({super.key, required this.audio});
@@ -40,7 +40,7 @@ class AudioDetailPage extends StatelessWidget {
         TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface);
     final styleContent = TextStyle(fontSize: 16, color: scheme.onSurface);
     final placeholder = Icon(fill: 1, 
-      Symbols.broken_image_rounded,
+      CupertinoIcons.photo,
       color: scheme.onSurface,
       size: coverSize,
     );
@@ -60,7 +60,7 @@ class AudioDetailPage extends StatelessWidget {
                     IconButton.filledTonal(
                       tooltip: "返回",
                       onPressed: () => context.pop(),
-                      icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20.0),
+                      icon: const Icon(CupertinoIcons.back, fill: 1, size: 20.0),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(40, 40),
                         backgroundColor: scheme.surfaceContainerHighest
