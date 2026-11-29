@@ -64,7 +64,8 @@ class _AudiosPageState extends State<AudiosPage> {
               AudioTile(
             audioIndex: i,
             playlist: contentList,
-            focus: item == widget.locateTo,
+            // locateTo 只用于滚动定位，不再当高亮：之前定位过的项会一直保持主题色，
+            // 切歌后看起来像"两首都在播放"。正在播放的高亮由 _isNowPlaying 负责。
             multiSelectController: multiSelectController,
           ),
           enableShufflePlay: true,

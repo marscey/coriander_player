@@ -27,6 +27,7 @@ import 'package:coriander_player/page/now_playing_page/page.dart';
 import 'package:coriander_player/page/playlist_detail_page.dart';
 import 'package:coriander_player/page/playlist_detail_page_material.dart';
 import 'package:coriander_player/page/playlists_page.dart';
+import 'package:coriander_player/page/search_page/search_browse_page.dart';
 import 'package:coriander_player/page/search_page/search_page.dart';
 import 'package:coriander_player/page/search_page/search_result_page.dart';
 import 'package:coriander_player/page/settings_page/create_issue.dart';
@@ -403,6 +404,12 @@ class Entry extends StatelessWidget {
               pageBuilder: (context, state) =>
                   _tabRootPage(child: const SearchPage()),
               routes: [
+                // 搜索浏览页（最近搜索 / 搜索分类），真正的二级路由：侧滑返回 + 统一返回键
+                GoRoute(
+                  path: "browse",
+                  pageBuilder: (context, state) =>
+                      _platformPage(child: const SearchBrowsePage()),
+                ),
                 GoRoute(
                   path: "result",
                   pageBuilder: (context, state) {

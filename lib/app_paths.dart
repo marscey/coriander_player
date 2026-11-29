@@ -24,6 +24,7 @@ const String PLAYLISTS_PAGE = "/playlists";
 const String PLAYLIST_DETAIL_PAGE = "/playlists/detail";
 
 const String SEARCH_PAGE = "/search";
+const String SEARCH_BROWSE_PAGE = "/search/browse";
 const String SEARCH_RESULT_PAGE = "/search/result";
 
 const String NOW_PLAYING_PAGE = "/nowplaying";

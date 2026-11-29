@@ -549,8 +549,10 @@ class _AudioTileState extends State<AudioTile> {
                     ),
                   ),
                   const SizedBox(width: 8.0),
+                  // 右侧两行（时长 / 格式·大小）统一靠底对齐：时长未知时少一行，
+                  // 格式行仍然在同一高度，列表看起来才整齐
                   Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       // 时长未知（索引命中、还没读标签）不显示 0:00:00
