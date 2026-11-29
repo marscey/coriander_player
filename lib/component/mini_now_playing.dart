@@ -8,6 +8,7 @@ import 'package:coriander_player/component/playlist_audio_item.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/play_service/play_service.dart';
+import 'package:coriander_player/play_service/playback_service.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/lyric/lyric.dart';
@@ -143,11 +144,25 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               child: Row(
                 children: [
-                  Text(
-                    '播放列表',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  Expanded(
+                    child: ListenableBuilder(
+                      listenable: playbackService.playlist,
+                      builder: (context, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '播放列表',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            '${playbackService.playlist.value.length} 首',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const Spacer(),
                   LocatePlayingButton(
                     hasPlayingAudio: playbackService.nowPlaying != null,
                     onLocate: () {
@@ -166,13 +181,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                       );
                     },
                   ),
-                  ListenableBuilder(
-                    listenable: playbackService.playlist,
-                    builder: (context, _) => Text(
-                      '${playbackService.playlist.value.length} 首',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
+                  const _SheetPlayPauseButton(),
+                  const _SheetPlayModeButton(),
                 ],
               ),
             ),
@@ -182,7 +192,6 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                 listenable: playbackService,
                 builder: (context, _) {
                   final playlist = playbackService.playlist.value;
-                  final currentIndex = playbackService.playlistIndex;
                   if (playlist.isEmpty) {
                     return const Center(child: Text('播放列表为空'));
                   }
@@ -381,6 +390,114 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
           ),
         ),
       ), // Semantics
+    );
+  }
+}
+
+/// 播放列表底部弹窗：播放 / 暂停切换按钮
+class _SheetPlayPauseButton extends StatelessWidget {
+  const _SheetPlayPauseButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final playbackService = PlayService.instance.playbackService;
+
+    return ListenableBuilder(
+      listenable: playbackService,
+      builder: (context, _) {
+        if (playbackService.isStartingFromRestored ||
+            playbackService.isBuffering) {
+          return IconButton(
+            tooltip: '加载中',
+            onPressed: null,
+            icon: const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.0),
+            ),
+          );
+        }
+
+        final state = playbackService.playerState;
+        final bool playing = state == PlayerState.playing;
+        final VoidCallback onPressed = playing
+            ? playbackService.pause
+            : state == PlayerState.completed
+                ? playbackService.playAgain
+                : playbackService.start;
+
+        return IconButton(
+          tooltip: playing ? '暂停' : '播放',
+          onPressed: onPressed,
+          icon: Icon(
+            fill: 1,
+            playing
+                ? CupertinoIcons.pause_fill
+                : CupertinoIcons.play_arrow_solid,
+          ),
+          color: scheme.onSecondaryContainer,
+        );
+      },
+    );
+  }
+}
+
+/// 播放列表底部弹窗：播放模式三态循环切换（顺序 → 单曲循环 → 随机 → 顺序）
+class _SheetPlayModeButton extends StatelessWidget {
+  const _SheetPlayModeButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final playbackService = PlayService.instance.playbackService;
+
+    return ListenableBuilder(
+      listenable:
+          Listenable.merge([playbackService.playMode, playbackService.shuffle]),
+      builder: (context, _) {
+        final shuffle = playbackService.shuffle.value;
+        final mode = playbackService.playMode.value;
+
+        final IconData icon;
+        final String tooltip;
+        final bool active;
+        if (shuffle) {
+          icon = CupertinoIcons.shuffle_thick;
+          tooltip = '随机播放';
+          active = true;
+        } else if (mode == PlayMode.singleLoop) {
+          icon = CupertinoIcons.repeat_1;
+          tooltip = '单曲循环';
+          active = true;
+        } else if (mode == PlayMode.loop) {
+          icon = CupertinoIcons.repeat;
+          tooltip = '列表循环';
+          active = true;
+        } else {
+          icon = CupertinoIcons.play_arrow_solid;
+          tooltip = '顺序播放';
+          active = false;
+        }
+
+        return IconButton(
+          tooltip: '播放模式；现在：$tooltip',
+          color: active ? scheme.primary : scheme.onSecondaryContainer,
+          onPressed: () {
+            if (shuffle) {
+              playbackService.useShuffle(false);
+              playbackService.setPlayMode(PlayMode.forward);
+            } else if (mode == PlayMode.forward) {
+              playbackService.setPlayMode(PlayMode.singleLoop);
+            } else if (mode == PlayMode.singleLoop) {
+              playbackService.useShuffle(true);
+            } else {
+              playbackService.setPlayMode(PlayMode.singleLoop);
+            }
+          },
+          icon: Icon(fill: 1, icon),
+        );
+      },
     );
   }
 }

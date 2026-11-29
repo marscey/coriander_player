@@ -5,8 +5,8 @@ import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class CategoriesPage extends StatelessWidget {
   const CategoriesPage({super.key});
@@ -20,19 +20,19 @@ class CategoriesPage extends StatelessWidget {
 
     final tileList = [
       UnifiedListTile(
-        icon: CupertinoIcons.person_2_fill,
+        icon: Symbols.artist_rounded,
         title: "艺术家",
         subtitle: "$artistCount 位艺术家",
         onTap: () => context.push(app_paths.ARTISTS_PAGE),
       ),
       UnifiedListTile(
-        icon: CupertinoIcons.music_albums_fill,
+        icon: Symbols.album_rounded,
         title: "专辑",
         subtitle: "$albumCount 张专辑",
         onTap: () => context.push(app_paths.ALBUMS_PAGE),
       ),
       UnifiedListTile(
-        icon: CupertinoIcons.tag_fill,
+        icon: Symbols.category_rounded,
         title: "流派",
         subtitle: "$genreCount 个流派",
         onTap: () => context.push(app_paths.GENRES_PAGE),

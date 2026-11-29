@@ -171,7 +171,7 @@ class GlassDialogButton extends StatelessWidget {
     final isDisabled = onTap == null;
     final Color baseColor = destructive
         ? scheme.error
-        : (primary ? Colors.white : scheme.onSurface);
+        : (primary ? scheme.primary : scheme.onSurface);
     final textColor = isDisabled
         ? scheme.onSurface.withValues(alpha: 0.4)
         : baseColor;

@@ -70,7 +70,7 @@ class UnifiedListTile extends StatelessWidget {
           child: Container(
             height: useGlass ? null : 64,
             padding: useGlass
-                ? const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0)
+                ? const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0)
                 : const EdgeInsets.symmetric(horizontal: 4.0),
             decoration: useGlass
                 ? BoxDecoration(
