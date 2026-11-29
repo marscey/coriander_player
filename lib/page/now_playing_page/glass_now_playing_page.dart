@@ -198,7 +198,7 @@ class _GlassNowPlayingTopBar extends StatelessWidget {
           child: Row(
             children: [
               GlassButton(
-                icon: Icon(Symbols.keyboard_arrow_down_rounded, size: 24),
+                icon: Icon(Symbols.keyboard_arrow_down_rounded, fill: 1, size: 24),
                 iconSize: 24,
                 width: 44,
                 height: 44,
@@ -262,7 +262,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
 
     if (nowPlaying == null) {
       return GlassButton(
-        icon: const Icon(Symbols.more_vert_rounded, size: 20),
+        icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -276,7 +276,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
       quality: navButtonQuality,
       triggerBuilder: (context, toggleMenu) => GlassButton(
         onTap: toggleMenu,
-        icon: const Icon(Symbols.more_vert_rounded, size: 20),
+        icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -288,7 +288,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           listenable: PlaylistManager.instance,
           builder: (context, _) => GlassMenuItem(
             title: '添加到歌单',
-            icon: const Icon(Symbols.queue_music_rounded, size: 20),
+            icon: const Icon(Symbols.queue_music_rounded, fill: 1, size: 20),
             onTap: () {
               _showAddToPlaylistSheet(context, nowPlaying);
             },
@@ -296,7 +296,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '添加到我的最爱',
-          icon: const Icon(Symbols.favorite_rounded, size: 20),
+          icon: const Icon(Symbols.favorite_rounded, fill: 1, size: 20),
           onTap: () {
             final favorites = BUILTIN_FAVORITES;
             final added = favorites.audios.containsKey(nowPlaying.path);
@@ -313,7 +313,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ...nowPlaying.splitedArtists.where((n) => n.isNotEmpty).map(
               (artistName) => GlassMenuItem(
                 title: artistName,
-                icon: const Icon(Symbols.person_rounded, size: 20),
+                icon: const Icon(Symbols.person_rounded, fill: 1, size: 20),
                 onTap: () {
                   final artist =
                       AudioLibrary.instance.artistCollection[artistName] ??
@@ -326,7 +326,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         if (nowPlaying.album.isNotEmpty)
           GlassMenuItem(
             title: '查看专辑',
-            icon: const Icon(Symbols.album_rounded, size: 20),
+            icon: const Icon(Symbols.album_rounded, fill: 1, size: 20),
             onTap: () {
               final album =
                   AudioLibrary.instance.albumCollection[nowPlaying.album] ??
@@ -336,7 +336,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           ),
         GlassMenuItem(
           title: '详细信息',
-          icon: const Icon(Symbols.info_rounded, size: 20),
+          icon: const Icon(Symbols.info_rounded, fill: 1, size: 20),
           onTap: () {
             _safePush(context, app_paths.AUDIO_DETAIL_PAGE_NEW, nowPlaying);
           },
@@ -344,7 +344,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: '编辑标签',
-          icon: const Icon(Symbols.edit_rounded, size: 20),
+          icon: const Icon(Symbols.edit_rounded, fill: 1, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -360,7 +360,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '刮削元数据',
-          icon: const Icon(Symbols.search_rounded, size: 20),
+          icon: const Icon(Symbols.search_rounded, fill: 1, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -413,7 +413,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             ),
             ...playlists.map(
               (pl) => ListTile(
-                leading: const Icon(Symbols.queue_music_rounded),
+                leading: const Icon(Symbols.queue_music_rounded, fill: 1),
                 title: Text(pl.name),
                 onTap: () {
                   final added = pl.audios.containsKey(audio.path);
@@ -691,7 +691,7 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
       width: size,
       height: size,
       color: scheme.surfaceContainerHighest,
-      child: Icon(
+      child: Icon(fill: 1, 
         Symbols.music_note_rounded,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
@@ -867,7 +867,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
       children: [
         // 上一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_previous_rounded, size: 28),
+          icon: const Icon(Symbols.skip_previous_rounded, fill: 1, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -918,7 +918,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
                   useOwnLayer: true,
                   settings: navButtonSettings(glassIsDark(context)),
                   shape: const LiquidRoundedSuperellipse(borderRadius: 36),
-                  child: Icon(
+                  child: Icon(fill: 1, 
                     playerState == PlayerState.playing
                         ? Symbols.pause_rounded
                         : Symbols.play_arrow_rounded,
@@ -933,7 +933,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
         const SizedBox(width: 20),
         // 下一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_next_rounded, size: 28),
+          icon: const Icon(Symbols.skip_next_rounded, fill: 1, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -973,7 +973,7 @@ class _GlassNowPlayingViewSwitchButton extends StatelessWidget {
         };
 
         return GlassButton(
-          icon: Icon(icon, size: 20),
+          icon: Icon(fill: 1, icon, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,
@@ -1000,7 +1000,7 @@ class _GlassNowPlayingShuffleSwitch extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: playbackService.shuffle,
       builder: (context, shuffle, _) => GlassButton(
-        icon: Icon(shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded, size: 20),
+        icon: Icon(fill: 1, shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -1034,7 +1034,7 @@ class _GlassNowPlayingPlayModeSwitch extends StatelessWidget {
         }
 
         return GlassButton(
-          icon: Icon(result, size: 20),
+          icon: Icon(fill: 1, result, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,

@@ -457,7 +457,7 @@ class _UniDetailPageState<P, S, T>
                     IconButton.filledTonal(
                       tooltip: "返回",
                       onPressed: () => context.pop(),
-                      icon: const Icon(Symbols.arrow_back_rounded, size: 20.0),
+                      icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20.0),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(40, 40),
                         backgroundColor: scheme.surfaceContainerHighest
@@ -488,7 +488,7 @@ class _UniDetailPageState<P, S, T>
                   ),
                   IconButton(
                     tooltip: "更多",
-                    icon: const Icon(Symbols.more_vert_rounded, size: 22.0),
+                    icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 22.0),
                     onPressed: () {},
                   ),
                 ],
@@ -612,7 +612,7 @@ class _AlbumInfoSection extends StatelessWidget {
                       child: FutureBuilder(
                         future: pic,
                         builder: (context, snapshot) {
-                          final placeholder = Icon(
+                          final placeholder = Icon(fill: 1, 
                             Symbols.broken_image_rounded,
                             size: picSize,
                             color: scheme.onSurface,

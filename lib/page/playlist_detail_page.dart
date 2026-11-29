@@ -227,7 +227,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         if (!_isRecentBuiltin) ...[
           GlassMenuItem(
             title: '添加歌曲',
-            icon: const Icon(CupertinoIcons.plus, size: 20),
+            icon: const Icon(fill: 1, CupertinoIcons.plus, size: 20),
             onTap: () => _showAddAudioSheet(context),
           ),
           GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
@@ -243,16 +243,16 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         ),
         ...sortMethods.map((sm) => GlassMenuItem(
               title: sm.name,
-              icon: Icon(sm.icon, size: 20),
+              icon: Icon(fill: 1, sm.icon, size: 20),
               trailing: sm.name == currSortMethod?.name
-                  ? const Icon(CupertinoIcons.checkmark_alt, size: 16)
+                  ? const Icon(fill: 1, CupertinoIcons.checkmark_alt, size: 16)
                   : null,
               onTap: () => setSortMethod(sm),
             )),
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-          icon: Icon(
+          icon: Icon(fill: 1, 
             currSortOrder == SortOrder.ascending
                 ? Symbols.arrow_upward_rounded
                 : Symbols.arrow_downward_rounded,
@@ -267,7 +267,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-          icon: Icon(
+          icon: Icon(fill: 1, 
             currContentView == ContentView.list ? Symbols.list_rounded : Symbols.table_rounded,
             size: 20,
           ),
@@ -391,7 +391,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                               mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(CupertinoIcons.play_arrow_solid, size: 18),
+                                Icon(fill: 1, CupertinoIcons.play_arrow_solid, size: 18),
                                 SizedBox(width: 6),
                                 Text('顺序播放',
                                     style: TextStyle(
@@ -416,7 +416,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                               mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(CupertinoIcons.shuffle, size: 18),
+                                Icon(fill: 1, CupertinoIcons.shuffle, size: 18),
                                 SizedBox(width: 6),
                                 Text('随机播放',
                                     style: TextStyle(
@@ -599,7 +599,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         ),
                         enabled: !alreadyIn,
                         trailing: alreadyIn
-                            ? Icon(
+                            ? Icon(fill: 1, 
                                 CupertinoIcons.checkmark_circle_fill,
                                 size: 20,
                                 color: Theme.of(context).colorScheme.primary,
@@ -653,7 +653,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         ? Future.value(null)
                         : audiosList.first.cover,
                     builder: (context, snapshot) {
-                      final placeholder = Icon(
+                      final placeholder = Icon(fill: 1, 
                         Symbols.queue_music_rounded,
                         size: 48.0,
                         color: scheme.onSurface,
@@ -812,7 +812,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: fgColor),
+            Icon(fill: 1, icon, size: 18, color: fgColor),
             const SizedBox(width: 4.0),
             Text(
               label,

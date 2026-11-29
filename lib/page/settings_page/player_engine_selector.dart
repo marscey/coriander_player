@@ -52,13 +52,13 @@ class _PlayerEngineSelectorState extends State<PlayerEngineSelector> {
           return const ButtonSegment<PlayerEngineType>(
             value: PlayerEngineType.bass,
             label: Text("BASS"),
-            icon: Icon(Symbols.music_note_rounded),
+            icon: Icon(Symbols.music_note_rounded, fill: 1),
           );
         case PlayerEngineType.mediaKit:
           return const ButtonSegment<PlayerEngineType>(
             value: PlayerEngineType.mediaKit,
             label: Text("MediaKit"),
-            icon: Icon(Symbols.speaker_group_rounded),
+            icon: Icon(Symbols.speaker_group_rounded, fill: 1),
           );
       }
     }).toList();

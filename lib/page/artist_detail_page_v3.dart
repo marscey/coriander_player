@@ -33,23 +33,23 @@ const double _kSpacing = 8.0; // Tab 间距
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music_rounded),
-    activeIcon: Icon(Symbols.library_music_rounded),
+    icon: Icon(Symbols.library_music_rounded, fill: 1),
+    activeIcon: Icon(Symbols.library_music_rounded, fill: 1),
   ),
   GlassBottomBarTab(
     label: '歌单',
-    icon: Icon(CupertinoIcons.music_note_list),
-    activeIcon: Icon(CupertinoIcons.music_note_list),
+    icon: Icon(fill: 1, CupertinoIcons.music_note_list),
+    activeIcon: Icon(fill: 1, CupertinoIcons.music_note_list),
   ),
   GlassBottomBarTab(
     label: '类别',
-    icon: Icon(CupertinoIcons.square_grid_2x2),
-    activeIcon: Icon(CupertinoIcons.square_grid_2x2_fill),
+    icon: Icon(fill: 1, CupertinoIcons.square_grid_2x2),
+    activeIcon: Icon(fill: 1, CupertinoIcons.square_grid_2x2_fill),
   ),
   GlassBottomBarTab(
     label: '连接',
-    icon: Icon(CupertinoIcons.cloud),
-    activeIcon: Icon(CupertinoIcons.cloud_fill),
+    icon: Icon(fill: 1, CupertinoIcons.cloud),
+    activeIcon: Icon(fill: 1, CupertinoIcons.cloud_fill),
   ),
 ];
 
@@ -308,7 +308,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         buttonSettings: navButtonSettings(glassIsDark(context)),
         leading: GlassButton(
-          icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(Symbols.arrow_back_ios_new_rounded, fill: 1, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,
@@ -338,7 +338,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
             quality: navButtonQuality,
             triggerBuilder: (context, toggleMenu) => GlassButton(
               onTap: toggleMenu,
-              icon: Icon(Symbols.more_horiz_rounded, size: 22),
+              icon: Icon(Symbols.more_horiz_rounded, fill: 1, size: 22),
               iconSize: 22,
               width: 44,
               height: 44,
@@ -356,16 +356,16 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
               ),
               ...sortMethods.map((sm) => GlassMenuItem(
                     title: sm.name,
-                    icon: Icon(sm.icon, size: 20),
+                    icon: Icon(fill: 1, sm.icon, size: 20),
                     trailing: sm.name == currSortMethod?.name
-                        ? Icon(CupertinoIcons.checkmark_alt, size: 16)
+                        ? Icon(fill: 1, CupertinoIcons.checkmark_alt, size: 16)
                         : null,
                     onTap: () => setSortMethod(sm),
                   )),
               GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
               GlassMenuItem(
                 title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-                icon: Icon(
+                icon: Icon(fill: 1, 
                   currSortOrder == SortOrder.ascending
                       ? Symbols.arrow_upward_rounded
                       : Symbols.arrow_downward_rounded,
@@ -380,7 +380,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
               GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
               GlassMenuItem(
                 title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-                icon: Icon(
+                icon: Icon(fill: 1, 
                   currContentView == ContentView.list
                       ? Symbols.list_rounded
                       : Symbols.table_rounded,
@@ -460,7 +460,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                 : scheme.onSurface.withValues(alpha: 0.9);
             return Center(
               child: IconTheme(
-                data: IconThemeData(color: iconColor, size: 28),
+                data: IconThemeData(color: iconColor, size: 28, fill: 1),
                 child: tab.activeIcon ?? tab.icon,
               ),
             );
@@ -596,7 +596,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(CupertinoIcons.play_arrow_solid, size: 18),
+                            Icon(fill: 1, CupertinoIcons.play_arrow_solid, size: 18),
                             SizedBox(width: 6),
                             Text('顺序播放',
                                 style: TextStyle(
@@ -619,7 +619,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(CupertinoIcons.shuffle, size: 18),
+                            Icon(fill: 1, CupertinoIcons.shuffle, size: 18),
                             SizedBox(width: 6),
                             Text('随机播放',
                                 style: TextStyle(
@@ -735,7 +735,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                   child: FutureBuilder(
                     future: widget.artist.picture,
                     builder: (context, snapshot) {
-                      final placeholder = Icon(
+                      final placeholder = Icon(fill: 1, 
                         Symbols.broken_image_rounded,
                         size: 48.0,
                         color: scheme.onSurface,
@@ -1010,7 +1010,7 @@ class _PlayBarPill extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(
+      child: Icon(fill: 1, 
         Symbols.music_note_rounded,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
@@ -1115,7 +1115,7 @@ class _AlbumTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8.0),
-            Icon(Symbols.chevron_right_rounded, size: 18.0, color: scheme.onSurface),
+            Icon(Symbols.chevron_right_rounded, fill: 1, size: 18.0, color: scheme.onSurface),
           ],
         ),
       ),
@@ -1251,7 +1251,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                   if (widget.isMiniMode) ...[
                     GestureDetector(
                       onTap: widget.onTogglePlay,
-                      child: Icon(
+                      child: Icon(fill: 1, 
                         widget.isPlaying
                             ? CupertinoIcons.pause_fill
                             : CupertinoIcons.play_arrow_solid,
@@ -1263,7 +1263,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                     // 播放列表
                     GestureDetector(
                       onTap: widget.onOpenPlaylist,
-                      child: Icon(
+                      child: Icon(fill: 1, 
                         CupertinoIcons.music_note_list,
                         color: widget.scheme.onSurface.withValues(alpha: 0.6),
                         size: 20,
@@ -1273,7 +1273,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                     // 播放/暂停
                     GestureDetector(
                       onTap: widget.onTogglePlay,
-                      child: Icon(
+                      child: Icon(fill: 1, 
                         widget.isPlaying
                             ? CupertinoIcons.pause_fill
                             : CupertinoIcons.play_arrow_solid,
@@ -1285,7 +1285,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                     // 下一首
                     GestureDetector(
                       onTap: widget.onSkip,
-                      child: Icon(
+                      child: Icon(fill: 1, 
                         CupertinoIcons.forward_end_fill,
                         color: widget.scheme.onSurface.withValues(alpha: 0.6),
                         size: 20,

@@ -20,7 +20,7 @@ class ShufflePlay<T> extends StatelessWidget {
       onPressed: () => PlayService.instance.playbackService.shuffleAndPlay(
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.shuffle_rounded),
+      icon: const Icon(Symbols.shuffle_rounded, fill: 1),
     );
   }
 }
@@ -37,7 +37,7 @@ class SequentialPlay<T> extends StatelessWidget {
         0,
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.repeat_rounded),
+      icon: const Icon(Symbols.repeat_rounded, fill: 1),
     );
   }
 }
@@ -89,7 +89,7 @@ class RemoveFromLibrary extends StatelessWidget {
                     ),
                   );
                 },
-          icon: Icon(Symbols.delete_rounded,
+          icon: Icon(Symbols.delete_rounded, fill: 1,
               color: selected.isEmpty ? null : scheme.error),
           label: Text(
             '移除 (${selected.length})',
@@ -133,7 +133,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
           style: const ButtonStyle(
             padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
           ),
-          leadingIcon: Icon(sortMethods[i].icon),
+          leadingIcon: Icon(fill: 1, sortMethods[i].icon),
           child: Text(sortMethods[i].name),
           onPressed: () => setSortMethod(sortMethods[i]),
         ),
@@ -161,7 +161,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    Icon(fill: 1, 
                       Symbols.sort_rounded,
                       size: 24,
                       color: scheme.onSecondaryContainer,
@@ -172,7 +172,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                       style: TextStyle(color: scheme.onSecondaryContainer),
                     ),
                     const SizedBox(width: 4.0),
-                    Icon(
+                    Icon(fill: 1, 
                       Symbols.arrow_drop_down_rounded,
                       size: 24,
                       color: scheme.onSecondaryContainer,
@@ -202,7 +202,7 @@ class SortOrderSwitch<T> extends StatelessWidget {
       onPressed: () => setSortOrder(
         isAscending ? SortOrder.decending : SortOrder.ascending,
       ),
-      icon: Icon(isAscending ? Symbols.arrow_upward_rounded : Symbols.arrow_downward_rounded),
+      icon: Icon(fill: 1, isAscending ? Symbols.arrow_upward_rounded : Symbols.arrow_downward_rounded),
     );
   }
 }
@@ -221,7 +221,7 @@ class ContentViewSwitch<T> extends StatelessWidget {
       onPressed: () => setContentView(
         isListView ? ContentView.table : ContentView.list,
       ),
-      icon: Icon(isListView ? Symbols.list_rounded : Symbols.table_rounded),
+      icon: Icon(fill: 1, isListView ? Symbols.list_rounded : Symbols.table_rounded),
     );
   }
 }
@@ -270,7 +270,7 @@ class AddAllToPlaylist extends StatelessWidget {
               controller.open();
             }
           },
-          icon: const Icon(Symbols.add_rounded),
+          icon: const Icon(Symbols.add_rounded, fill: 1),
           label: const Text("添加到歌单"),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
@@ -303,7 +303,7 @@ class MultiSelectSelectOrClearAll<T> extends StatelessWidget {
             multiSelectController.clear();
           }
         },
-        icon: Icon(
+        icon: Icon(fill: 1, 
           multiSelectController.selected.isEmpty
               ? Symbols.select_all_rounded
               : Symbols.clear_all_rounded,
@@ -326,7 +326,7 @@ class MultiSelectExit<T> extends StatelessWidget {
         multiSelectController.useMultiSelectView(false);
         multiSelectController.clear();
       },
-      icon: const Icon(Symbols.cancel_rounded),
+      icon: const Icon(Symbols.cancel_rounded, fill: 1),
     );
   }
 }
@@ -347,7 +347,7 @@ class BatchScrapeMetadata extends StatelessWidget {
           onPressed: selected.isEmpty
               ? null
               : () => _startBatchScrape(context, selected),
-          icon: const Icon(Symbols.search_rounded),
+          icon: const Icon(Symbols.search_rounded, fill: 1),
           label: Text('刮削 (${selected.length})'),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),

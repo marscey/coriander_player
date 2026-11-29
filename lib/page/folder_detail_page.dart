@@ -452,7 +452,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         iconSize: 18,
-        icon: const Icon(Symbols.more_horiz_rounded),
+        icon: const Icon(Symbols.more_horiz_rounded, fill: 1),
         tooltip: '更多',
         itemBuilder: (context) => [
           if (entry.isAudioFile)
@@ -469,13 +469,13 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   Widget _buildGridIcon(_LocalEntry entry) {
     final scheme = Theme.of(context).colorScheme;
     if (entry.isDirectory) {
-      return Icon(Symbols.folder_rounded, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.folder_rounded, fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (entry.isAudioFile) {
-      return Icon(Symbols.audiotrack_rounded, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.audiotrack_rounded, fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(entry.name)) {
       return _buildLocalImageThumbnail(entry, size: 48);
     } else {
-      return Icon(Symbols.insert_drive_file_rounded,
+      return Icon(Symbols.insert_drive_file_rounded, fill: 1,
           size: 48, color: scheme.onSurfaceVariant);
     }
   }
@@ -549,13 +549,13 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   Widget _buildListIcon(_LocalEntry entry) {
     final scheme = Theme.of(context).colorScheme;
     if (entry.isDirectory) {
-      return Icon(Symbols.folder_rounded, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.folder_rounded, fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (entry.isAudioFile) {
-      return Icon(Symbols.audiotrack_rounded, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.audiotrack_rounded, fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(entry.name)) {
       return _buildLocalImageThumbnail(entry, size: 48);
     } else {
-      return Icon(Symbols.insert_drive_file_rounded,
+      return Icon(Symbols.insert_drive_file_rounded, fill: 1,
           size: 24, color: scheme.onSurfaceVariant);
     }
   }
@@ -574,7 +574,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           borderRadius: BorderRadius.circular(4),
         ),
         child:
-            Icon(Symbols.image_rounded, size: size * 0.5, color: scheme.onSurfaceVariant),
+            Icon(Symbols.image_rounded, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     return ClipRRect(
@@ -591,7 +591,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Icon(Symbols.broken_image_rounded,
+          child: Icon(Symbols.broken_image_rounded, fill: 1,
               size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
       ),
@@ -639,7 +639,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Symbols.arrow_back_rounded, size: 20),
+            icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20),
             tooltip: isAtRoot ? '返回文件夹列表' : '返回上一级',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -684,7 +684,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Icon(Symbols.chevron_right_rounded,
+                                child: Icon(Symbols.chevron_right_rounded, fill: 1,
                                     size: 16, color: scheme.onSurfaceVariant),
                               ),
                             _buildBreadcrumbItem(seg, scheme),
@@ -696,7 +696,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           ),
           // 搜索按钮
           IconButton(
-            icon: Icon(_isSearching ? Symbols.close_rounded : Symbols.search_rounded, size: 20),
+            icon: Icon(fill: 1, _isSearching ? Symbols.close_rounded : Symbols.search_rounded, size: 20),
             tooltip: _isSearching ? '关闭搜索' : '搜索',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -714,7 +714,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           ),
           // 播放定位按钮
           IconButton(
-            icon: const Icon(Symbols.my_location_rounded, size: 20),
+            icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
             tooltip: '定位播放文件',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -722,7 +722,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           ),
           // 三点菜单
           PopupMenuButton<String>(
-            icon: const Icon(Symbols.more_vert_rounded, size: 20),
+            icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
             tooltip: '更多',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -731,7 +731,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'toggle_view',
                 child: ListTile(
-                  leading: Icon(_viewMode == LocalViewMode.list
+                  leading: Icon(fill: 1, _viewMode == LocalViewMode.list
                       ? Symbols.grid_view_rounded
                       : Symbols.view_list_rounded),
                   title:
@@ -744,7 +744,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(Symbols.sort_by_alpha_rounded,
+                  leading: Icon(Symbols.sort_by_alpha_rounded, fill: 1,
                       color:
                           _sortBy == LocalSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -756,7 +756,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(Symbols.sort_rounded,
+                  leading: Icon(Symbols.sort_rounded, fill: 1,
                       color:
                           _sortBy == LocalSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -768,7 +768,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_lastModified',
                 child: ListTile(
-                  leading: Icon(Symbols.access_time_rounded,
+                  leading: Icon(Symbols.access_time_rounded, fill: 1,
                       color: _sortBy == LocalSortBy.lastModified
                           ? scheme.primary
                           : null),
@@ -781,7 +781,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_type',
                 child: ListTile(
-                  leading: Icon(Symbols.category_rounded,
+                  leading: Icon(Symbols.category_rounded, fill: 1,
                       color:
                           _sortBy == LocalSortBy.type ? scheme.primary : null),
                   title: const Text('按类型'),
@@ -799,7 +799,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
 
   Widget? _buildSortOrderIcon(LocalSortBy sortBy) {
     if (_sortBy != sortBy) return null;
-    return Icon(
+    return Icon(fill: 1, 
       _sortOrder == LocalSortOrder.ascending
           ? Symbols.arrow_upward_rounded
           : Symbols.arrow_downward_rounded,
@@ -920,7 +920,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
-                  icon: const Icon(Symbols.close_rounded),
+                  icon: const Icon(Symbols.close_rounded, fill: 1),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],

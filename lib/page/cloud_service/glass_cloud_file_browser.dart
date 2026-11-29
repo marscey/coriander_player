@@ -438,7 +438,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
               child: Center(
                 child: _isSelectionMode
                     ? GlassButton(
-                        icon: const Icon(Symbols.close_rounded, size: 20),
+                        icon: const Icon(Symbols.close_rounded, fill: 1, size: 20),
                         iconSize: 20,
                         width: 44,
                         height: 44,
@@ -449,7 +449,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     : (canPop
                         ? GlassButton(
                             icon:
-                                const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
+                                const Icon(Symbols.arrow_back_ios_new_rounded, fill: 1, size: 18),
                             iconSize: 18,
                             width: 44,
                             height: 44,
@@ -606,7 +606,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                       });
                       _searchFocusNode.requestFocus();
                     },
-                    child: Icon(
+                    child: Icon(fill: 1, 
                       Symbols.close_rounded,
                       size: 16,
                       color: scheme.onSurfaceVariant,
@@ -655,7 +655,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                Icon(fill: 1, 
                   isAll ? Symbols.deselect_rounded : Symbols.select_all_rounded,
                   size: 16,
                   color: scheme.primary,
@@ -686,7 +686,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       quality: navButtonQuality,
       triggerBuilder: (context, toggleMenu) => GlassButton(
         onTap: toggleMenu,
-        icon: const Icon(Symbols.more_horiz_rounded, size: 22),
+        icon: const Icon(Symbols.more_horiz_rounded, fill: 1, size: 22),
         iconSize: 22,
         width: 44,
         height: 44,
@@ -702,7 +702,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     return [
       GlassMenuItem(
         title: '定位到正在播放',
-        icon: const Icon(Symbols.my_location_rounded, size: 20),
+        icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
         onTap: () => _locatePlayingFile(),
       ),
       GlassMenuDivider(
@@ -710,7 +710,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: _viewMode == FileViewMode.list ? '网格视图' : '列表视图',
-        icon: Icon(
+        icon: Icon(fill: 1, 
           _viewMode == FileViewMode.list ? Symbols.grid_view_rounded : Symbols.list_rounded,
           size: 20,
         ),
@@ -727,9 +727,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按名称',
-        icon: Icon(Symbols.sort_by_alpha_rounded, size: 20),
+        icon: Icon(Symbols.sort_by_alpha_rounded, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.name
-            ? Icon(
+            ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up
                     : CupertinoIcons.arrow_down,
@@ -741,9 +741,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按大小',
-        icon: Icon(Symbols.sort_rounded, size: 20),
+        icon: Icon(Symbols.sort_rounded, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.size
-            ? Icon(
+            ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up
                     : CupertinoIcons.arrow_down,
@@ -755,9 +755,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按修改时间',
-        icon: Icon(Symbols.schedule_rounded, size: 20),
+        icon: Icon(Symbols.schedule_rounded, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.lastModified
-            ? Icon(
+            ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up
                     : CupertinoIcons.arrow_down,
@@ -769,9 +769,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按类型',
-        icon: Icon(Symbols.category_rounded, size: 20),
+        icon: Icon(Symbols.category_rounded, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.type
-            ? Icon(
+            ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up
                     : CupertinoIcons.arrow_down,
@@ -786,7 +786,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '播放全部',
-        icon: const Icon(Symbols.play_arrow_rounded, size: 20),
+        icon: const Icon(Symbols.play_arrow_rounded, fill: 1, size: 20),
         onTap: () {
           final audioFiles = _currentFiles.where((f) => f.isAudioFile).toList();
           _playAll(audioFiles);
@@ -794,12 +794,12 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '扫描到音乐库',
-        icon: const Icon(Symbols.library_music_rounded, size: 20),
+        icon: const Icon(Symbols.library_music_rounded, fill: 1, size: 20),
         onTap: () => _scanCurrentFolderToLibrary(),
       ),
       GlassMenuItem(
         title: '添加到播放列表',
-        icon: const Icon(Symbols.playlist_add_rounded, size: 20),
+        icon: const Icon(Symbols.playlist_add_rounded, fill: 1, size: 20),
         onTap: () {
           final allAudio = _currentFiles.where((f) => f.isAudioFile).toList();
           _addToPlaylist(allAudio);
@@ -815,7 +815,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     return [
       GlassMenuItem(
         title: _isAllSelected ? '取消全选' : '全选',
-        icon: Icon(
+        icon: Icon(fill: 1, 
           _isAllSelected ? Symbols.deselect_rounded : Symbols.select_all_rounded,
           size: 20,
         ),
@@ -826,13 +826,13 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: hasSelection ? '扫描 $selectedCount 项到音乐库' : '扫描当前目录到音乐库',
-        icon: const Icon(Symbols.library_music_rounded, size: 20),
+        icon: const Icon(Symbols.library_music_rounded, fill: 1, size: 20),
         onTap:
             hasSelection ? _addSelectedToLibrary : _scanCurrentFolderToLibrary,
       ),
       GlassMenuItem(
         title: hasSelection ? '添加 $selectedCount 项到播放列表' : '添加全部到播放列表',
-        icon: const Icon(Symbols.playlist_add_rounded, size: 20),
+        icon: const Icon(Symbols.playlist_add_rounded, fill: 1, size: 20),
         onTap: () {
           final files = _getSelectedFiles();
           _addToPlaylist(files);
@@ -843,7 +843,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '退出多选',
-        icon: const Icon(Symbols.close_rounded, size: 20),
+        icon: const Icon(Symbols.close_rounded, fill: 1, size: 20),
         onTap: _exitSelectionMode,
       ),
     ];
@@ -976,7 +976,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 22, color: scheme.primary),
+              Icon(fill: 1, icon, size: 22, color: scheme.primary),
             ],
           ),
         ),
@@ -1201,7 +1201,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         width: iconSize,
         height: iconSize,
         child:
-            Icon(CupertinoIcons.doc, size: 32, color: scheme.onSurfaceVariant),
+            Icon(fill: 1, CupertinoIcons.doc, size: 32, color: scheme.onSurfaceVariant),
       );
     }
   }
@@ -1221,7 +1221,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             ],
           ),
         ),
-        child: Icon(
+        child: Icon(fill: 1, 
           Symbols.music_note_rounded,
           color: scheme.onPrimary.withValues(alpha: 0.85),
           size: size * 0.6,
@@ -1245,7 +1245,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             ],
           ),
         ),
-        child: Icon(
+        child: Icon(fill: 1, 
           CupertinoIcons.folder_fill,
           color: scheme.onPrimary.withValues(alpha: 0.85),
           size: size * 0.6,
@@ -1261,7 +1261,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       quality: GlassQuality.standard,
       triggerBuilder: (context, toggleMenu) => IconButton(
         onPressed: toggleMenu,
-        icon: const Icon(Symbols.more_vert_rounded, size: 20),
+        icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
         iconSize: 20,
         padding: const EdgeInsets.only(left: 4, right: 0, top: 6, bottom: 6),
         constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
@@ -1271,36 +1271,36 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         if (file.isAudioFile)
           GlassMenuItem(
             title: '播放',
-            icon: const Icon(Symbols.play_arrow_rounded, size: 20),
+            icon: const Icon(Symbols.play_arrow_rounded, fill: 1, size: 20),
             onTap: () => _playAudio(file, currentAudioFiles),
           ),
         if (file.isAudioFile)
           GlassMenuItem(
             title: '添加到播放列表',
-            icon: const Icon(Symbols.playlist_add_rounded, size: 20),
+            icon: const Icon(Symbols.playlist_add_rounded, fill: 1, size: 20),
             onTap: () => _addToPlaylist([file]),
           ),
         if (file.isAudioFile)
           GlassMenuItem(
             title: '添加到音乐库',
-            icon: const Icon(Symbols.library_add_rounded, size: 20),
+            icon: const Icon(Symbols.library_add_rounded, fill: 1, size: 20),
             onTap: () => _addAudioToLibrary(file),
           ),
         if (_isImageFile(file.name))
           GlassMenuItem(
             title: '预览图片',
-            icon: const Icon(Symbols.image_rounded, size: 20),
+            icon: const Icon(Symbols.image_rounded, fill: 1, size: 20),
             onTap: () => _previewImage(file),
           ),
         if (file.isDirectory)
           GlassMenuItem(
             title: '扫描到音乐库',
-            icon: const Icon(Symbols.library_music_rounded, size: 20),
+            icon: const Icon(Symbols.library_music_rounded, fill: 1, size: 20),
             onTap: () => _scanFolderToLibrary(file),
           ),
         GlassMenuItem(
           title: '下载',
-          icon: const Icon(Symbols.download_rounded, size: 20),
+          icon: const Icon(Symbols.download_rounded, fill: 1, size: 20),
           onTap: () => _downloadFile(file),
         ),
       ],
@@ -1423,7 +1423,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 80, borderRadius: 8);
     } else {
-      return Icon(CupertinoIcons.doc, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(fill: 1, CupertinoIcons.doc, size: 48, color: scheme.onSurfaceVariant);
     }
   }
 
@@ -1443,7 +1443,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
           borderRadius: BorderRadius.circular(borderRadius),
         ),
         child:
-            Icon(Symbols.image_rounded, size: size * 0.5, color: scheme.onSurfaceVariant),
+            Icon(Symbols.image_rounded, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     final imageUrl = service.getFileUrl(file.path);
@@ -1462,7 +1462,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(borderRadius),
           ),
-          child: Icon(Symbols.broken_image_rounded,
+          child: Icon(Symbols.broken_image_rounded, fill: 1,
               size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
         loadingBuilder: (_, child, loadingProgress) {
@@ -1522,7 +1522,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.xmark),
+                    icon: const Icon(fill: 1, CupertinoIcons.xmark),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],

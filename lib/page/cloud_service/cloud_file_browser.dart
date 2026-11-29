@@ -498,13 +498,13 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   Widget _buildGridFileIcon(webdav.WebDavFile file, bool isOnPlayingPath) {
     final scheme = Theme.of(context).colorScheme;
     if (file.isDirectory) {
-      return Icon(Symbols.folder_rounded, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.folder_rounded, fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (file.isAudioFile) {
-      return Icon(Symbols.audiotrack_rounded, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.audiotrack_rounded, fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 100, borderRadius: 8);
     } else {
-      return Icon(Symbols.insert_drive_file_rounded,
+      return Icon(Symbols.insert_drive_file_rounded, fill: 1,
           size: 48, color: scheme.onSurfaceVariant);
     }
   }
@@ -518,7 +518,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         iconSize: 18,
-        icon: const Icon(Symbols.more_horiz_rounded),
+        icon: const Icon(Symbols.more_horiz_rounded, fill: 1),
         tooltip: '更多',
         itemBuilder: (context) => [
           if (file.isAudioFile)
@@ -693,13 +693,13 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   Widget _buildListFileIcon(webdav.WebDavFile file) {
     final scheme = Theme.of(context).colorScheme;
     if (file.isDirectory) {
-      return Icon(Symbols.folder_rounded, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.folder_rounded, fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (file.isAudioFile) {
-      return Icon(Symbols.audiotrack_rounded, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(Symbols.audiotrack_rounded, fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 48, borderRadius: 8);
     } else {
-      return Icon(Symbols.insert_drive_file_rounded,
+      return Icon(Symbols.insert_drive_file_rounded, fill: 1,
           size: 24, color: scheme.onSurfaceVariant);
     }
   }
@@ -712,7 +712,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
       iconSize: 20,
-      icon: const Icon(Symbols.more_vert_rounded),
+      icon: const Icon(Symbols.more_vert_rounded, fill: 1),
       tooltip: '更多',
       itemBuilder: (context) => [
         if (file.isAudioFile)
@@ -748,7 +748,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           borderRadius: BorderRadius.circular(borderRadius),
         ),
         child:
-            Icon(Symbols.image_rounded, size: size * 0.5, color: scheme.onSurfaceVariant),
+            Icon(Symbols.image_rounded, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     final imageUrl = service.getFileUrl(file.path);
@@ -767,7 +767,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(borderRadius),
           ),
-          child: Icon(Symbols.broken_image_rounded,
+          child: Icon(Symbols.broken_image_rounded, fill: 1,
               size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
         loadingBuilder: (_, child, loadingProgress) {
@@ -838,7 +838,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Symbols.arrow_back_rounded, size: 20),
+            icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20),
             tooltip: _currentPath.isEmpty ? '返回连接列表' : '返回上一级',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -885,7 +885,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Icon(
+                                child: Icon(fill: 1, 
                                   Symbols.chevron_right_rounded,
                                   size: 16,
                                   color: scheme.onSurfaceVariant,
@@ -900,7 +900,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           ),
           // 搜索按钮
           IconButton(
-            icon: Icon(
+            icon: Icon(fill: 1, 
               _isSearching ? Symbols.close_rounded : Symbols.search_rounded,
               size: 20,
             ),
@@ -921,7 +921,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           ),
           // 播放定位按钮
           IconButton(
-            icon: const Icon(Symbols.my_location_rounded, size: 20),
+            icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
             tooltip: '定位播放文件',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -929,7 +929,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           ),
           if (_isSelectionMode)
             IconButton(
-              icon: const Icon(Symbols.close_rounded, size: 20),
+              icon: const Icon(Symbols.close_rounded, fill: 1, size: 20),
               tooltip: '取消选择',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -942,7 +942,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
             ),
           // 三点菜单（整合视图切换、排序、操作）
           PopupMenuButton<String>(
-            icon: const Icon(Symbols.more_vert_rounded, size: 20),
+            icon: const Icon(Symbols.more_vert_rounded, fill: 1, size: 20),
             tooltip: '更多',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -952,7 +952,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'toggle_view',
                 child: ListTile(
-                  leading: Icon(_viewMode == FileViewMode.list
+                  leading: Icon(fill: 1, _viewMode == FileViewMode.list
                       ? Symbols.grid_view_rounded
                       : Symbols.view_list_rounded),
                   title: Text(_viewMode == FileViewMode.list ? '网格视图' : '列表视图'),
@@ -965,7 +965,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(Symbols.sort_by_alpha_rounded,
+                  leading: Icon(Symbols.sort_by_alpha_rounded, fill: 1,
                       color:
                           _sortBy == FileSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -977,7 +977,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(Symbols.sort_rounded,
+                  leading: Icon(Symbols.sort_rounded, fill: 1,
                       color:
                           _sortBy == FileSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -989,7 +989,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_lastModified',
                 child: ListTile(
-                  leading: Icon(Symbols.access_time_rounded,
+                  leading: Icon(Symbols.access_time_rounded, fill: 1,
                       color: _sortBy == FileSortBy.lastModified
                           ? scheme.primary
                           : null),
@@ -1002,7 +1002,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_type',
                 child: ListTile(
-                  leading: Icon(Symbols.category_rounded,
+                  leading: Icon(Symbols.category_rounded, fill: 1,
                       color:
                           _sortBy == FileSortBy.type ? scheme.primary : null),
                   title: const Text('按类型'),
@@ -1016,7 +1016,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               const PopupMenuItem<String>(
                 value: 'scan_to_library',
                 child: ListTile(
-                  leading: Icon(Symbols.library_music_rounded),
+                  leading: Icon(Symbols.library_music_rounded, fill: 1),
                   title: Text('扫描到音乐库'),
                   contentPadding: EdgeInsets.zero,
                   minLeadingWidth: 24,
@@ -1025,7 +1025,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               const PopupMenuItem<String>(
                 value: 'add_to_playlist',
                 child: ListTile(
-                  leading: Icon(Symbols.playlist_add_rounded),
+                  leading: Icon(Symbols.playlist_add_rounded, fill: 1),
                   title: Text('添加到播放列表'),
                   contentPadding: EdgeInsets.zero,
                   minLeadingWidth: 24,
@@ -1035,7 +1035,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
                 const PopupMenuItem<String>(
                   value: 'add_selected_to_library',
                   child: ListTile(
-                    leading: Icon(Symbols.library_add_rounded),
+                    leading: Icon(Symbols.library_add_rounded, fill: 1),
                     title: Text('添加选中到音乐库'),
                     contentPadding: EdgeInsets.zero,
                     minLeadingWidth: 24,
@@ -1051,7 +1051,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   /// 排序方向指示图标
   Widget? _buildSortOrderIcon(FileSortBy sortBy) {
     if (_sortBy != sortBy) return null;
-    return Icon(
+    return Icon(fill: 1, 
       _sortOrder == FileSortOrder.ascending
           ? Symbols.arrow_upward_rounded
           : Symbols.arrow_downward_rounded,
@@ -1155,7 +1155,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
-                  icon: const Icon(Symbols.close_rounded),
+                  icon: const Icon(Symbols.close_rounded, fill: 1),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],

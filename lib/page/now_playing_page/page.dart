@@ -293,7 +293,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
       return IconButton(
         tooltip: "更多",
         onPressed: null,
-        icon: const Icon(Symbols.more_vert_rounded),
+        icon: const Icon(Symbols.more_vert_rounded, fill: 1),
         color: scheme.onSecondaryContainer,
       );
     }
@@ -312,7 +312,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
                   extra: artist,
                 );
               },
-              leadingIcon: const Icon(Symbols.people_rounded),
+              leadingIcon: const Icon(Symbols.people_rounded, fill: 1),
               child: Text(nowPlaying.splitedArtists[i]),
             ),
           ),
@@ -324,14 +324,14 @@ class _NowPlayingMoreAction extends StatelessWidget {
                 AudioLibrary.instance.albumCollection[nowPlaying.album]!;
             context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album);
           },
-          leadingIcon: const Icon(Symbols.album_rounded),
+          leadingIcon: const Icon(Symbols.album_rounded, fill: 1),
           child: Text(nowPlaying.album),
         ),
         MenuItemButton(
           onPressed: () {
             context.push(app_paths.AUDIO_DETAIL_PAGE, extra: nowPlaying);
           },
-          leadingIcon: const Icon(Symbols.info_rounded),
+          leadingIcon: const Icon(Symbols.info_rounded, fill: 1),
           child: const Text("详细信息"),
         ),
         MenuItemButton(
@@ -347,7 +347,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.edit_rounded),
+          leadingIcon: const Icon(Symbols.edit_rounded, fill: 1),
           child: const Text("编辑标签"),
         ),
         MenuItemButton(
@@ -364,7 +364,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.search_rounded),
+          leadingIcon: const Icon(Symbols.search_rounded, fill: 1),
           child: const Text("刮削元数据"),
         ),
       ],
@@ -377,7 +377,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.more_vert_rounded),
+        icon: const Icon(Symbols.more_vert_rounded, fill: 1),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -488,7 +488,7 @@ class _NowPlayingVolDspSliderState extends State<_NowPlayingVolDspSlider> {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.volume_up_rounded),
+        icon: const Icon(Symbols.volume_up_rounded, fill: 1),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -530,7 +530,7 @@ class _NowPlayingPlayModeSwitch extends StatelessWidget {
               playbackService.setPlayMode(PlayMode.forward);
             }
           },
-          icon: Icon(result),
+          icon: Icon(fill: 1, result),
           color: scheme.onSecondaryContainer,
         );
       },
@@ -553,7 +553,7 @@ class _NowPlayingShuffleSwitch extends StatelessWidget {
         onPressed: () {
           playbackService.useShuffle(!shuffle);
         },
-        icon: Icon(shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded),
+        icon: Icon(fill: 1, shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -575,7 +575,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "上一曲",
           onPressed: playbackService.lastAudio,
-          icon: const Icon(Symbols.skip_previous_rounded),
+          icon: const Icon(Symbols.skip_previous_rounded, fill: 1),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
         const SizedBox(width: 16),
@@ -610,7 +610,7 @@ class _NowPlayingMainControls extends StatelessWidget {
             return IconButton(
               tooltip: playerState == PlayerState.playing ? "暂停" : "播放",
               onPressed: onTap,
-              icon: Icon(
+              icon: Icon(fill: 1, 
                 playerState == PlayerState.playing
                     ? Symbols.pause_rounded
                     : Symbols.play_arrow_rounded,
@@ -623,7 +623,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "下一曲",
           onPressed: playbackService.nextAudio,
-          icon: const Icon(Symbols.skip_next_rounded),
+          icon: const Icon(Symbols.skip_next_rounded, fill: 1),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
       ],
@@ -955,7 +955,7 @@ class __NowPlayingInfoState extends State<_NowPlayingInfo> {
         borderRadius: BorderRadius.circular(20.0),
         color: scheme.surfaceContainerHighest,
       ),
-      child: Icon(
+      child: Icon(fill: 1, 
         Symbols.music_note_rounded,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,

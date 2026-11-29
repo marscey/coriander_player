@@ -123,7 +123,7 @@ class _GenreTile extends StatelessWidget {
                         : null,
                     borderRadius: BorderRadius.circular(8.0),
                   ),
-                  child: Icon(
+                  child: Icon(fill: 1, 
                     Symbols.genres_rounded,
                     color: useGlass
                         ? scheme.onPrimary.withValues(alpha: 0.9)

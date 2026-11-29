@@ -321,7 +321,7 @@ class _GlassAppShellState extends State<GlassAppShell> {
                 : scheme.onSurface.withValues(alpha: 0.9);
             return Center(
               child: IconTheme(
-                data: IconThemeData(color: iconColor, size: 28),
+                data: IconThemeData(color: iconColor, size: 28, fill: 1),
                 child: tab.activeIcon ?? tab.icon,
               ),
             );
@@ -399,23 +399,23 @@ const _kTabBranchIndices = [0, 1, 2, 4];
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music_rounded),
-    activeIcon: Icon(Symbols.library_music_rounded),
+    icon: Icon(Symbols.library_music_rounded, fill: 1),
+    activeIcon: Icon(Symbols.library_music_rounded, fill: 1),
   ),
   GlassBottomBarTab(
     label: '歌单',
-    icon: Icon(CupertinoIcons.music_note_list),
-    activeIcon: Icon(CupertinoIcons.music_note_list),
+    icon: Icon(fill: 1, CupertinoIcons.music_note_list),
+    activeIcon: Icon(fill: 1, CupertinoIcons.music_note_list),
   ),
   GlassBottomBarTab(
     label: '类别',
-    icon: Icon(CupertinoIcons.square_grid_2x2),
-    activeIcon: Icon(CupertinoIcons.square_grid_2x2_fill),
+    icon: Icon(fill: 1, CupertinoIcons.square_grid_2x2),
+    activeIcon: Icon(fill: 1, CupertinoIcons.square_grid_2x2_fill),
   ),
   GlassBottomBarTab(
     label: '连接',
-    icon: Icon(CupertinoIcons.cloud),
-    activeIcon: Icon(CupertinoIcons.cloud_fill),
+    icon: Icon(fill: 1, CupertinoIcons.cloud),
+    activeIcon: Icon(fill: 1, CupertinoIcons.cloud_fill),
   ),
 ];
 
@@ -540,7 +540,7 @@ class _PlayBarPill extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(
+      child: Icon(fill: 1, 
         Symbols.music_note_rounded,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
@@ -717,7 +717,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         width: 36,
         height: 50,
         child: Center(
-          child: Icon(
+          child: Icon(fill: 1, 
             icon,
             color: scheme.onSurface.withValues(alpha: 0.6),
             size: 20,
@@ -746,7 +746,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         width: 36,
         height: 50,
         child: Center(
-          child: Icon(
+          child: Icon(fill: 1, 
             widget.isPlaying
                 ? CupertinoIcons.pause_fill
                 : CupertinoIcons.play_arrow_solid,

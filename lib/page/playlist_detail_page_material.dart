@@ -58,7 +58,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
               backgroundColor: WidgetStatePropertyAll(scheme.error),
               foregroundColor: WidgetStatePropertyAll(scheme.onError),
             ),
-            icon: const Icon(Symbols.delete_rounded),
+            icon: const Icon(Symbols.delete_rounded, fill: 1),
           ),
         MultiSelectSelectOrClearAll(
           multiSelectController: multiSelectController,

@@ -23,7 +23,7 @@ class ScraperSettings extends StatelessWidget {
     return SettingsTile(
       description: "刮削设置",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.tune_rounded),
+        icon: const Icon(Symbols.tune_rounded, fill: 1),
         label: const Text("刮削设置"),
         onPressed: () {
           showDialog(
@@ -219,7 +219,7 @@ class _ScraperSettingsDialogState extends State<ScraperSettingsDialog> {
                   Padding(
                     padding: const EdgeInsets.only(left: 4.0),
                     child: GlassButton(
-                      icon: const Icon(Symbols.edit_rounded, size: 18.0),
+                      icon: const Icon(Symbols.edit_rounded, fill: 1, size: 18.0),
                       iconSize: 18.0,
                       width: 36,
                       height: 36,
@@ -273,7 +273,7 @@ class _ScraperSettingsDialogState extends State<ScraperSettingsDialog> {
           // API 地址编辑按钮（仅 MusicBrainz 等有 apiBase 的源）
           if (config.type == 'musicbrainz')
             IconButton(
-              icon: const Icon(Symbols.edit_rounded, size: 18.0),
+              icon: const Icon(Symbols.edit_rounded, fill: 1, size: 18.0),
               tooltip: "修改 API 地址",
               onPressed: () => _editApiBase(config),
             ),

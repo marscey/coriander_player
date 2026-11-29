@@ -295,9 +295,9 @@ class _UniPageState<T> extends State<UniPage<T>> {
       items.addAll(
         widget.sortMethods!.map((sm) => GlassMenuItem(
               title: sm.name,
-              icon: Icon(sm.icon, size: 20),
+              icon: Icon(fill: 1, sm.icon, size: 20),
               trailing: sm.name == currSortMethod?.name
-                  ? const Icon(CupertinoIcons.checkmark_alt, size: 16)
+                  ? const Icon(fill: 1, CupertinoIcons.checkmark_alt, size: 16)
                   : null,
               onTap: () => setSortMethod(sm),
             )),
@@ -312,7 +312,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-        icon: Icon(
+        icon: Icon(fill: 1, 
           currSortOrder == SortOrder.ascending
               ? Symbols.arrow_upward_rounded
               : Symbols.arrow_downward_rounded,
@@ -334,7 +334,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-        icon: Icon(
+        icon: Icon(fill: 1, 
           currContentView == ContentView.list
               ? Symbols.list_rounded
               : Symbols.table_rounded,
@@ -356,7 +356,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: '顺序播放',
-        icon: const Icon(Symbols.repeat_rounded, size: 20),
+        icon: const Icon(Symbols.repeat_rounded, fill: 1, size: 20),
         onTap: () => PlayService.instance.playbackService.play(
           0,
           widget.contentList as List<Audio>,
@@ -364,7 +364,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       ));
       items.add(GlassMenuItem(
         title: '随机播放',
-        icon: const Icon(Symbols.shuffle_rounded, size: 20),
+        icon: const Icon(Symbols.shuffle_rounded, fill: 1, size: 20),
         onTap: () => PlayService.instance.playbackService.shuffleAndPlay(
           widget.contentList as List<Audio>,
         ),
@@ -391,7 +391,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is RemoveFromLibrary) {
         items.add(GlassMenuItem(
           title: '从音乐库移除',
-          icon: const Icon(Symbols.delete_rounded, size: 20),
+          icon: const Icon(Symbols.delete_rounded, fill: 1, size: 20),
           isDestructive: true,
           onTap: () => _showRemoveConfirmDialog(
               context, multiSelectController as MultiSelectController<Audio>),
@@ -402,7 +402,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is BatchScrapeMetadata) {
         items.add(GlassMenuItem(
           title: '批量刮削元数据',
-          icon: const Icon(Symbols.auto_awesome_rounded, size: 20),
+          icon: const Icon(Symbols.auto_awesome_rounded, fill: 1, size: 20),
           onTap: () => _showBatchScrapeDialog(
               context, multiSelectController as MultiSelectController<Audio>),
         ));
@@ -412,7 +412,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is AddAllToPlaylist) {
         items.add(GlassMenuItem(
           title: '添加到歌单',
-          icon: const Icon(Symbols.playlist_add_rounded, size: 20),
+          icon: const Icon(Symbols.playlist_add_rounded, fill: 1, size: 20),
           onTap: () => _showAddToPlaylistDialog(
               context, multiSelectController as MultiSelectController<Audio>),
         ));
@@ -510,7 +510,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
                   child: Row(
                     children: [
-                      Icon(Symbols.auto_awesome_rounded,
+                      Icon(Symbols.auto_awesome_rounded, fill: 1,
                           color: scheme.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
@@ -608,7 +608,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
             child: Row(
               children: [
-                Icon(Symbols.playlist_add_rounded, color: scheme.primary, size: 20),
+                Icon(Symbols.playlist_add_rounded, fill: 1, color: scheme.primary, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -896,7 +896,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
         IconButton(
           tooltip: '设置',
           onPressed: () => context.push(app_paths.SETTINGS_PAGE),
-          icon: const Icon(Symbols.settings_rounded),
+          icon: const Icon(Symbols.settings_rounded, fill: 1),
         ),
       );
     }
@@ -932,7 +932,7 @@ class _GlassPlaylistTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(Symbols.playlist_play_rounded, size: 22, color: scheme.primary),
+              Icon(Symbols.playlist_play_rounded, fill: 1, size: 22, color: scheme.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -946,7 +946,7 @@ class _GlassPlaylistTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(Symbols.chevron_right_rounded,
+              Icon(Symbols.chevron_right_rounded, fill: 1,
                   size: 18, color: scheme.onSurfaceVariant),
             ],
           ),

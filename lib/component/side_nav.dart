@@ -103,7 +103,7 @@ class SideNav extends StatelessWidget {
       children: List.generate(
         destinations.length,
         (i) => NavigationDrawerDestination(
-          icon: Icon(destinations[i].icon),
+          icon: Icon(fill: 1, destinations[i].icon),
           label: Text(destinations[i].label),
         ),
       ),
@@ -122,7 +122,7 @@ class SideNav extends StatelessWidget {
       destinations: List.generate(
         destinations.length,
         (i) => NavigationRailDestination(
-          icon: Icon(destinations[i].icon),
+          icon: Icon(fill: 1, destinations[i].icon),
           label: Text(destinations[i].label),
         ),
       ),
@@ -189,7 +189,7 @@ class MobileBottomNav extends StatelessWidget {
           key: ValueKey('nav-tab-$i'),
           icon: Semantics(
             identifier: _mobileTabIds[i],
-            child: Icon(_mobileDestinations[i].icon),
+            child: Icon(fill: 1, _mobileDestinations[i].icon),
           ),
           label: _mobileDestinations[i].label,
         ),

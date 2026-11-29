@@ -80,7 +80,7 @@ class CacheManagementSettings extends StatelessWidget {
     return SettingsTile(
       description: "缓存管理",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.tune_rounded),
+        icon: const Icon(Symbols.tune_rounded, fill: 1),
         label: const Text("缓存设置"),
         onPressed: () async {
           // 加载缓存信息
@@ -169,7 +169,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
       return GlassDialog(
         titleWidget: Row(
           children: [
-            Icon(Symbols.storage_rounded, color: scheme.primary),
+            Icon(Symbols.storage_rounded, fill: 1, color: scheme.primary),
             const SizedBox(width: 8.0),
             Text(
               "缓存管理",
@@ -201,9 +201,9 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             TabBar(
               controller: _tabController,
               tabs: const [
-                Tab(icon: Icon(Symbols.cloud_rounded, size: 18.0), text: "云音频"),
-                Tab(icon: Icon(Symbols.lyrics_rounded, size: 18.0), text: "歌词"),
-                Tab(icon: Icon(Symbols.image_rounded, size: 18.0), text: "封面"),
+                Tab(icon: Icon(Symbols.cloud_rounded, fill: 1, size: 18.0), text: "云音频"),
+                Tab(icon: Icon(Symbols.lyrics_rounded, fill: 1, size: 18.0), text: "歌词"),
+                Tab(icon: Icon(Symbols.image_rounded, fill: 1, size: 18.0), text: "封面"),
               ],
             ),
             const SizedBox(height: 12.0),
@@ -237,7 +237,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             children: [
               Row(
                 children: [
-                  Icon(Symbols.storage_rounded, color: scheme.primary),
+                  Icon(Symbols.storage_rounded, fill: 1, color: scheme.primary),
                   const SizedBox(width: 8.0),
                   Text(
                     "缓存管理",
@@ -254,9 +254,9 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
               TabBar(
                 controller: _tabController,
                 tabs: const [
-                  Tab(icon: Icon(Symbols.cloud_rounded, size: 18.0), text: "云音频"),
-                  Tab(icon: Icon(Symbols.lyrics_rounded, size: 18.0), text: "歌词"),
-                  Tab(icon: Icon(Symbols.image_rounded, size: 18.0), text: "封面"),
+                  Tab(icon: Icon(Symbols.cloud_rounded, fill: 1, size: 18.0), text: "云音频"),
+                  Tab(icon: Icon(Symbols.lyrics_rounded, fill: 1, size: 18.0), text: "歌词"),
+                  Tab(icon: Icon(Symbols.image_rounded, fill: 1, size: 18.0), text: "封面"),
                 ],
               ),
               const SizedBox(height: 12.0),
@@ -334,7 +334,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                               },
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.delete_rounded, size: 18.0),
+                        icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
                         label: const Text('清空缓存'),
                         onPressed: count == 0 || _clearing
                             ? null
@@ -362,7 +362,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                           onPressed: _clearing ? null : _changeCloudCacheDir,
                         )
                       : OutlinedButton.icon(
-                          icon: const Icon(Symbols.folder_open_rounded, size: 18.0),
+                          icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
                           label: const Text('更改目录'),
                           onPressed: _clearing ? null : _changeCloudCacheDir,
                         ),
@@ -378,7 +378,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                           onPressed: () => _openDirectory(cache.cacheDir),
                         )
                       : OutlinedButton.icon(
-                          icon: const Icon(Symbols.folder_open_rounded, size: 18.0),
+                          icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
                           label: const Text('打开目录'),
                           onPressed: () => _openDirectory(cache.cacheDir),
                         ),
@@ -427,7 +427,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                             },
                     )
                   : OutlinedButton.icon(
-                      icon: const Icon(Symbols.delete_rounded, size: 18.0),
+                      icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
                       label: const Text('清空歌词缓存'),
                       onPressed: count == 0 || _clearing
                           ? null
@@ -452,7 +452,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                         onPressed: () => _openDirectory(dirPath),
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.folder_open_rounded, size: 18.0),
+                        icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
                         label: const Text('打开目录'),
                         onPressed: () => _openDirectory(dirPath),
                       ),
@@ -500,7 +500,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                             },
                     )
                   : OutlinedButton.icon(
-                      icon: const Icon(Symbols.delete_rounded, size: 18.0),
+                      icon: const Icon(Symbols.delete_rounded, fill: 1, size: 18.0),
                       label: const Text('清空封面缓存'),
                       onPressed: count == 0 || _clearing
                           ? null
@@ -525,7 +525,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
                         onPressed: () => _openDirectory(dirPath),
                       )
                     : OutlinedButton.icon(
-                        icon: const Icon(Symbols.folder_open_rounded, size: 18.0),
+                        icon: const Icon(Symbols.folder_open_rounded, fill: 1, size: 18.0),
                         label: const Text('打开目录'),
                         onPressed: () => _openDirectory(dirPath),
                       ),
@@ -567,7 +567,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
             children: [
               Row(
                 children: [
-                  Icon(Symbols.database_rounded, size: 16.0, color: scheme.primary),
+                  Icon(Symbols.database_rounded, fill: 1, size: 16.0, color: scheme.primary),
                   const SizedBox(width: 8.0),
                   Text(
                     '缓存容量上限',
@@ -682,7 +682,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
         children: [
           Row(
             children: [
-              Icon(Symbols.database_rounded, size: 16.0, color: scheme.primary),
+              Icon(Symbols.database_rounded, fill: 1, size: 16.0, color: scheme.primary),
               const SizedBox(width: 8.0),
               Text(
                 '缓存容量上限',
@@ -790,7 +790,7 @@ class _CacheDetailDialogState extends State<_CacheDetailDialog>
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
           children: [
-            Icon(icon, size: 18.0, color: textColor),
+            Icon(fill: 1, icon, size: 18.0, color: textColor),
             const SizedBox(width: 6.0),
             Text(
               label,

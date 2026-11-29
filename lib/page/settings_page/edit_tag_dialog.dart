@@ -161,7 +161,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
         backgroundColor: scheme.surface,
         appBar: AppBar(
           leading: IconButton.filledTonal(
-            icon: const Icon(Symbols.arrow_back_rounded, size: 20.0),
+            icon: const Icon(Symbols.arrow_back_rounded, fill: 1, size: 20.0),
             onPressed: () => Navigator.pop(context, false),
             style: IconButton.styleFrom(
               minimumSize: const Size(40, 40),
@@ -341,7 +341,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
           prefixIcon: icon != null
               ? Padding(
                   padding: const EdgeInsets.only(left: 8.0, right: 4.0),
-                  child: Icon(icon, size: 14.0),
+                  child: Icon(fill: 1, icon, size: 14.0),
                 )
               : null,
           prefixIconConstraints:
@@ -373,7 +373,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                       height: 14.0,
                       child: CircularProgressIndicator(strokeWidth: 2.0),
                     )
-                  : const Icon(Symbols.search_rounded, size: 16.0),
+                  : const Icon(Symbols.search_rounded, fill: 1, size: 16.0),
               label: const Text("在线搜索", style: TextStyle(fontSize: 13)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -420,7 +420,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              Icon(fill: 1, 
                 Symbols.search_rounded,
                 size: 32.0,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
@@ -451,7 +451,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
   Widget _buildHeader(ColorScheme scheme) {
     return Row(
       children: [
-        Icon(Symbols.edit_rounded, color: scheme.primary),
+        Icon(Symbols.edit_rounded, fill: 1, color: scheme.primary),
         const SizedBox(width: 8.0),
         Text(
           widget.autoSearch ? "刮削元数据" : "编辑标签",
@@ -513,7 +513,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                     child: CircularProgressIndicator(
                         strokeWidth: 2.0, color: Colors.white),
                   )
-                : const Icon(Symbols.search_rounded, size: 18.0),
+                : const Icon(Symbols.search_rounded, fill: 1, size: 18.0),
             label: const Text("在线搜索"),
           ),
           if (_searchError != null)
@@ -598,7 +598,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
+          Icon(fill: 1, 
             Symbols.album_rounded,
             size: 32.0,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -655,7 +655,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
       style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: icon != null ? Icon(icon, size: 18.0) : null,
+        prefixIcon: icon != null ? Icon(fill: 1, icon, size: 18.0) : null,
         labelStyle: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
         border: const OutlineInputBorder(),
         isDense: true,
@@ -720,7 +720,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
             if (isSelected)
               Padding(
                 padding: const EdgeInsets.only(left: 4.0),
-                child: Icon(Symbols.check_circle_rounded,
+                child: Icon(Symbols.check_circle_rounded, fill: 1,
                     color: scheme.primary, size: 16.0),
               ),
           ],
@@ -748,7 +748,7 @@ class _EditTagDialogState extends State<EditTagDialog> {
                   child: CircularProgressIndicator(
                       strokeWidth: 2.0, color: Colors.white),
                 )
-              : const Icon(Symbols.save_rounded, size: 18.0),
+              : const Icon(Symbols.save_rounded, fill: 1, size: 18.0),
           label: const Text("应用并保存"),
         ),
       ],

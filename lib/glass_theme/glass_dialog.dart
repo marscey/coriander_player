@@ -93,7 +93,7 @@ class GlassDialog extends StatelessWidget {
                           ),
                           if (showCloseButton)
                             GlassButton(
-                              icon: const Icon(CupertinoIcons.xmark, size: 18),
+                              icon: const Icon(fill: 1, CupertinoIcons.xmark, size: 18),
                               iconSize: 18,
                               width: 36,
                               height: 36,
@@ -167,7 +167,7 @@ class GlassDialogButton extends StatelessWidget {
           child: AppSpinner(strokeWidth: 2, color: textColor),
         )
       else if (icon != null)
-        Icon(icon, size: 18, color: textColor),
+        Icon(fill: 1, icon, size: 18, color: textColor),
       if (isLoading || icon != null) const SizedBox(width: 6),
       Text(
         label,

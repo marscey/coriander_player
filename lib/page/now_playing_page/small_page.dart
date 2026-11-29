@@ -70,7 +70,7 @@ class _NowPlayingMobileTopBar extends StatelessWidget {
                     Navigator.of(context).pop();
                   }
                 },
-                icon: Icon(
+                icon: Icon(fill: 1, 
                   Symbols.keyboard_arrow_down_rounded,
                   color: scheme.onSecondaryContainer,
                 ),
@@ -130,7 +130,7 @@ class _NowPlayingMobileViewSwitchButton extends StatelessWidget {
 
         return IconButton(
           tooltip: tooltip,
-          icon: Icon(icon, color: scheme.onSecondaryContainer),
+          icon: Icon(fill: 1, icon, color: scheme.onSecondaryContainer),
           onPressed: () {
             NOW_PLAYING_VIEW_MODE.value = nextMode;
             AppPreference.instance.nowPlayingPagePref.nowPlayingViewMode =

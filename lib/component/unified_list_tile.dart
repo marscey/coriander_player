@@ -105,7 +105,7 @@ class UnifiedListTile extends StatelessWidget {
                           : null,
                       borderRadius: BorderRadius.circular(12.0),
                     ),
-                    child: Icon(icon,
+                    child: Icon(fill: 1, icon,
                         color: useGlass ? glassIconFg : fgColor, size: 28),
                   ),
                 ),
@@ -149,7 +149,7 @@ class UnifiedListTile extends StatelessWidget {
                 ),
                 // 右侧
                 trailing ??
-                    Icon(
+                    Icon(fill: 1, 
                       Symbols.chevron_right_rounded,
                       color: scheme.onSurfaceVariant,
                     ),

@@ -102,7 +102,7 @@ class _LyricAlignSwitchBtn extends StatelessWidget {
       onPressed: lyricViewController.switchLyricTextAlign,
       tooltip: "切换歌词对齐方向",
       color: scheme.onSecondaryContainer,
-      icon: Icon(switch (lyricViewController.lyricTextAlign) {
+      icon: Icon(fill: 1, switch (lyricViewController.lyricTextAlign) {
         LyricTextAlign.left => Symbols.format_align_left_rounded,
         LyricTextAlign.center => Symbols.format_align_center_rounded,
         LyricTextAlign.right => Symbols.format_align_right_rounded,
@@ -123,7 +123,7 @@ class _IncreaseFontSizeBtn extends StatelessWidget {
       onPressed: lyricViewController.increaseFontSize,
       tooltip: "增大歌词字体",
       color: scheme.onSecondaryContainer,
-      icon: const Icon(Symbols.text_increase_rounded),
+      icon: const Icon(Symbols.text_increase_rounded, fill: 1),
     );
   }
 }
@@ -140,7 +140,7 @@ class _DecreaseFontSizeBtn extends StatelessWidget {
       onPressed: lyricViewController.decreaseFontSize,
       tooltip: "减小歌词字体",
       color: scheme.onSecondaryContainer,
-      icon: const Icon(Symbols.text_decrease_rounded),
+      icon: const Icon(Symbols.text_decrease_rounded, fill: 1),
     );
   }
 }
@@ -171,7 +171,7 @@ class _LyricOffsetBtn extends StatelessWidget {
           icon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Symbols.timer_rounded, size: 18),
+              Icon(Symbols.timer_rounded, fill: 1, size: 18),
               if (currentOffset != 0) ...[
                 const SizedBox(width: 4),
                 Text(

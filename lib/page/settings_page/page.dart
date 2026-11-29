@@ -317,7 +317,7 @@ class DebugLogTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Icon(Symbols.bug_report_rounded,
+            Icon(Symbols.bug_report_rounded, fill: 1,
                 size: 20,
                 color: Theme.of(context)
                     .colorScheme

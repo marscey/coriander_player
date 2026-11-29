@@ -551,7 +551,7 @@ class AppCheckbox extends StatelessWidget {
                   ),
                 ),
                 child: value
-                    ? Icon(Symbols.check_rounded, size: size * 0.7, color: scheme.surface)
+                    ? Icon(Symbols.check_rounded, fill: 1, size: size * 0.7, color: scheme.surface)
                     : null,
               ),
             ),

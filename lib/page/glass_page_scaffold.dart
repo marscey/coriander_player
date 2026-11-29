@@ -134,7 +134,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     if (widget.showSettingsButton && !widget.isSelectionMode) {
       allMenuItems.add(GlassMenuItem(
         title: '设置',
-        icon: const Icon(Symbols.settings_rounded, size: 20),
+        icon: const Icon(Symbols.settings_rounded, fill: 1, size: 20),
         onTap: () => context.push(app_paths.SETTINGS_PAGE),
       ));
       if (widget.menuItems.isNotEmpty) {
@@ -224,7 +224,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     final Widget? leadingButton;
     if (widget.isSelectionMode) {
       leadingButton = GlassButton(
-        icon: const Icon(Symbols.close_rounded, size: 20),
+        icon: const Icon(Symbols.close_rounded, fill: 1, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -235,7 +235,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
       );
     } else if (widget.showCloseButton) {
       leadingButton = GlassButton(
-        icon: const Icon(CupertinoIcons.xmark, size: 20),
+        icon: const Icon(fill: 1, CupertinoIcons.xmark, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -247,7 +247,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
       );
     } else if (widget.showBackButton && canPop) {
       leadingButton = GlassButton(
-        icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
+        icon: const Icon(Symbols.arrow_back_ios_new_rounded, fill: 1, size: 18),
         iconSize: 18,
         width: 44,
         height: 44,
@@ -268,7 +268,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
             quality: navButtonQuality,
             triggerBuilder: (context, toggleMenu) => GlassButton(
               onTap: toggleMenu,
-              icon: const Icon(Symbols.more_horiz_rounded, size: 22),
+              icon: const Icon(Symbols.more_horiz_rounded, fill: 1, size: 22),
               iconSize: 22,
               width: 44,
               height: 44,
@@ -372,7 +372,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                Icon(fill: 1, 
                   isAll ? Symbols.deselect_rounded : Symbols.select_all_rounded,
                   size: 16,
                   color: scheme.primary,

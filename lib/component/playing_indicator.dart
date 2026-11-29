@@ -299,7 +299,7 @@ class LocatePlayingButton extends StatelessWidget {
     if (!hasPlayingAudio) return const SizedBox.shrink();
 
     return IconButton(
-      icon: const Icon(Symbols.my_location_rounded, size: 20),
+      icon: const Icon(Symbols.my_location_rounded, fill: 1, size: 20),
       tooltip: "定位播放文件",
       onPressed: onLocate,
     );

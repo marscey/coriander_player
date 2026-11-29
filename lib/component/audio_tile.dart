@@ -151,7 +151,7 @@ class _AudioTileState extends State<AudioTile> {
                 MenuItemButton(
                   onPressed: () => context.push(app_paths.ARTIST_DETAIL_PAGE,
                       extra: e.value),
-                  leadingIcon: const Icon(Symbols.artist_rounded),
+                  leadingIcon: const Icon(Symbols.artist_rounded, fill: 1),
                   child: Text(e.key),
                 ),
             ],
@@ -163,7 +163,7 @@ class _AudioTileState extends State<AudioTile> {
           MenuItemButton(
             onPressed: () =>
                 context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album),
-            leadingIcon: const Icon(Symbols.album_rounded),
+            leadingIcon: const Icon(Symbols.album_rounded, fill: 1),
             child: Text(audio.album),
           ),
 
@@ -172,7 +172,7 @@ class _AudioTileState extends State<AudioTile> {
           onPressed: () {
             PlayService.instance.playbackService.addToNext(audio);
           },
-          leadingIcon: const Icon(Symbols.plus_one_rounded),
+          leadingIcon: const Icon(Symbols.plus_one_rounded, fill: 1),
           child: const Text("下一首播放"),
         ),
 
@@ -183,7 +183,7 @@ class _AudioTileState extends State<AudioTile> {
               widget.multiSelectController!.useMultiSelectView(true);
               widget.multiSelectController!.select(audio);
             },
-            leadingIcon: const Icon(Symbols.select_rounded),
+            leadingIcon: const Icon(Symbols.select_rounded, fill: 1),
             child: const Text("多选"),
           ),
 
@@ -208,7 +208,7 @@ class _AudioTileState extends State<AudioTile> {
                     "成功将「${audio.title}」添加到歌单「${target.name}」",
                   );
                 },
-                leadingIcon: const Icon(Symbols.queue_music_rounded),
+                leadingIcon: const Icon(Symbols.queue_music_rounded, fill: 1),
                 child: Text(PlaylistManager.instance.allPlaylists[i].name),
               ),
             ),
@@ -228,7 +228,7 @@ class _AudioTileState extends State<AudioTile> {
             PlaylistManager.instance.addAudioToPlaylist(favorites, audio);
             showTextOnSnackBar("成功将「${audio.title}」添加到「我的最爱\"");
           },
-          leadingIcon: const Icon(Symbols.favorite_rounded),
+          leadingIcon: const Icon(Symbols.favorite_rounded, fill: 1),
           child: const Text("添加到我的最爱"),
         ),
 
@@ -237,7 +237,7 @@ class _AudioTileState extends State<AudioTile> {
           onPressed: () {
             context.push(app_paths.AUDIO_DETAIL_PAGE, extra: audio);
           },
-          leadingIcon: const Icon(Symbols.info_rounded),
+          leadingIcon: const Icon(Symbols.info_rounded, fill: 1),
           child: const Text("详细信息"),
         ),
 
@@ -257,7 +257,7 @@ class _AudioTileState extends State<AudioTile> {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.edit_rounded),
+          leadingIcon: const Icon(Symbols.edit_rounded, fill: 1),
           child: const Text("编辑标签"),
         ),
 
@@ -277,7 +277,7 @@ class _AudioTileState extends State<AudioTile> {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.search_rounded),
+          leadingIcon: const Icon(Symbols.search_rounded, fill: 1),
           child: const Text("刮削元数据"),
         ),
 
@@ -309,7 +309,7 @@ class _AudioTileState extends State<AudioTile> {
               ),
             );
           },
-          leadingIcon: Icon(Symbols.delete_rounded, color: scheme.error),
+          leadingIcon: Icon(Symbols.delete_rounded, fill: 1, color: scheme.error),
           child: Text('从音乐库移除', style: TextStyle(color: scheme.error)),
         ),
       ],
@@ -329,7 +329,7 @@ class _AudioTileState extends State<AudioTile> {
                 ],
               ),
             ),
-            child: Icon(
+            child: Icon(fill: 1, 
               Symbols.music_note_rounded,
               color: scheme.onSurface.withValues(alpha: 0.7),
               size: 24,
@@ -531,7 +531,7 @@ class _AudioTileState extends State<AudioTile> {
                             if (audio.isCloudAudio)
                               Padding(
                                 padding: const EdgeInsets.only(left: 4.0),
-                                child: Icon(
+                                child: Icon(fill: 1, 
                                   Symbols.cloud_rounded,
                                   size: 14,
                                   color: scheme.outline,
@@ -773,7 +773,7 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(Symbols.music_note_rounded, color: scheme.primary, size: 20),
+                  Icon(Symbols.music_note_rounded, fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -818,7 +818,7 @@ class _AudioTileState extends State<AudioTile> {
                             horizontal: 20, vertical: 14),
                         child: Row(
                           children: [
-                            Icon(entry.icon, size: 22, color: color),
+                            Icon(fill: 1, entry.icon, size: 22, color: color),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Text(
@@ -876,7 +876,7 @@ class _AudioTileState extends State<AudioTile> {
                   itemBuilder: (ctx, i) {
                     final entry = items[i];
                     return ListTile(
-                      leading: Icon(entry.icon,
+                      leading: Icon(fill: 1, entry.icon,
                           color: entry.isDestructive ? scheme.error : null),
                       title: Text(
                         entry.title,
@@ -1007,7 +1007,7 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(Symbols.playlist_add_rounded, color: scheme.primary, size: 20),
+                  Icon(Symbols.playlist_add_rounded, fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1082,11 +1082,11 @@ class _AudioTileState extends State<AudioTile> {
                     final alreadyAdded =
                         playlist.audios.containsKey(audio.path);
                     return ListTile(
-                      leading: Icon(Symbols.queue_music_rounded,
+                      leading: Icon(Symbols.queue_music_rounded, fill: 1,
                           color: alreadyAdded ? scheme.outline : null),
                       title: Text(playlist.name),
                       trailing: alreadyAdded
-                          ? const Icon(Symbols.check_rounded, size: 20)
+                          ? const Icon(Symbols.check_rounded, fill: 1, size: 20)
                           : null,
                       onTap: () {
                         Navigator.pop(ctx);
@@ -1146,7 +1146,7 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(Symbols.queue_music_rounded, size: 22, color: iconColor),
+              Icon(Symbols.queue_music_rounded, fill: 1, size: 22, color: iconColor),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -1161,9 +1161,9 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
                 ),
               ),
               if (alreadyAdded)
-                Icon(Symbols.check_rounded, size: 18, color: scheme.outline)
+                Icon(Symbols.check_rounded, fill: 1, size: 18, color: scheme.outline)
               else
-                Icon(Symbols.chevron_right_rounded,
+                Icon(Symbols.chevron_right_rounded, fill: 1,
                     size: 18, color: scheme.onSurfaceVariant),
             ],
           ),

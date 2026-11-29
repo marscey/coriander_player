@@ -247,7 +247,7 @@ class _FolderSelectorViewState extends State<FolderSelectorView> {
                   });
                 },
                 color: scheme.error,
-                icon: const Icon(Symbols.delete_rounded),
+                icon: const Icon(Symbols.delete_rounded, fill: 1),
               ),
             ),
           ),
@@ -345,7 +345,7 @@ class __WindowControllsState extends State<_WindowControlls>
         IconButton(
           tooltip: "最小化",
           onPressed: windowManager.minimize,
-          icon: const Icon(Symbols.remove_rounded),
+          icon: const Icon(Symbols.remove_rounded, fill: 1),
         ),
         FutureBuilder(
           future: windowManager.isMaximized(),
@@ -356,7 +356,7 @@ class __WindowControllsState extends State<_WindowControlls>
               onPressed: isMaximized
                   ? windowManager.unmaximize
                   : windowManager.maximize,
-              icon: Icon(
+              icon: Icon(fill: 1, 
                 isMaximized ? Symbols.fullscreen_exit_rounded : Symbols.fullscreen_rounded,
               ),
             );
@@ -380,7 +380,7 @@ class __WindowControllsState extends State<_WindowControlls>
             await windowManager.close();
             exit(0);
           },
-          icon: const Icon(Symbols.close_rounded),
+          icon: const Icon(Symbols.close_rounded, fill: 1),
         ),
       ],
     );
