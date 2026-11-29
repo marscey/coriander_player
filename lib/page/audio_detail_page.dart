@@ -6,6 +6,7 @@ import 'package:coriander_player/src/rust/api/utils.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
+import 'package:coriander_player/cloud_service/cloud_path_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
@@ -247,7 +248,7 @@ class AudioDetailPage extends StatelessWidget {
                             },
                             child: Text(_getShowInExplorerLabel()),
                           ),
-                        Text(audio.path, style: styleContent),
+                        Text(describeAudioPath(audio), style: styleContent),
                       ],
                     ),
                   ),

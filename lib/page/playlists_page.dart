@@ -3,6 +3,7 @@ import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/glass_theme/glass_dialog.dart';
+import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/library/playlist.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
@@ -86,6 +87,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   void newPlaylist(BuildContext context) async {
     final name = await showDialog<String>(
       context: context,
+      barrierColor: glassDialogBarrierColor(),
       builder: (context) => const _NewPlaylistDialog(),
     );
     if (name == null) return;
@@ -98,6 +100,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   ) async {
     final name = await showDialog<String>(
       context: context,
+      barrierColor: glassDialogBarrierColor(),
       builder: (context) =>
           _EditPlaylistDialog(initialName: playlist.name),
     );
@@ -111,6 +114,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     final useGlass = AppPreference.instance.glassActive;
     final confirmed = await showDialog<bool>(
       context: context,
+      barrierColor: glassDialogBarrierColor(),
       builder: (ctx) {
         final message =
             '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
@@ -126,7 +130,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
               ),
               GlassDialogButton(
                 label: '删除',
-                primary: true,
+                destructive: true,
                 onTap: () => Navigator.pop(ctx, true),
               ),
             ],
@@ -482,37 +486,38 @@ class _GlassPlaylistTile extends StatelessWidget {
               ),
             ),
             if (!item.isBuiltIn)
-              PopupMenuButton<String>(
-                padding: EdgeInsets.zero,
-                icon: Icon(CupertinoIcons.ellipsis_vertical,
-                    size: 20, color: scheme.onSurfaceVariant),
-                itemBuilder: (menuContext) => [
-                  PopupMenuItem<String>(
-                    value: 'edit',
-                    child: ListTile(
-                      leading: const Icon(CupertinoIcons.pencil_circle_fill,
-                          size: 22),
-                      title: const Text('编辑'),
-                    ),
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: GlassMenu(
+                menuWidth: 220,
+                quality: navButtonQuality,
+                triggerBuilder: (context, toggleMenu) => GlassButton(
+                  onTap: toggleMenu,
+                  icon: Icon(CupertinoIcons.ellipsis_vertical,
+                      fill: 1, size: 20, color: scheme.onSurfaceVariant),
+                  iconSize: 20,
+                  width: 36,
+                  height: 36,
+                  useOwnLayer: true,
+                ),
+                items: [
+                  GlassMenuItem(
+                    title: '编辑',
+                    icon: const Icon(CupertinoIcons.pencil_circle_fill,
+                        fill: 1, size: 20),
+                    onTap: onEdit,
                   ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: ListTile(
-                      leading: const Icon(CupertinoIcons.trash_fill,
-                          size: 22, color: Colors.red),
-                      title: const Text('删除',
-                          style: TextStyle(color: Colors.red)),
-                    ),
+                  GlassMenuItem(
+                    title: '删除',
+                    icon: const Icon(CupertinoIcons.trash_fill,
+                        fill: 1, size: 20),
+                    isDestructive: true,
+                    onTap: onDelete,
                   ),
                 ],
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    onEdit();
-                  } else if (value == 'delete') {
-                    onDelete();
-                  }
-                },
               ),
+            ),
           ],
         ),
       ),

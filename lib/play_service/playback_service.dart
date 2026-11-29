@@ -175,8 +175,14 @@ class PlaybackService extends ChangeNotifier {
     try {
       AudioSession.instance.then((session) {
         _interruptionSub = session.interruptionEventStream.listen((event) {
-          LOGGER.i("[interruption] audio interruption begin=${event.begin}");
+          LOGGER.i(
+              "[interruption] audio interruption begin=${event.begin}, type=${event.type}");
           if (event.begin) {
+            // duck 型（如短暂外部提示音）只需由系统压低音量，不要暂停本地播放。
+            if (event.type == AudioInterruptionType.duck) {
+              LOGGER.i("[interruption] duck, keep playing");
+              return;
+            }
             if (playerState == PlayerState.playing) {
               _interrupted = true;
               pause();
@@ -291,6 +297,7 @@ class PlaybackService extends ChangeNotifier {
 
   void setVolumeDsp(double volume) {
     try {
+      LOGGER.i("[volume] setVolumeDsp=$volume, state=$playerState");
       _player.setVolume(volume);
       _pref.volumeDsp = volume;
     } catch (e) {

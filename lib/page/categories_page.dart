@@ -17,8 +17,6 @@ class CategoriesPage extends StatelessWidget {
     final albumCount = AudioLibrary.instance.albumCollection.length;
     // 流派数量直接读音乐库源数据：GenreService 缓存可能在音乐库重建后未及时刷新
     final genreCount = AudioLibrary.instance.genreCollection.length;
-    final totalCount = artistCount + albumCount + genreCount;
-    final subtitle = totalCount > 0 ? "$totalCount 个分类项" : null;
 
     final tileList = [
       UnifiedListTile(
@@ -40,6 +38,9 @@ class CategoriesPage extends StatelessWidget {
         onTap: () => context.push(app_paths.GENRES_PAGE),
       ),
     ];
+
+    // 副标题只统计类别本身（艺术家/专辑/流派三个列表项），不聚合各分类下的条目数
+    final subtitle = "${tileList.length} 个类别";
 
     final useGlass = AppPreference.instance.glassActive;
 

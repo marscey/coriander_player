@@ -1,8 +1,15 @@
 import 'package:flutter/cupertino.dart';
+import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'glass_presets.dart';
+
+/// Glass 弹窗遮罩：玻璃是透出身后画面的，遮罩压太黑面板就会发灰发闷。
+/// Glass 模式只压 12%，与底部表单保持一致；非 Glass 模式返回 null 走默认遮罩。
+Color? glassDialogBarrierColor() => AppPreference.instance.glassActive
+    ? Colors.black.withValues(alpha: 0.12)
+    : null;
 
 /// Glass 风格弹窗容器
 ///
@@ -146,6 +153,7 @@ class GlassDialogButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.primary = false,
+    this.destructive = false,
     this.icon,
     this.isLoading = false,
   });
@@ -153,6 +161,7 @@ class GlassDialogButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool primary;
+  final bool destructive;
   final IconData? icon;
   final bool isLoading;
 
@@ -160,9 +169,12 @@ class GlassDialogButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDisabled = onTap == null;
+    final Color baseColor = destructive
+        ? scheme.error
+        : (primary ? Colors.white : scheme.onSurface);
     final textColor = isDisabled
         ? scheme.onSurface.withValues(alpha: 0.4)
-        : (primary ? scheme.onPrimary : scheme.onSurface);
+        : baseColor;
 
     final children = <Widget>[
       if (isLoading)
@@ -178,7 +190,9 @@ class GlassDialogButton extends StatelessWidget {
         label,
         style: TextStyle(
           color: textColor,
-          fontWeight: primary ? FontWeight.w600 : FontWeight.normal,
+          fontWeight: (primary || destructive)
+              ? FontWeight.w600
+              : FontWeight.normal,
         ),
       ),
     ];
@@ -186,6 +200,12 @@ class GlassDialogButton extends StatelessWidget {
     return GlassButton.custom(
       onTap: onTap ?? () {},
       enabled: !isDisabled,
+      style: (primary || destructive)
+          ? GlassButtonStyle.prominent
+          : GlassButtonStyle.filled,
+      glowColor: destructive
+          ? scheme.error.withValues(alpha: 0.25)
+          : (primary ? scheme.primary.withValues(alpha: 0.2) : null),
       shape: const LiquidRoundedSuperellipse(borderRadius: 12),
       height: 40,
       useOwnLayer: true,

@@ -61,6 +61,7 @@ class MacosMediaControlService extends BaseAudioHandler
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!PlatformHelper.isIOS && !PlatformHelper.isMacOS) return;
+    LOGGER.i("[MediaControl] lifecycle state=$state");
     if (state == AppLifecycleState.resumed) {
       _ensureNowPlayingInfo();
     }
@@ -68,7 +69,8 @@ class MacosMediaControlService extends BaseAudioHandler
 
   void _ensureNowPlayingInfo() {
     if (_currentAudio == null) return;
-    ensureAudioSessionActive();
+    // 回前台只重新激活会话，不重复 configure，避免音频单元重建导致音量短暂回落。
+    ensureAudioSessionActive(reconfigure: false);
     _updateMediaItem(lyricText: _lastLyricText);
   }
 
@@ -349,14 +351,19 @@ class MacosMediaControlService extends BaseAudioHandler
     playbackState.add(state);
   }
 
-  static Future<void> ensureAudioSessionActive() async {
+  static Future<void> ensureAudioSessionActive({bool reconfigure = true}) async {
     if (!PlatformHelper.isIOS && !PlatformHelper.isMacOS) return;
 
     try {
       final session = await AudioSession.instance;
-      await session.configure(const AudioSessionConfiguration.music());
+      // 仅在初始化等少数场景重设 category；App 从后台回到前台时重复 configure
+      // 会让 AVAudioSession 重新初始化音频单元，播放瞬间出现音量回落。
+      if (reconfigure) {
+        await session.configure(const AudioSessionConfiguration.music());
+      }
       await session.setActive(true);
-      LOGGER.i("[MediaControl] AudioSession ensured active");
+      LOGGER.i(
+          "[MediaControl] AudioSession ensured active (reconfigure=$reconfigure)");
     } catch (e) {
       LOGGER.e("[MediaControl] Failed to ensure AudioSession active: $e");
     }
