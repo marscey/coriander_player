@@ -19,7 +19,7 @@ class ArtistSeparatorEditor extends StatelessWidget {
     return SettingsTile(
       description: "自定义艺术家分隔符",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.edit),
+        icon: const Icon(Symbols.edit_rounded),
         label: const Text("管理艺术家分隔符"),
         onPressed: () {
           showDialog(
@@ -63,7 +63,7 @@ class __ArtistSeparatorEditDialogState
             children: [
               Expanded(child: Text(item)),
               GlassButton(
-                icon: const Icon(Symbols.remove, size: 18),
+                icon: const Icon(Symbols.remove_rounded, size: 18),
                 iconSize: 18,
                 width: 36,
                 height: 36,
@@ -89,7 +89,7 @@ class __ArtistSeparatorEditDialogState
             children.remove(item);
           });
         },
-        icon: const Icon(Symbols.remove),
+        icon: const Icon(Symbols.remove_rounded),
       ),
     );
   }
@@ -128,7 +128,7 @@ class __ArtistSeparatorEditDialogState
               ),
               const SizedBox(width: 8.0),
               GlassButton(
-                icon: const Icon(Symbols.done, size: 18),
+                icon: const Icon(Symbols.done_rounded, size: 18),
                 iconSize: 18,
                 width: 36,
                 height: 36,
@@ -149,7 +149,7 @@ class __ArtistSeparatorEditDialogState
           decoration: InputDecoration(
             suffixIcon: IconButton(
               onPressed: _addArtistSeparator,
-              icon: const Icon(Symbols.done),
+              icon: const Icon(Symbols.done_rounded),
             ),
           ),
           onSubmitted: (value) {
@@ -273,7 +273,7 @@ class __ArtistSeparatorEditDialogState
                               decoration: InputDecoration(
                                 suffixIcon: IconButton(
                                   onPressed: _addArtistSeparator,
-                                  icon: const Icon(Symbols.done),
+                                  icon: const Icon(Symbols.done_rounded),
                                 ),
                               ),
                               onSubmitted: (value) {

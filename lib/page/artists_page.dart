@@ -29,7 +29,7 @@ class ArtistsPage extends StatelessWidget {
           enableContentViewSwitch: true,
           sortMethods: [
             SortMethodDesc(
-              icon: Symbols.title,
+              icon: Symbols.title_rounded,
               name: "名称",
               method: (list, order) {
                 switch (order) {
@@ -43,7 +43,7 @@ class ArtistsPage extends StatelessWidget {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.music_note,
+              icon: Symbols.music_note_rounded,
               name: "作品数量",
               method: (list, order) {
                 switch (order) {

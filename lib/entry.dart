@@ -197,6 +197,8 @@ class Entry extends StatelessWidget {
       applyElevationOverlayColor: isDark,
       useMaterial3: true,
       dialogTheme: DialogThemeData(backgroundColor: colorScheme.surface),
+      // 全站图标统一为实心圆润风格：Rounded 变体 + fill 填充
+      iconTheme: const IconThemeData(fill: 1),
     );
   }
 

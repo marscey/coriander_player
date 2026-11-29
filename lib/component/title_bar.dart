@@ -196,7 +196,7 @@ class _TitleBarSearchBtn extends StatelessWidget {
     return IconButton(
       tooltip: "搜索",
       onPressed: () => context.go(app_paths.SEARCH_PAGE),
-      icon: const Icon(Symbols.search),
+      icon: const Icon(Symbols.search_rounded),
     );
   }
 }
@@ -209,7 +209,7 @@ class _OpenDrawerBtn extends StatelessWidget {
     return IconButton(
       tooltip: "打开导航栏",
       onPressed: Scaffold.of(context).openDrawer,
-      icon: const Icon(Symbols.side_navigation),
+      icon: const Icon(Symbols.side_navigation_rounded),
     );
   }
 }
@@ -227,7 +227,7 @@ class _ToggleSideNavBtn extends StatelessWidget {
           tooltip: expanded ? "收起导航栏" : "展开导航栏",
           onPressed: SideNavController.instance.toggle,
           icon: Icon(
-            expanded ? Symbols.side_navigation : Symbols.menu,
+            expanded ? Symbols.side_navigation_rounded : Symbols.menu_rounded,
           ),
         );
       },
@@ -247,7 +247,7 @@ class NavBackBtn extends StatelessWidget {
           context.pop();
         }
       },
-      icon: const Icon(Symbols.navigate_before),
+      icon: const Icon(Symbols.navigate_before_rounded),
     );
   }
 }
@@ -379,19 +379,19 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
           tooltip: _isFullScreen ? "退出全屏" : "全屏",
           onPressed: _isProcessing ? null : _toggleFullScreen,
           icon: Icon(
-            _isFullScreen ? Symbols.close_fullscreen : Symbols.open_in_full,
+            _isFullScreen ? Symbols.close_fullscreen_rounded : Symbols.open_in_full_rounded,
           ),
         ),
         IconButton(
           tooltip: "最小化",
           onPressed: windowManager.minimize,
-          icon: const Icon(Symbols.remove),
+          icon: const Icon(Symbols.remove_rounded),
         ),
         IconButton(
           tooltip: _isFullScreen ? "全屏模式下不可用" : (_isMaximized ? "还原" : "最大化"),
           onPressed: _isFullScreen || _isProcessing ? null : _toggleMaximized,
           icon: Icon(
-            _isMaximized ? Symbols.fullscreen_exit : Symbols.fullscreen,
+            _isMaximized ? Symbols.fullscreen_exit_rounded : Symbols.fullscreen_rounded,
           ),
         ),
         IconButton(
@@ -425,7 +425,7 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
               exit(0);
             }
           },
-          icon: const Icon(Symbols.close),
+          icon: const Icon(Symbols.close_rounded),
         ),
       ],
     );

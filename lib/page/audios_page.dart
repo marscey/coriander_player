@@ -80,7 +80,7 @@ class _AudiosPageState extends State<AudiosPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Symbols.library_music,
+                Icon(Symbols.library_music_rounded,
                     size: 64, color: Theme.of(context).colorScheme.outline),
                 const SizedBox(height: 16),
                 Text('音乐库为空',
@@ -121,7 +121,7 @@ class _AudiosPageState extends State<AudiosPage> {
             if (_hasPlayingAudioInLibrary) ...[
               GlassMenuItem(
                 title: '定位播放文件',
-                icon: const Icon(Icons.my_location, size: 20),
+                icon: const Icon(Symbols.my_location_rounded, size: 20),
                 onTap: () {
                   final nowPlaying =
                       PlayService.instance.playbackService.nowPlaying;

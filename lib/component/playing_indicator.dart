@@ -1,6 +1,7 @@
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -298,7 +299,7 @@ class LocatePlayingButton extends StatelessWidget {
     if (!hasPlayingAudio) return const SizedBox.shrink();
 
     return IconButton(
-      icon: const Icon(Icons.my_location, size: 20),
+      icon: const Icon(Symbols.my_location_rounded, size: 20),
       tooltip: "定位播放文件",
       onPressed: onLocate,
     );

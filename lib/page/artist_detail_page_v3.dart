@@ -33,7 +33,7 @@ const double _kSpacing = 8.0; // Tab 间距
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music),
+    icon: Icon(Symbols.library_music_rounded),
     activeIcon: Icon(Symbols.library_music_rounded),
   ),
   GlassBottomBarTab(
@@ -308,7 +308,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         buttonSettings: navButtonSettings(glassIsDark(context)),
         leading: GlassButton(
-          icon: Icon(Icons.arrow_back_ios_new, size: 20),
+          icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,
@@ -338,7 +338,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
             quality: navButtonQuality,
             triggerBuilder: (context, toggleMenu) => GlassButton(
               onTap: toggleMenu,
-              icon: Icon(Icons.more_horiz, size: 22),
+              icon: Icon(Symbols.more_horiz_rounded, size: 22),
               iconSize: 22,
               width: 44,
               height: 44,
@@ -736,7 +736,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                     future: widget.artist.picture,
                     builder: (context, snapshot) {
                       final placeholder = Icon(
-                        Symbols.broken_image,
+                        Symbols.broken_image_rounded,
                         size: 48.0,
                         color: scheme.onSurface,
                       );
@@ -1011,7 +1011,7 @@ class _PlayBarPill extends StatelessWidget {
         ),
       ),
       child: Icon(
-        Symbols.music_note,
+        Symbols.music_note_rounded,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
       ),

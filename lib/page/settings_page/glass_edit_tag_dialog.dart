@@ -164,7 +164,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
         actions: [
           GlassDialogButton(
             label: "保存",
-            icon: Symbols.save,
+            icon: Symbols.save_rounded,
             onTap: _isSaving ? null : _saveTags,
             isLoading: _isSaving,
             primary: true,
@@ -198,7 +198,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
         ),
         GlassDialogButton(
           label: "应用并保存",
-          icon: Symbols.save,
+          icon: Symbols.save_rounded,
           onTap: _isSaving ? null : _saveTags,
           isLoading: _isSaving,
           primary: true,
@@ -268,13 +268,13 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
             child: Column(
               children: [
                 _buildCompactField(_titleController, "标题", scheme,
-                    icon: Symbols.music_note),
+                    icon: Symbols.music_note_rounded),
                 const SizedBox(height: 6.0),
                 _buildCompactField(_artistController, "艺术家", scheme,
-                    icon: Symbols.person),
+                    icon: Symbols.person_rounded),
                 const SizedBox(height: 6.0),
                 _buildCompactField(_albumController, "专辑", scheme,
-                    icon: Symbols.album),
+                    icon: Symbols.album_rounded),
                 const SizedBox(height: 6.0),
                 // 轨道号 / 年份 / 流派 三列紧凑行
                 Row(
@@ -367,7 +367,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                       height: 14.0,
                       child: AppSpinner(strokeWidth: 2.0),
                     )
-                  : const Icon(Symbols.search, size: 16.0),
+                  : const Icon(Symbols.search_rounded, size: 16.0),
               label: const Text("在线搜索", style: TextStyle(fontSize: 13)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -415,7 +415,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Symbols.search,
+                Symbols.search_rounded,
                 size: 32.0,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
               ),
@@ -445,7 +445,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
   Widget _buildHeader(ColorScheme scheme) {
     return Row(
       children: [
-        Icon(Symbols.edit, color: scheme.primary),
+        Icon(Symbols.edit_rounded, color: scheme.primary),
         const SizedBox(width: 8.0),
         Text(
           widget.autoSearch ? "刮削元数据" : "编辑标签",
@@ -465,12 +465,12 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTextField(_titleController, "标题", scheme,
-              icon: Symbols.music_note),
+              icon: Symbols.music_note_rounded),
           const SizedBox(height: 8.0),
           _buildTextField(_artistController, "艺术家", scheme,
-              icon: Symbols.person),
+              icon: Symbols.person_rounded),
           const SizedBox(height: 8.0),
-          _buildTextField(_albumController, "专辑", scheme, icon: Symbols.album),
+          _buildTextField(_albumController, "专辑", scheme, icon: Symbols.album_rounded),
           const SizedBox(height: 8.0),
           Row(
             children: [
@@ -480,7 +480,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                   "轨道号",
                   scheme,
                   keyboardType: TextInputType.number,
-                  icon: Symbols.numbers,
+                  icon: Symbols.numbers_rounded,
                 ),
               ),
               const SizedBox(width: 8.0),
@@ -490,13 +490,13 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                   "年份",
                   scheme,
                   keyboardType: TextInputType.number,
-                  icon: Symbols.calendar_today,
+                  icon: Symbols.calendar_today_rounded,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8.0),
-          _buildTextField(_genreController, "流派", scheme, icon: Symbols.genres),
+          _buildTextField(_genreController, "流派", scheme, icon: Symbols.genres_rounded),
           const SizedBox(height: 12.0),
           FilledButton.icon(
             onPressed: _isSearching ? null : _searchOnline,
@@ -506,7 +506,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                     height: 16.0,
                     child: AppSpinner(strokeWidth: 2.0, color: Colors.white),
                   )
-                : const Icon(Symbols.search, size: 18.0),
+                : const Icon(Symbols.search_rounded, size: 18.0),
             label: const Text("在线搜索"),
           ),
           if (_searchError != null)
@@ -592,7 +592,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Symbols.album,
+            Symbols.album_rounded,
             size: 32.0,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
           ),
@@ -719,7 +719,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
               if (isSelected)
                 Padding(
                   padding: const EdgeInsets.only(left: 4.0),
-                  child: Icon(Symbols.check_circle,
+                  child: Icon(Symbols.check_circle_rounded,
                       color: scheme.primary, size: 16.0),
                 ),
             ],

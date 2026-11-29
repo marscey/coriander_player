@@ -88,7 +88,7 @@ class _PlaylistAudioItemState extends State<PlaylistAudioItem> {
           ),
         ),
         child: Icon(
-          Symbols.music_note,
+          Symbols.music_note_rounded,
           color: defaultTextColor.withValues(alpha: 0.7),
           size: 20,
         ),

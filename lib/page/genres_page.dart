@@ -32,7 +32,7 @@ class GenresPage extends StatelessWidget {
           enableContentViewSwitch: true,
           sortMethods: [
             SortMethodDesc(
-              icon: Symbols.title,
+              icon: Symbols.title_rounded,
               name: "名称",
               method: (list, order) {
                 switch (order) {
@@ -46,7 +46,7 @@ class GenresPage extends StatelessWidget {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.music_note,
+              icon: Symbols.music_note_rounded,
               name: "作品数量",
               method: (list, order) {
                 switch (order) {
@@ -124,7 +124,7 @@ class _GenreTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8.0),
                   ),
                   child: Icon(
-                    Symbols.genres,
+                    Symbols.genres_rounded,
                     color: useGlass
                         ? scheme.onPrimary.withValues(alpha: 0.9)
                         : scheme.onPrimaryContainer,
@@ -206,7 +206,7 @@ class _GenreDetailPageState extends State<GenreDetailPage> {
       ],
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title,
+          icon: Symbols.title_rounded,
           name: "标题",
           method: (list, order) {
             switch (order) {
@@ -220,7 +220,7 @@ class _GenreDetailPageState extends State<GenreDetailPage> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.artist,
+          icon: Symbols.artist_rounded,
           name: "艺术家",
           method: (list, order) {
             switch (order) {
@@ -234,7 +234,7 @@ class _GenreDetailPageState extends State<GenreDetailPage> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.album,
+          icon: Symbols.album_rounded,
           name: "专辑",
           method: (list, order) {
             switch (order) {

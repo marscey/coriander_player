@@ -40,7 +40,7 @@ class AudioDetailPage extends StatelessWidget {
         TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface);
     final styleContent = TextStyle(fontSize: 16, color: scheme.onSurface);
     final placeholder = Icon(
-      Symbols.broken_image,
+      Symbols.broken_image_rounded,
       color: scheme.onSurface,
       size: coverSize,
     );
@@ -60,7 +60,7 @@ class AudioDetailPage extends StatelessWidget {
                     IconButton.filledTonal(
                       tooltip: "返回",
                       onPressed: () => context.pop(),
-                      icon: const Icon(Symbols.arrow_back, size: 20.0),
+                      icon: const Icon(Symbols.arrow_back_rounded, size: 20.0),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(40, 40),
                         backgroundColor: scheme.surfaceContainerHighest

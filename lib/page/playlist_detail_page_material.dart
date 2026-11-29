@@ -58,7 +58,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
               backgroundColor: WidgetStatePropertyAll(scheme.error),
               foregroundColor: WidgetStatePropertyAll(scheme.onError),
             ),
-            icon: const Icon(Symbols.delete),
+            icon: const Icon(Symbols.delete_rounded),
           ),
         MultiSelectSelectOrClearAll(
           multiSelectController: multiSelectController,
@@ -68,7 +68,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
       ],
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title,
+          icon: Symbols.title_rounded,
           name: "标题",
           method: (list, order) {
             switch (order) {
@@ -82,7 +82,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.artist,
+          icon: Symbols.artist_rounded,
           name: "艺术家",
           method: (list, order) {
             switch (order) {
@@ -96,7 +96,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.album,
+          icon: Symbols.album_rounded,
           name: "专辑",
           method: (list, order) {
             switch (order) {
@@ -110,7 +110,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.add,
+          icon: Symbols.add_rounded,
           name: "创建时间",
           method: (list, order) {
             switch (order) {
@@ -124,7 +124,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.edit,
+          icon: Symbols.edit_rounded,
           name: "修改时间",
           method: (list, order) {
             switch (order) {

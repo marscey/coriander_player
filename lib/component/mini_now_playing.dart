@@ -228,7 +228,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
               final playbackService = PlayService.instance.playbackService;
               final nowPlaying = playbackService.nowPlaying;
               final placeholder = Icon(
-                Symbols.broken_image,
+                Symbols.broken_image_rounded,
                 size: 48.0,
                 color: scheme.onSecondaryContainer,
               );
@@ -333,7 +333,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                   const SizedBox(width: 4.0),
                   IconButton(
                     tooltip: '播放列表',
-                    icon: Icon(Symbols.queue_music,
+                    icon: Icon(Symbols.queue_music_rounded,
                         color: scheme.onSecondaryContainer),
                     onPressed: () => _showPlaylistBottomSheet(context),
                   ),
@@ -368,8 +368,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                         onPressed: onPressed,
                         icon: Icon(
                           snapshot.data! == PlayerState.playing
-                              ? Symbols.pause
-                              : Symbols.play_arrow,
+                              ? Symbols.pause_rounded
+                              : Symbols.play_arrow_rounded,
                         ),
                       );
                     },

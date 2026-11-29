@@ -60,8 +60,8 @@ class PlayerEngineIndicator extends StatelessWidget {
 
   IconData _getEngineIcon(PlayerEngineType type) {
     return switch (type) {
-      PlayerEngineType.bass => Symbols.music_note,
-      PlayerEngineType.mediaKit => Symbols.speaker_group,
+      PlayerEngineType.bass => Symbols.music_note_rounded,
+      PlayerEngineType.mediaKit => Symbols.speaker_group_rounded,
     };
   }
 }

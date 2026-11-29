@@ -399,7 +399,7 @@ const _kTabBranchIndices = [0, 1, 2, 4];
 final _kTabs = [
   GlassBottomBarTab(
     label: '音乐库',
-    icon: Icon(Symbols.library_music),
+    icon: Icon(Symbols.library_music_rounded),
     activeIcon: Icon(Symbols.library_music_rounded),
   ),
   GlassBottomBarTab(
@@ -541,7 +541,7 @@ class _PlayBarPill extends StatelessWidget {
         ),
       ),
       child: Icon(
-        Symbols.music_note,
+        Symbols.music_note_rounded,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
       ),

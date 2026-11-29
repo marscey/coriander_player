@@ -106,7 +106,7 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
             if (_hasPlayingAudioInRecent) ...[
               GlassMenuItem(
                 title: '定位播放文件',
-                icon: const Icon(Icons.my_location, size: 20),
+                icon: const Icon(Symbols.my_location_rounded, size: 20),
                 onTap: _locatePlaying,
               ),
               GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),

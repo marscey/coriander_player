@@ -20,7 +20,7 @@ class ShufflePlay<T> extends StatelessWidget {
       onPressed: () => PlayService.instance.playbackService.shuffleAndPlay(
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.shuffle),
+      icon: const Icon(Symbols.shuffle_rounded),
     );
   }
 }
@@ -37,7 +37,7 @@ class SequentialPlay<T> extends StatelessWidget {
         0,
         contentList as List<Audio>,
       ),
-      icon: const Icon(Symbols.repeat),
+      icon: const Icon(Symbols.repeat_rounded),
     );
   }
 }
@@ -89,7 +89,7 @@ class RemoveFromLibrary extends StatelessWidget {
                     ),
                   );
                 },
-          icon: Icon(Symbols.delete,
+          icon: Icon(Symbols.delete_rounded,
               color: selected.isEmpty ? null : scheme.error),
           label: Text(
             '移除 (${selected.length})',
@@ -162,7 +162,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Symbols.sort,
+                      Symbols.sort_rounded,
                       size: 24,
                       color: scheme.onSecondaryContainer,
                     ),
@@ -173,7 +173,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                     ),
                     const SizedBox(width: 4.0),
                     Icon(
-                      Symbols.arrow_drop_down,
+                      Symbols.arrow_drop_down_rounded,
                       size: 24,
                       color: scheme.onSecondaryContainer,
                     ),
@@ -202,7 +202,7 @@ class SortOrderSwitch<T> extends StatelessWidget {
       onPressed: () => setSortOrder(
         isAscending ? SortOrder.decending : SortOrder.ascending,
       ),
-      icon: Icon(isAscending ? Symbols.arrow_upward : Symbols.arrow_downward),
+      icon: Icon(isAscending ? Symbols.arrow_upward_rounded : Symbols.arrow_downward_rounded),
     );
   }
 }
@@ -221,7 +221,7 @@ class ContentViewSwitch<T> extends StatelessWidget {
       onPressed: () => setContentView(
         isListView ? ContentView.table : ContentView.list,
       ),
-      icon: Icon(isListView ? Symbols.list : Symbols.table),
+      icon: Icon(isListView ? Symbols.list_rounded : Symbols.table_rounded),
     );
   }
 }
@@ -270,7 +270,7 @@ class AddAllToPlaylist extends StatelessWidget {
               controller.open();
             }
           },
-          icon: const Icon(Symbols.add),
+          icon: const Icon(Symbols.add_rounded),
           label: const Text("添加到歌单"),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
@@ -305,8 +305,8 @@ class MultiSelectSelectOrClearAll<T> extends StatelessWidget {
         },
         icon: Icon(
           multiSelectController.selected.isEmpty
-              ? Symbols.select_all
-              : Symbols.clear_all,
+              ? Symbols.select_all_rounded
+              : Symbols.clear_all_rounded,
         ),
       ),
     );
@@ -326,7 +326,7 @@ class MultiSelectExit<T> extends StatelessWidget {
         multiSelectController.useMultiSelectView(false);
         multiSelectController.clear();
       },
-      icon: const Icon(Symbols.cancel),
+      icon: const Icon(Symbols.cancel_rounded),
     );
   }
 }
@@ -347,7 +347,7 @@ class BatchScrapeMetadata extends StatelessWidget {
           onPressed: selected.isEmpty
               ? null
               : () => _startBatchScrape(context, selected),
-          icon: const Icon(Symbols.search),
+          icon: const Icon(Symbols.search_rounded),
           label: Text('刮削 (${selected.length})'),
           style: const ButtonStyle(
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),

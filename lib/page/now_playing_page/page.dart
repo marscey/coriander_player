@@ -22,8 +22,8 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/play_service/playback_service.dart';
 import 'package:coriander_player/lyric/lyric.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
@@ -293,7 +293,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
       return IconButton(
         tooltip: "更多",
         onPressed: null,
-        icon: const Icon(Symbols.more_vert),
+        icon: const Icon(Symbols.more_vert_rounded),
         color: scheme.onSecondaryContainer,
       );
     }
@@ -312,7 +312,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
                   extra: artist,
                 );
               },
-              leadingIcon: const Icon(Symbols.people),
+              leadingIcon: const Icon(Symbols.people_rounded),
               child: Text(nowPlaying.splitedArtists[i]),
             ),
           ),
@@ -324,14 +324,14 @@ class _NowPlayingMoreAction extends StatelessWidget {
                 AudioLibrary.instance.albumCollection[nowPlaying.album]!;
             context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album);
           },
-          leadingIcon: const Icon(Symbols.album),
+          leadingIcon: const Icon(Symbols.album_rounded),
           child: Text(nowPlaying.album),
         ),
         MenuItemButton(
           onPressed: () {
             context.push(app_paths.AUDIO_DETAIL_PAGE, extra: nowPlaying);
           },
-          leadingIcon: const Icon(Symbols.info),
+          leadingIcon: const Icon(Symbols.info_rounded),
           child: const Text("详细信息"),
         ),
         MenuItemButton(
@@ -347,7 +347,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.edit),
+          leadingIcon: const Icon(Symbols.edit_rounded),
           child: const Text("编辑标签"),
         ),
         MenuItemButton(
@@ -364,7 +364,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(Symbols.search),
+          leadingIcon: const Icon(Symbols.search_rounded),
           child: const Text("刮削元数据"),
         ),
       ],
@@ -377,7 +377,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.more_vert),
+        icon: const Icon(Symbols.more_vert_rounded),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -405,7 +405,7 @@ class _DesktopLyricSwitch extends StatelessWidget {
                     : desktopLyricService.killDesktopLyric,
             icon: snapshot.connectionState == ConnectionState.done
                 ? Icon(
-                    desktopLyricService.isLocked ? Symbols.lock : Symbols.toast,
+                    desktopLyricService.isLocked ? Symbols.lock_rounded : Symbols.toast_rounded,
                     fill: snapshot.data == null ? 0 : 1,
                   )
                 : const SizedBox(
@@ -488,7 +488,7 @@ class _NowPlayingVolDspSliderState extends State<_NowPlayingVolDspSlider> {
             controller.open();
           }
         },
-        icon: const Icon(Symbols.volume_up),
+        icon: const Icon(Symbols.volume_up_rounded),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -508,11 +508,11 @@ class _NowPlayingPlayModeSwitch extends StatelessWidget {
       builder: (context, playMode, _) {
         late IconData result;
         if (playMode == PlayMode.forward) {
-          result = Symbols.repeat;
+          result = Symbols.repeat_rounded;
         } else if (playMode == PlayMode.loop) {
-          result = Symbols.repeat_on;
+          result = Symbols.repeat_on_rounded;
         } else {
-          result = Symbols.repeat_one_on;
+          result = Symbols.repeat_one_on_rounded;
         }
 
         return IconButton(
@@ -553,7 +553,7 @@ class _NowPlayingShuffleSwitch extends StatelessWidget {
         onPressed: () {
           playbackService.useShuffle(!shuffle);
         },
-        icon: Icon(shuffle ? Symbols.shuffle_on : Symbols.shuffle),
+        icon: Icon(shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -575,7 +575,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "上一曲",
           onPressed: playbackService.lastAudio,
-          icon: const Icon(Symbols.skip_previous),
+          icon: const Icon(Symbols.skip_previous_rounded),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
         const SizedBox(width: 16),
@@ -612,8 +612,8 @@ class _NowPlayingMainControls extends StatelessWidget {
               onPressed: onTap,
               icon: Icon(
                 playerState == PlayerState.playing
-                    ? Symbols.pause
-                    : Symbols.play_arrow,
+                    ? Symbols.pause_rounded
+                    : Symbols.play_arrow_rounded,
               ),
               style: LargeFilledIconButtonStyle(primary: true, scheme: scheme),
             );
@@ -623,7 +623,7 @@ class _NowPlayingMainControls extends StatelessWidget {
         IconButton(
           tooltip: "下一曲",
           onPressed: playbackService.nextAudio,
-          icon: const Icon(Symbols.skip_next),
+          icon: const Icon(Symbols.skip_next_rounded),
           style: LargeFilledIconButtonStyle(primary: false, scheme: scheme),
         ),
       ],
@@ -956,7 +956,7 @@ class __NowPlayingInfoState extends State<_NowPlayingInfo> {
         color: scheme.surfaceContainerHighest,
       ),
       child: Icon(
-        Symbols.music_note,
+        Symbols.music_note_rounded,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
       ),

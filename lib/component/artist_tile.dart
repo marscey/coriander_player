@@ -19,7 +19,7 @@ class ArtistTile extends StatelessWidget {
     final useGlass = AppPreference.instance.glassActive;
 
     final placeholder = Icon(
-      Symbols.person,
+      Symbols.person_rounded,
       color: scheme.onSurface,
       size: 36,
     );

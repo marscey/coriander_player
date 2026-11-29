@@ -28,7 +28,7 @@ class _CheckForUpdateState extends State<CheckForUpdate> {
         mainAxisSize: MainAxisSize.min,
         children: [
           FilledButton.icon(
-            icon: const Icon(Symbols.update),
+            icon: const Icon(Symbols.update_rounded),
             label: const Text("检查更新"),
             onPressed: isChecking
                 ? null
@@ -135,7 +135,7 @@ class NewestUpdateView extends StatelessWidget {
           ),
           GlassDialogButton(
             label: "获取更新",
-            icon: Symbols.arrow_outward,
+            icon: Symbols.arrow_outward_rounded,
             primary: true,
             onTap: () {
               if (release.htmlUrl != null) {
@@ -218,7 +218,7 @@ class NewestUpdateView extends StatelessWidget {
 
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Symbols.arrow_outward),
+                    icon: const Icon(Symbols.arrow_outward_rounded),
                     label: const Text("获取更新"),
                   ),
                 ],

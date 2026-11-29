@@ -106,7 +106,7 @@ class _VerticalLyricViewState extends State<VerticalLyricView> {
                                 });
                               },
                               icon: Icon(
-                                showControls ? Symbols.close : Symbols.lyrics,
+                                showControls ? Symbols.close_rounded : Symbols.lyrics_rounded,
                                 size: 18,
                               ),
                               padding: EdgeInsets.zero,

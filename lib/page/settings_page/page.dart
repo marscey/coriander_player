@@ -21,6 +21,7 @@ import 'package:coriander_player/utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class _SectionHeader extends StatelessWidget {
   final String title;
@@ -316,7 +317,7 @@ class DebugLogTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Icon(Icons.bug_report,
+            Icon(Symbols.bug_report_rounded,
                 size: 20,
                 color: Theme.of(context)
                     .colorScheme

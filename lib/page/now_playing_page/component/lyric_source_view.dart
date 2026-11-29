@@ -78,7 +78,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: Icon(Symbols.search, color: scheme.onSurface),
+              leading: Icon(Symbols.search_rounded, color: scheme.onSurface),
               title: const Text('指定默认歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -95,8 +95,8 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == false
-                  ? Icon(Symbols.check, color: scheme.primary)
-                  : Icon(Symbols.language, color: scheme.onSurface),
+                  ? Icon(Symbols.check_rounded, color: scheme.primary)
+                  : Icon(Symbols.language_rounded, color: scheme.onSurface),
               title: const Text('在线歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -105,8 +105,8 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == true
-                  ? Icon(Symbols.check, color: scheme.primary)
-                  : Icon(Symbols.folder, color: scheme.onSurface),
+                  ? Icon(Symbols.check_rounded, color: scheme.primary)
+                  : Icon(Symbols.folder_rounded, color: scheme.onSurface),
               title: const Text('本地歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -133,7 +133,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
         onPressed: PlayService.instance.playbackService.nowPlaying == null
             ? null
             : () => _showMobileSheet(context),
-        icon: const Icon(Symbols.lyrics),
+        icon: const Icon(Symbols.lyrics_rounded),
         color: scheme.onSecondaryContainer,
       );
     }
@@ -159,12 +159,12 @@ class _SetLyricSourceBtn extends StatelessWidget {
         ),
         MenuItemButton(
           onPressed: lyricService.useOnlineLyric,
-          leadingIcon: isLocal == false ? const Icon(Symbols.check) : null,
+          leadingIcon: isLocal == false ? const Icon(Symbols.check_rounded) : null,
           child: const Text("在线"),
         ),
         MenuItemButton(
           onPressed: lyricService.useLocalLyric,
-          leadingIcon: isLocal == true ? const Icon(Symbols.check) : null,
+          leadingIcon: isLocal == true ? const Icon(Symbols.check_rounded) : null,
           child: const Text("本地"),
         ),
       ],
@@ -178,7 +178,7 @@ class _SetLyricSourceBtn extends StatelessWidget {
                   controller.open();
                 }
               },
-        icon: const Icon(Symbols.lyrics),
+        icon: const Icon(Symbols.lyrics_rounded),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -320,7 +320,7 @@ class _SetLyricSourceBodyState extends State<_SetLyricSourceBody> {
             labelText: "搜索关键词",
             hintText: "输入歌词搜索关键词",
             suffixIcon: IconButton(
-              icon: const Icon(Symbols.search),
+              icon: const Icon(Symbols.search_rounded),
               onPressed: _performSearch,
             ),
             border: OutlineInputBorder(

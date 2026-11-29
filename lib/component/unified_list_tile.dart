@@ -150,7 +150,7 @@ class UnifiedListTile extends StatelessWidget {
                 // 右侧
                 trailing ??
                     Icon(
-                      Symbols.chevron_right,
+                      Symbols.chevron_right_rounded,
                       color: scheme.onSurfaceVariant,
                     ),
               ],

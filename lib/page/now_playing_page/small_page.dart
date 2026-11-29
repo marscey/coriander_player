@@ -71,7 +71,7 @@ class _NowPlayingMobileTopBar extends StatelessWidget {
                   }
                 },
                 icon: Icon(
-                  Symbols.keyboard_arrow_down,
+                  Symbols.keyboard_arrow_down_rounded,
                   color: scheme.onSecondaryContainer,
                 ),
               ),
@@ -112,17 +112,17 @@ class _NowPlayingMobileViewSwitchButton extends StatelessWidget {
       builder: (context, mode, _) {
         final (icon, tooltip, nextMode) = switch (mode) {
           NowPlayingViewMode.onlyMain => (
-              Symbols.lyrics,
+              Symbols.lyrics_rounded,
               '查看歌词',
               NowPlayingViewMode.withLyric,
             ),
           NowPlayingViewMode.withLyric => (
-              Symbols.queue_music,
+              Symbols.queue_music_rounded,
               '查看播放列表',
               NowPlayingViewMode.withPlaylist,
             ),
           NowPlayingViewMode.withPlaylist => (
-              Symbols.music_note,
+              Symbols.music_note_rounded,
               '返回封面',
               NowPlayingViewMode.onlyMain,
             ),

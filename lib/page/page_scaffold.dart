@@ -45,7 +45,7 @@ class PageScaffold extends StatelessWidget {
               child: IconButton(
                 tooltip: "返回",
                 onPressed: () => context.pop(),
-                icon: const Icon(Symbols.arrow_back),
+                icon: const Icon(Symbols.arrow_back_rounded),
               ),
             )
           : null;
@@ -109,7 +109,7 @@ class PageScaffold extends StatelessWidget {
                               ? controller.close()
                               : controller.open();
                         },
-                        icon: const Icon(Symbols.more_vert),
+                        icon: const Icon(Symbols.more_vert_rounded),
                       ),
                     ),
                   ),

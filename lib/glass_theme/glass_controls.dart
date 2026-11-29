@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// 玻璃控件层：Glass 模式下换成液态玻璃外观，非 Glass 模式内部直接回退原生控件。
@@ -550,7 +551,7 @@ class AppCheckbox extends StatelessWidget {
                   ),
                 ),
                 child: value
-                    ? Icon(Icons.check, size: size * 0.7, color: scheme.surface)
+                    ? Icon(Symbols.check_rounded, size: size * 0.7, color: scheme.surface)
                     : null,
               ),
             ),

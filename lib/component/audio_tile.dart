@@ -330,7 +330,7 @@ class _AudioTileState extends State<AudioTile> {
               ),
             ),
             child: Icon(
-              Symbols.music_note,
+              Symbols.music_note_rounded,
               color: scheme.onSurface.withValues(alpha: 0.7),
               size: 24,
             ),
@@ -532,7 +532,7 @@ class _AudioTileState extends State<AudioTile> {
                               Padding(
                                 padding: const EdgeInsets.only(left: 4.0),
                                 child: Icon(
-                                  Symbols.cloud,
+                                  Symbols.cloud_rounded,
                                   size: 14,
                                   color: scheme.outline,
                                 ),
@@ -773,7 +773,7 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(Symbols.music_note, color: scheme.primary, size: 20),
+                  Icon(Symbols.music_note_rounded, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

@@ -59,7 +59,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
       ],
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title,
+          icon: Symbols.title_rounded,
           name: "标题",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -73,7 +73,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.artist,
+          icon: Symbols.artist_rounded,
           name: "艺术家",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -87,7 +87,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.art_track,
+          icon: Symbols.art_track_rounded,
           name: "音轨",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -101,7 +101,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.add,
+          icon: Symbols.add_rounded,
           name: "创建时间",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {
@@ -115,7 +115,7 @@ class AlbumDetailPageMaterial extends StatelessWidget {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.edit,
+          icon: Symbols.edit_rounded,
           name: "修改时间",
           method: (List<Audio> list, SortOrder order) {
             switch (order) {

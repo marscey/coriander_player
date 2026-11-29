@@ -198,7 +198,7 @@ class _GlassNowPlayingTopBar extends StatelessWidget {
           child: Row(
             children: [
               GlassButton(
-                icon: Icon(Symbols.keyboard_arrow_down, size: 24),
+                icon: Icon(Symbols.keyboard_arrow_down_rounded, size: 24),
                 iconSize: 24,
                 width: 44,
                 height: 44,
@@ -262,7 +262,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
 
     if (nowPlaying == null) {
       return GlassButton(
-        icon: const Icon(Icons.more_vert, size: 20),
+        icon: const Icon(Symbols.more_vert_rounded, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -276,7 +276,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
       quality: navButtonQuality,
       triggerBuilder: (context, toggleMenu) => GlassButton(
         onTap: toggleMenu,
-        icon: const Icon(Icons.more_vert, size: 20),
+        icon: const Icon(Symbols.more_vert_rounded, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -692,7 +692,7 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
       height: size,
       color: scheme.surfaceContainerHighest,
       child: Icon(
-        Symbols.music_note,
+        Symbols.music_note_rounded,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
       ),
@@ -867,7 +867,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
       children: [
         // 上一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_previous, size: 28),
+          icon: const Icon(Symbols.skip_previous_rounded, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -920,8 +920,8 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
                   shape: const LiquidRoundedSuperellipse(borderRadius: 36),
                   child: Icon(
                     playerState == PlayerState.playing
-                        ? Symbols.pause
-                        : Symbols.play_arrow,
+                        ? Symbols.pause_rounded
+                        : Symbols.play_arrow_rounded,
                     size: 32,
                     color: scheme.onSurface,
                   ),
@@ -933,7 +933,7 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
         const SizedBox(width: 20),
         // 下一曲
         GlassButton(
-          icon: const Icon(Symbols.skip_next, size: 28),
+          icon: const Icon(Symbols.skip_next_rounded, size: 28),
           iconSize: 28,
           width: 56,
           height: 56,
@@ -966,7 +966,7 @@ class _GlassNowPlayingViewSwitchButton extends StatelessWidget {
               NowPlayingViewMode.withPlaylist,
             ),
           NowPlayingViewMode.withPlaylist => (
-              Symbols.music_note,
+              Symbols.music_note_rounded,
               '返回封面',
               NowPlayingViewMode.onlyMain,
             ),
@@ -1000,7 +1000,7 @@ class _GlassNowPlayingShuffleSwitch extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: playbackService.shuffle,
       builder: (context, shuffle, _) => GlassButton(
-        icon: Icon(shuffle ? Symbols.shuffle_on : Symbols.shuffle, size: 20),
+        icon: Icon(shuffle ? Symbols.shuffle_on_rounded : Symbols.shuffle_rounded, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,
@@ -1026,11 +1026,11 @@ class _GlassNowPlayingPlayModeSwitch extends StatelessWidget {
       builder: (context, playMode, _) {
         late IconData result;
         if (playMode == PlayMode.forward) {
-          result = Symbols.repeat;
+          result = Symbols.repeat_rounded;
         } else if (playMode == PlayMode.loop) {
-          result = Symbols.repeat_on;
+          result = Symbols.repeat_on_rounded;
         } else {
-          result = Symbols.repeat_one_on;
+          result = Symbols.repeat_one_on_rounded;
         }
 
         return GlassButton(

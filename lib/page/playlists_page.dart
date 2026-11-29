@@ -248,7 +248,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         if (_hasPlayingAudio)
           GlassMenuItem(
             title: '定位播放文件',
-            icon: const Icon(Icons.my_location, size: 20),
+            icon: const Icon(Symbols.my_location_rounded, size: 20),
             onTap: _locatePlayingPlaylist,
           ),
         GlassMenuItem(
@@ -280,7 +280,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           },
         ),
         SortMethodDesc(
-          icon: Symbols.music_note,
+          icon: Symbols.music_note_rounded,
           name: "歌曲数量",
           method: (list, order) {
             switch (order) {

@@ -36,7 +36,7 @@ class ThemeSelector extends StatelessWidget {
           await AppSettings.instance.saveSettings();
         },
         label: const Text("主题选择器"),
-        icon: const Icon(Symbols.palette),
+        icon: const Icon(Symbols.palette_rounded),
       ),
     );
   }
@@ -61,11 +61,11 @@ class _ThemeModeControlState extends State<ThemeModeControl> {
         segments: const [
           ButtonSegment<ThemeMode>(
             value: ThemeMode.light,
-            icon: Icon(Symbols.light_mode),
+            icon: Icon(Symbols.light_mode_rounded),
           ),
           ButtonSegment<ThemeMode>(
             value: ThemeMode.dark,
-            icon: Icon(Symbols.dark_mode),
+            icon: Icon(Symbols.dark_mode_rounded),
           ),
         ],
         selected: {settings.themeMode},
@@ -123,7 +123,7 @@ class PinCurrentThemeTile extends StatelessWidget {
           showTextOnSnackBar("已固定当前主题色，动态主题已关闭");
         },
         label: const Text("固定当前主题"),
-        icon: const Icon(Symbols.push_pin),
+        icon: const Icon(Symbols.push_pin_rounded),
       ),
     );
   }
@@ -232,7 +232,7 @@ class SelectFontCombobox extends StatelessWidget {
           }
         },
         label: const Text("选择字体"),
-        icon: const Icon(Symbols.text_fields),
+        icon: const Icon(Symbols.text_fields_rounded),
       ),
     );
   }
