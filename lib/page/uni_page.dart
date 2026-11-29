@@ -306,13 +306,16 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 升序/降序
     if (widget.enableSortOrder) {
-      if (items.isNotEmpty) items.add(const GlassMenuDivider());
+      if (items.isNotEmpty) {
+        items.add(GlassMenuDivider(
+            color: scheme.onSurface.withValues(alpha: 0.12)));
+      }
       items.add(GlassMenuItem(
         title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
         icon: Icon(
           currSortOrder == SortOrder.ascending
-              ? Symbols.arrow_upward
-              : Symbols.arrow_downward,
+              ? Symbols.arrow_upward_rounded
+              : Symbols.arrow_downward_rounded,
           size: 20,
         ),
         onTap: () => setSortOrder(
@@ -325,11 +328,16 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 视图切换
     if (widget.enableContentViewSwitch) {
-      if (items.isNotEmpty) items.add(const GlassMenuDivider());
+      if (items.isNotEmpty) {
+        items.add(GlassMenuDivider(
+            color: scheme.onSurface.withValues(alpha: 0.12)));
+      }
       items.add(GlassMenuItem(
         title: currContentView == ContentView.list ? '列表视图' : '表格视图',
         icon: Icon(
-          currContentView == ContentView.list ? Symbols.list : Symbols.table,
+          currContentView == ContentView.list
+              ? Symbols.list_rounded
+              : Symbols.table_rounded,
           size: 20,
         ),
         onTap: () => setContentView(
@@ -342,10 +350,13 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 顺序播放 & 随机播放
     if (widget.enableShufflePlay) {
-      if (items.isNotEmpty) items.add(const GlassMenuDivider());
+      if (items.isNotEmpty) {
+        items.add(GlassMenuDivider(
+            color: scheme.onSurface.withValues(alpha: 0.12)));
+      }
       items.add(GlassMenuItem(
         title: '顺序播放',
-        icon: const Icon(Symbols.repeat, size: 20),
+        icon: const Icon(Symbols.repeat_rounded, size: 20),
         onTap: () => PlayService.instance.playbackService.play(
           0,
           widget.contentList as List<Audio>,
@@ -353,7 +364,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       ));
       items.add(GlassMenuItem(
         title: '随机播放',
-        icon: const Icon(Symbols.shuffle, size: 20),
+        icon: const Icon(Symbols.shuffle_rounded, size: 20),
         onTap: () => PlayService.instance.playbackService.shuffleAndPlay(
           widget.contentList as List<Audio>,
         ),
@@ -380,7 +391,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is RemoveFromLibrary) {
         items.add(GlassMenuItem(
           title: '从音乐库移除',
-          icon: const Icon(Symbols.delete, size: 20),
+          icon: const Icon(Symbols.delete_rounded, size: 20),
           isDestructive: true,
           onTap: () => _showRemoveConfirmDialog(
               context, multiSelectController as MultiSelectController<Audio>),
@@ -391,7 +402,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is BatchScrapeMetadata) {
         items.add(GlassMenuItem(
           title: '批量刮削元数据',
-          icon: const Icon(Symbols.auto_awesome, size: 20),
+          icon: const Icon(Symbols.auto_awesome_rounded, size: 20),
           onTap: () => _showBatchScrapeDialog(
               context, multiSelectController as MultiSelectController<Audio>),
         ));
@@ -401,7 +412,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       if (action is AddAllToPlaylist) {
         items.add(GlassMenuItem(
           title: '添加到歌单',
-          icon: const Icon(Symbols.playlist_add, size: 20),
+          icon: const Icon(Symbols.playlist_add_rounded, size: 20),
           onTap: () => _showAddToPlaylistDialog(
               context, multiSelectController as MultiSelectController<Audio>),
         ));
@@ -450,56 +461,105 @@ class _UniPageState<T> extends State<UniPage<T>> {
     );
   }
 
-  /// 批量刮削元数据对话框
+  /// 批量刮削元数据进度弹窗（底部表单）
+  ///
+  /// 旧实现用居中 GlassDialog + StatefulBuilder，但刮削完成的 Future 回调里
+  /// 没有调 setDialogState 重建，「完成」按钮一直不出现；barrierDismissible
+  /// 又为 false，结果进度卡住、弹窗关不掉、页面被堵死。这里改为：
+  /// - 每个 Future 完成后刷新进度；全部完成后延迟片刻自动关闭弹窗并退出多选；
+  /// - 关弹窗用 sheet 自己的 ctx，避免误弹页面路由。
   void _showBatchScrapeDialog(
       BuildContext context, MultiSelectController<Audio> controller) {
     final selected = controller.selected.toList();
     if (selected.isEmpty) return;
+    final scheme = Theme.of(context).colorScheme;
     int completed = 0;
     final total = selected.length;
+    BuildContext? sheetCtx;
+    StateSetter? refresh;
+    bool closed = false;
 
-    showDialog(
+    void closeDialog() {
+      if (closed) return;
+      closed = true;
+      AudioLibrary.instance.notifyUpdated();
+      PlayService.instance.playbackService.refreshNowPlaying();
+      final ctx = sheetCtx;
+      if (ctx != null && Navigator.canPop(ctx)) Navigator.pop(ctx);
+      controller.clear();
+      controller.useMultiSelectView(false);
+    }
+
+    showAdaptiveSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          return AdaptiveDialog(
-            title: const Text("批量刮削元数据"),
-            content: Column(
+      useRootNavigator: true,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) {
+        sheetCtx = ctx;
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            refresh = setDialogState;
+            return Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppProgressBar(value: total > 0 ? completed / total : 0),
-                const SizedBox(height: 12),
-                Text("已完成 $completed / $total"),
-              ],
-            ),
-            actions: [
-              if (completed >= total)
-                TextButton(
-                  onPressed: () {
-                    AudioLibrary.instance.notifyUpdated();
-                    PlayService.instance.playbackService.refreshNowPlaying();
-                    Navigator.pop(ctx);
-                    controller.clear();
-                    controller.useMultiSelectView(false);
-                  },
-                  child: const Text("完成"),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                  child: Row(
+                    children: [
+                      Icon(Symbols.auto_awesome_rounded,
+                          color: scheme.primary, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '批量刮削元数据',
+                          style: TextStyle(
+                            color: scheme.onSurface,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
-          );
-        },
-      ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppProgressBar(
+                          value: total > 0 ? completed / total : 0),
+                      const SizedBox(height: 12),
+                      Text('已完成 $completed / $total'),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
+
+    void onOneDone() {
+      completed++;
+      refresh?.call(() {});
+      if (completed >= total) {
+        showTextOnSnackBar("批量刮削完成：$total 首音频");
+        Future.delayed(const Duration(milliseconds: 400), closeDialog);
+      }
+    }
 
     for (final audio in selected) {
       MetadataService.instance.scrapeAndApply(audio: audio).then((_) {
-        completed++;
         audio.clearCoverCache();
-        if (completed >= total) {
-          showTextOnSnackBar("批量刮削完成：$total 首音频");
-        }
+        onOneDone();
       }).catchError((_) {
-        completed++;
+        onOneDone();
       });
     }
   }
@@ -548,7 +608,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
             child: Row(
               children: [
-                Icon(Symbols.playlist_add, color: scheme.primary, size: 20),
+                Icon(Symbols.playlist_add_rounded, color: scheme.primary, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -836,7 +896,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
         IconButton(
           tooltip: '设置',
           onPressed: () => context.push(app_paths.SETTINGS_PAGE),
-          icon: const Icon(Symbols.settings),
+          icon: const Icon(Symbols.settings_rounded),
         ),
       );
     }
@@ -872,7 +932,7 @@ class _GlassPlaylistTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(Symbols.playlist_play, size: 22, color: scheme.primary),
+              Icon(Symbols.playlist_play_rounded, size: 22, color: scheme.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -886,7 +946,7 @@ class _GlassPlaylistTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(Symbols.chevron_right,
+              Icon(Symbols.chevron_right_rounded,
                   size: 18, color: scheme.onSurfaceVariant),
             ],
           ),

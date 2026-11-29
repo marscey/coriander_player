@@ -175,6 +175,7 @@ class PlaybackService extends ChangeNotifier {
     try {
       AudioSession.instance.then((session) {
         _interruptionSub = session.interruptionEventStream.listen((event) {
+          LOGGER.i("[interruption] audio interruption begin=${event.begin}");
           if (event.begin) {
             if (playerState == PlayerState.playing) {
               _interrupted = true;
@@ -189,6 +190,7 @@ class PlaybackService extends ChangeNotifier {
         });
 
         _becomingNoisySub = session.becomingNoisyEventStream.listen((_) {
+          LOGGER.i("[interruption] becomingNoisy");
           if (playerState == PlayerState.playing) {
             pause();
           }
