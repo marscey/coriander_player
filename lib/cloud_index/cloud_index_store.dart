@@ -106,7 +106,7 @@ class ConnectionIndexState {
 
 class CloudIndexStore {
   static const _dbName = 'cloud_index.db';
-  static const _dbVersion = 2;
+  static const _dbVersion = 3;
   static const keepRunsPerConnection = 10;
 
   static CloudIndexStore? _instance;
@@ -150,6 +150,14 @@ class CloudIndexStore {
       await db.execute(
           'ALTER TABLE connection_state ADD COLUMN depth_infinity INTEGER');
     }
+    if (oldVersion < 3) {
+      // 标签层：播放过的歌曲把读到的标题/艺术家/专辑/时长写回，搜索直接显示
+      await db.execute('ALTER TABLE entries ADD COLUMN title TEXT');
+      await db.execute('ALTER TABLE entries ADD COLUMN artist TEXT');
+      await db.execute('ALTER TABLE entries ADD COLUMN album TEXT');
+      await db.execute(
+          'ALTER TABLE entries ADD COLUMN duration INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -165,6 +173,10 @@ CREATE TABLE entries (
   mtime INTEGER NOT NULL DEFAULT 0,
   etag TEXT,
   seen_run INTEGER NOT NULL DEFAULT 0,
+  title TEXT,
+  artist TEXT,
+  album TEXT,
+  duration INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (connection_id, path)
 )''');
     await db.execute(
@@ -205,25 +217,69 @@ CREATE TABLE connection_state (
 
   // ───────────────────────── 查询 ─────────────────────────
 
-  /// 内存镜像里搜索音频：文件名优先，其次路径。
+  /// 内存镜像里搜索音频：文件名优先，其次路径，最后标签（播放过补全的）。
   List<IndexEntry> searchAudio(String query, {int limit = 150}) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return const [];
     final byName = <IndexEntry>[];
     final byPath = <IndexEntry>[];
+    final byTag = <IndexEntry>[];
     for (final e in _audioEntries) {
       if (e.name.toLowerCase().contains(q)) {
         byName.add(e);
       } else if (e.path.toLowerCase().contains(q)) {
         byPath.add(e);
+      } else if (e.hasTag &&
+          (e.title.toLowerCase().contains(q) ||
+              e.artist.toLowerCase().contains(q) ||
+              e.album.toLowerCase().contains(q))) {
+        byTag.add(e);
       }
     }
     int cmp(IndexEntry a, IndexEntry b) => a.path.compareTo(b.path);
     byName.sort(cmp);
     byPath.sort(cmp);
-    final out = <IndexEntry>[...byName, ...byPath];
+    byTag.sort(cmp);
+    final out = <IndexEntry>[...byName, ...byPath, ...byTag];
     if (out.length > limit) out.removeRange(limit, out.length);
     return out;
+  }
+
+  /// 把播放时读到的标签写回索引（文件指纹没变时，后续同步不会覆盖这几列）。
+  Future<void> updateAudioTags(
+    String connectionId,
+    String path, {
+    required String title,
+    required String artist,
+    required String album,
+    required int durationMs,
+  }) async {
+    final db = _database;
+    if (db == null) return;
+    try {
+      await db.update(
+        'entries',
+        {
+          'title': title,
+          'artist': artist,
+          'album': album,
+          'duration': durationMs,
+        },
+        where: 'connection_id = ? AND path = ? AND is_audio = 1',
+        whereArgs: [connectionId, path],
+      );
+    } catch (e) {
+      LOGGER.w('[CloudIndexStore] updateAudioTags failed: $e');
+    }
+    // 同步内存镜像，搜索立刻能看到
+    final idx = _audioEntries.indexWhere(
+        (e) => e.connectionId == connectionId && e.path == path);
+    if (idx >= 0) {
+      final list = List<IndexEntry>.of(_audioEntries);
+      list[idx] = list[idx].copyWithTags(
+          title: title, artist: artist, album: album, durationMs: durationMs);
+      _audioEntries = list;
+    }
   }
 
   Future<void> reloadAudioEntries() async {

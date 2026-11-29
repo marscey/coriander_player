@@ -385,6 +385,19 @@ class PlaybackService extends ChangeNotifier {
         );
       }
 
+      // 云音频缺标签（搜索索引命中、未扫库）→ 起播后按需读一次 Range 标签，
+      // 回填时长/艺术家/专辑并写回音乐库与索引。不阻塞播放。
+      if (isCloud) {
+        final loading = nowPlaying!;
+        if (loading.artist.isEmpty || loading.duration <= 0) {
+          Future.delayed(const Duration(milliseconds: 800), () {
+            if (nowPlaying?.path == loading.path) {
+              CloudAudioPlayer.ensureMetadataForPlayingAudio(loading);
+            }
+          });
+        }
+      }
+
       // 音频已加载，清除恢复显示状态
       _isRestoredState = false;
 

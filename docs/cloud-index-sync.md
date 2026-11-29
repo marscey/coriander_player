@@ -78,5 +78,7 @@
 - 真机踩坑记录：① debug 包从桌面启动必崩（`Cannot create a FlutterEngine instance in debug mode without Flutter tooling`），真机验证请用 `flutter build ios --profile`；② sqflite iOS 对返回结果行的 `PRAGMA`（如 `journal_mode=WAL`）用 `execute` 会抛 "not an error"，`onConfigure` 里不要执行 PRAGMA；③ profile 包 Dart `print` 不进控制台，验证靠 devicectl 拉 `Documents/logs`。
 - 真后台（iOS BGProcessingTask / Android WorkManager）未做：App 被杀后同步中断，下次启动按「6 小时」规则续。
 - 暂未做「仅 Wi-Fi」开关；索引同步流量很小（只有 PROPFIND 响应），一般无需限制。
-- 索引里的音频没有时长 / 艺术家等标签；需要标签的仍走「扫描到音乐库」。
+- 索引里的音频默认没有时长 / 艺术家等标签（同步不读标签）；需要标签的仍走「扫描到音乐库」，或者依赖下面的**标签层**。
+- **标签层（已实现）**：索引命中的歌被播放时，`PlaybackService` 在起播 800ms 后调用 `CloudAudioPlayer.ensureMetadataForPlayingAudio`，用一次 Range（头尾约 192KB）读标签 → 回填 nowPlaying/队列 → 入音乐库（`addCloudAudios`，艺术家/专辑页才有数据）→ 写回索引 `entries.title/artist/album/duration`（DB v3）。后续同步对指纹未变的文件只刷 `seen_run`，不会覆盖这几列；文件变了会 REPLACE（标签自然失效）。搜索结果优先用标签层，没有就只用文件名解析，专辑位留空（目录名不是专辑）；时长未知时列表不显示 `0:00:00`。
+- 详情页 / 艺术家 / 专辑入口对未入库歌曲用临时 `Artist`/`Album` 承载当前这首，不再白屏或点击无反应。
 - 拼音搜索、FTS5、第二层「后台渐进补标签」留给 P1/P2。

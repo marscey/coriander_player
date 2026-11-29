@@ -123,39 +123,48 @@ class _AudioTileState extends State<AudioTile> {
     // prefetch 内部会去重和限流，可安全地在 build 中调用
     CloudCoverPrefetcher.instance.prefetch(audio);
 
+    // 菜单里的艺术家/专辑：音乐库里有就用库里的（含全部作品）；搜索索引命中、
+    // 还没读标签的歌不在集合里，用临时对象承载这一首，保证点得进去
+    // （之前这里 `!` 会让点击直接没反应）。
+    final library = AudioLibrary.instance;
+    final artistEntries = [
+      for (final name in audio.splitedArtists)
+        if (name.isNotEmpty)
+          MapEntry(
+              name,
+              library.artistCollection[name] ??
+                  (Artist(name: name)..works.add(audio))),
+    ];
+    final Album? album = audio.album.isEmpty
+        ? null
+        : (library.albumCollection[audio.album] ??
+            (Album(name: audio.album)..works.add(audio)));
+
     return MenuAnchor(
       consumeOutsideTap: true,
       menuChildren: [
         /// artists
-        SubmenuButton(
-          menuChildren: List.generate(
-            audio.splitedArtists.length,
-            (i) => MenuItemButton(
-              onPressed: () {
-                final Artist artist = AudioLibrary
-                    .instance.artistCollection[audio.splitedArtists[i]]!;
-                context.push(
-                  app_paths.ARTIST_DETAIL_PAGE,
-                  extra: artist,
-                );
-              },
-              leadingIcon: const Icon(Symbols.artist),
-              child: Text(audio.splitedArtists[i]),
-            ),
+        if (artistEntries.isNotEmpty)
+          SubmenuButton(
+            menuChildren: [
+              for (final e in artistEntries)
+                MenuItemButton(
+                  onPressed: () =>
+                      context.push(app_paths.ARTIST_DETAIL_PAGE, extra: e.value),
+                  leadingIcon: const Icon(Symbols.artist),
+                  child: Text(e.key),
+                ),
+            ],
+            child: const Text("艺术家"),
           ),
-          child: const Text("艺术家"),
-        ),
 
-        /// album
-        MenuItemButton(
-          onPressed: () {
-            final Album album =
-                AudioLibrary.instance.albumCollection[audio.album]!;
-            context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album);
-          },
-          leadingIcon: const Icon(Symbols.album),
-          child: Text(audio.album),
-        ),
+        /// album（专辑位为空的不显示：目录名不是专辑）
+        if (album != null)
+          MenuItemButton(
+            onPressed: () => context.push(app_paths.ALBUM_DETAIL_PAGE, extra: album),
+            leadingIcon: const Icon(Symbols.album),
+            child: Text(audio.album),
+          ),
 
         /// 下一首播放
         MenuItemButton(
@@ -544,8 +553,10 @@ class _AudioTileState extends State<AudioTile> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        Duration(seconds: audio.duration).toStringHMMSS(),
+                      // 时长未知（索引命中、还没读标签）不显示 0:00:00
+                      if (audio.duration > 0)
+                        Text(
+                          Duration(seconds: audio.duration).toStringHMMSS(),
                         style: TextStyle(
                           color: (widget.focus || _isNowPlaying)
                               ? scheme.primary

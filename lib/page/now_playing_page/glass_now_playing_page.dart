@@ -309,32 +309,29 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           },
         ),
         const GlassMenuDivider(),
-        // 艺术家
-        if (nowPlaying.splitedArtists.isNotEmpty)
-          ...nowPlaying.splitedArtists.map(
+        // 艺术家（搜索索引命中、未入库的歌用临时 Artist 承载这一首，保证能点进去）
+        ...nowPlaying.splitedArtists.where((n) => n.isNotEmpty).map(
             (artistName) => GlassMenuItem(
               title: artistName,
               icon: const Icon(Symbols.person, size: 20),
               onTap: () {
-                final artist =
-                    AudioLibrary.instance.artistCollection[artistName];
-                if (artist != null) {
-                  _safePush(context, app_paths.ARTIST_DETAIL_PAGE_NEW, artist);
-                }
+                final artist = AudioLibrary.instance.artistCollection[artistName] ??
+                    (Artist(name: artistName)..works.add(nowPlaying));
+                _safePush(context, app_paths.ARTIST_DETAIL_PAGE_NEW, artist);
               },
             ),
           ),
-        GlassMenuItem(
-          title: '查看专辑',
-          icon: const Icon(Symbols.album, size: 20),
-          onTap: () {
-            final album =
-                AudioLibrary.instance.albumCollection[nowPlaying.album];
-            if (album != null) {
+        // 专辑位为空（目录名不是专辑）时不给入口
+        if (nowPlaying.album.isNotEmpty)
+          GlassMenuItem(
+            title: '查看专辑',
+            icon: const Icon(Symbols.album, size: 20),
+            onTap: () {
+              final album = AudioLibrary.instance.albumCollection[nowPlaying.album] ??
+                  (Album(name: nowPlaying.album)..works.add(nowPlaying));
               _safePush(context, app_paths.ALBUM_DETAIL_PAGE_NEW, album);
-            }
-          },
-        ),
+            },
+          ),
         GlassMenuItem(
           title: '详细信息',
           icon: const Icon(Symbols.info, size: 20),

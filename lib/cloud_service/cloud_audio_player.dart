@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:path/path.dart' as path;
+import 'package:coriander_player/cloud_index/cloud_index_store.dart';
 import 'package:coriander_player/cloud_service/webdav_service.dart' as webdav;
 import 'package:coriander_player/cloud_service/cloud_cache_manager.dart';
 import 'package:coriander_player/cloud_service/cloud_cover_prefetcher.dart';
@@ -473,6 +474,7 @@ class CloudAudioPlayer {
         } catch (_) {}
 
         _updateLibraryAudioMetadata(np);
+        _writeBackToIndex(np);
       }
 
       return true;
@@ -596,6 +598,7 @@ class CloudAudioPlayer {
             } catch (_) {}
 
             _updateLibraryAudioMetadata(np);
+            _writeBackToIndex(np);
           }
         }
       }
@@ -605,12 +608,65 @@ class CloudAudioPlayer {
     await metaIndexDir.delete(recursive: true);
   }
 
+  /// 把读到的标签写回网盘索引，搜索页下次直接显示真实标题/艺术家/专辑/时长。
+  static void _writeBackToIndex(Audio audio) {
+    try {
+      final cid = audio.connectionId;
+      if (cid == null) return;
+      CloudIndexStore.instance.updateAudioTags(
+        cid,
+        audio.path,
+        title: audio.title,
+        artist: audio.artist,
+        album: audio.album,
+        durationMs: audio.duration * 1000,
+      );
+    } catch (_) {}
+  }
+
+  /// 播放中的云音频若缺标签（来自搜索索引、还没扫到音乐库），按需读一次。
+  ///
+  /// 同步索引时故意不读标签（一万多首每首两次 Range 请求太重），所以索引命中
+  /// 的歌只有文件名：时长 0、艺术家/专辑靠文件名猜。这里在它真正被播放时才花
+  /// 一次 Range（头尾约 192KB）读标签，读到后回填 nowPlaying、写进音乐库
+  /// （艺术家/专辑页才能打开）、再写回索引（下次搜索直接显示）。
+  static Future<void> ensureMetadataForPlayingAudio(Audio audio) async {
+    try {
+      if (!audio.isCloudAudio) return;
+      if (audio.artist.isNotEmpty && audio.duration > 0) return;
+      final service = await _findServiceForPath(audio.path);
+      if (service == null) {
+        LOGGER.w('[CloudAudioPlayer] ensureMetadata: no service for ${audio.path}');
+        return;
+      }
+      final file = webdav.WebDavFile(
+        path: audio.path,
+        name: audio.path.split('/').last,
+        isDirectory: false,
+        size: audio.fileSize ?? 0,
+        lastModified: DateTime.now(),
+      );
+      await _updateMetadataAsync(service, file);
+    } catch (e) {
+      LOGGER.w('[CloudAudioPlayer] ensureMetadata failed: $e');
+    }
+  }
+
   static void _updateLibraryAudioMetadata(Audio updatedAudio) {
     try {
       final library = AudioLibrary.instance;
       final existing = library.audioCollection
           .where((a) => a.path == updatedAudio.path)
           .toList();
+      if (existing.isEmpty) {
+        // 搜索索引命中、未入库的歌：读到标签后入库，艺术家/专辑页才有数据可展示
+        if (updatedAudio.isCloudAudio &&
+            (updatedAudio.artist.isNotEmpty || updatedAudio.duration > 0)) {
+          library.addCloudAudios([updatedAudio]).then((_) {
+            PlayService.instance.playbackService.refreshNowPlaying();
+          });
+        }
+      }
       for (final audio in existing) {
         audio.title = updatedAudio.title;
         audio.artist = updatedAudio.artist;

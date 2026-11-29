@@ -73,18 +73,21 @@ class UnionSearchResult {
       CloudAudioPlayer.registerPath(hit.path, service);
 
       final parsed = CloudAudioPlayer.parseFileName(hit.name);
-      final parentName = hit.parentPath.isEmpty
-          ? ''
-          : hit.parentPath.split('/').last;
+      // 标签层：这首被播放过（已补全标签）就用真实的；否则只用文件名解析，
+      // 专辑位留空——目录名不是专辑，放上去会误导。
+      final hasTag = hit.hasTag;
+      final title = hasTag && hit.title.isNotEmpty ? hit.title : parsed.title;
+      final artist = hasTag && hit.artist.isNotEmpty ? hit.artist : parsed.artist;
+      final album = hasTag ? hit.album : '';
       final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-      result.audios.add(Audio(
-        parsed.title,
-        parsed.artist,
-        parentName, // 专辑位放所在目录名，方便看出它在网盘的哪里
+      final audio = Audio(
+        title,
+        artist,
+        album,
         '',
         null,
         '',
-        0,
+        hit.durationMs ~/ 1000,
         0,
         null,
         null,
@@ -94,7 +97,12 @@ class UnionSearchResult {
         'Cloud',
         connectionId: connectionId,
         fileSize: hit.size > 0 ? hit.size : null,
-      ));
+      );
+      if (artist.isEmpty) {
+        // 空字符串 split 出来是 ['']，会把"艺术家"菜单撑出一个空项
+        audio.splitedArtists = [];
+      }
+      result.audios.add(audio);
       known.add(hit.path);
     }
   }

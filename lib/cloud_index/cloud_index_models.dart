@@ -21,6 +21,13 @@ class IndexEntry {
   /// 所属连接；爬取阶段为空，从索引库读出来时有值
   final String? connectionId;
 
+  /// 标签层（按需补全）：同步只读文件名；某首歌被播放过之后，把读到的
+  /// 标题/艺术家/专辑/时长写回索引，下次搜索直接显示。没补过时为空。
+  final String title;
+  final String artist;
+  final String album;
+  final int durationMs;
+
   const IndexEntry({
     required this.path,
     required this.parentPath,
@@ -30,7 +37,34 @@ class IndexEntry {
     this.mtimeMs = 0,
     this.etag,
     this.connectionId,
+    this.title = '',
+    this.artist = '',
+    this.album = '',
+    this.durationMs = 0,
   });
+
+  bool get hasTag => durationMs > 0 || artist.isNotEmpty || album.isNotEmpty;
+
+  IndexEntry copyWithTags({
+    String? title,
+    String? artist,
+    String? album,
+    int? durationMs,
+  }) =>
+      IndexEntry(
+        path: path,
+        parentPath: parentPath,
+        name: name,
+        isDir: isDir,
+        size: size,
+        mtimeMs: mtimeMs,
+        etag: etag,
+        connectionId: connectionId,
+        title: title ?? this.title,
+        artist: artist ?? this.artist,
+        album: album ?? this.album,
+        durationMs: durationMs ?? this.durationMs,
+      );
 
   bool get isAudio => !isDir && audioExtensions.contains(_extOf(name));
 
@@ -73,6 +107,10 @@ class IndexEntry {
         mtimeMs: row['mtime'] as int? ?? 0,
         etag: row['etag'] as String?,
         connectionId: row['connection_id'] as String?,
+        title: row['title'] as String? ?? '',
+        artist: row['artist'] as String? ?? '',
+        album: row['album'] as String? ?? '',
+        durationMs: row['duration'] as int? ?? 0,
       );
 
   @override

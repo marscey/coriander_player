@@ -29,13 +29,19 @@ class GlassAudioDetailPage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
-    final artists = List.generate(
-      audio.splitedArtists.length,
-      (i) {
-        return AudioLibrary.instance.artistCollection[audio.splitedArtists[i]]!;
-      },
-    );
-    final album = AudioLibrary.instance.albumCollection[audio.album]!;
+    // 搜索索引命中、还没读标签的歌不在音乐库集合里：用临时 Artist/Album 承载
+    // 这一首，保证详情页能渲染、点进去有内容（之前这里 `!` 直接把页面炸成空白）
+    final library = AudioLibrary.instance;
+    final artists = [
+      for (final name in audio.splitedArtists)
+        if (name.isNotEmpty)
+          library.artistCollection[name] ??
+            (Artist(name: name)..works.add(audio)),
+    ];
+    final album = audio.album.isEmpty
+        ? null
+        : (library.albumCollection[audio.album] ??
+            (Album(name: audio.album)..works.add(audio)));
     const space = SizedBox(height: 12.0);
 
     final coverSize = isMobile ? 120.0 : 200.0;
@@ -123,30 +129,30 @@ class GlassAudioDetailPage extends StatelessWidget {
                   space,
 
                   /// artists
-                  _AudioDetailTile(
-                    title: "艺术家",
-                    isMobile: isMobile,
-                    detail: Wrap(
-                      spacing: 8.0,
-                      runSpacing: 8.0,
-                      children: List.generate(
-                        artists.length,
-                        (i) {
-                          return SizedBox(
-                            width: isMobile ? double.infinity : 300,
-                            child: ArtistTile(artist: artists[i]),
-                          );
-                        },
+                  if (artists.isNotEmpty)
+                    _AudioDetailTile(
+                      title: "艺术家",
+                      isMobile: isMobile,
+                      detail: Wrap(
+                        spacing: 8.0,
+                        runSpacing: 8.0,
+                        children: [
+                          for (final a in artists)
+                            SizedBox(
+                              width: isMobile ? double.infinity : 300,
+                              child: ArtistTile(artist: a),
+                            ),
+                        ],
                       ),
                     ),
-                  ),
 
                   /// album
-                  _AudioDetailTile(
-                    title: "专辑",
-                    isMobile: isMobile,
-                    detail: AlbumTile(album: album),
-                  ),
+                  if (album != null)
+                    _AudioDetailTile(
+                      title: "专辑",
+                      isMobile: isMobile,
+                      detail: AlbumTile(album: album),
+                    ),
                   _AudioDetailTile(
                     title: "音轨",
                     isMobile: isMobile,
