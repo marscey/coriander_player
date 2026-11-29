@@ -288,7 +288,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
           listenable: PlaylistManager.instance,
           builder: (context, _) => GlassMenuItem(
             title: '添加到歌单',
-            icon: const Icon(Symbols.queue_music, size: 20),
+            icon: const Icon(Symbols.queue_music_rounded, size: 20),
             onTap: () {
               _showAddToPlaylistSheet(context, nowPlaying);
             },
@@ -296,7 +296,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '添加到我的最爱',
-          icon: const Icon(Symbols.favorite, size: 20),
+          icon: const Icon(Symbols.favorite_rounded, size: 20),
           onTap: () {
             final favorites = BUILTIN_FAVORITES;
             final added = favorites.audios.containsKey(nowPlaying.path);
@@ -308,41 +308,43 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             showTextOnSnackBar("成功将「${nowPlaying.title}」添加到「我的最爱」");
           },
         ),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         // 艺术家（搜索索引命中、未入库的歌用临时 Artist 承载这一首，保证能点进去）
         ...nowPlaying.splitedArtists.where((n) => n.isNotEmpty).map(
-            (artistName) => GlassMenuItem(
-              title: artistName,
-              icon: const Icon(Symbols.person, size: 20),
-              onTap: () {
-                final artist = AudioLibrary.instance.artistCollection[artistName] ??
-                    (Artist(name: artistName)..works.add(nowPlaying));
-                _safePush(context, app_paths.ARTIST_DETAIL_PAGE_NEW, artist);
-              },
+              (artistName) => GlassMenuItem(
+                title: artistName,
+                icon: const Icon(Symbols.person_rounded, size: 20),
+                onTap: () {
+                  final artist =
+                      AudioLibrary.instance.artistCollection[artistName] ??
+                          (Artist(name: artistName)..works.add(nowPlaying));
+                  _safePush(context, app_paths.ARTIST_DETAIL_PAGE_NEW, artist);
+                },
+              ),
             ),
-          ),
         // 专辑位为空（目录名不是专辑）时不给入口
         if (nowPlaying.album.isNotEmpty)
           GlassMenuItem(
             title: '查看专辑',
-            icon: const Icon(Symbols.album, size: 20),
+            icon: const Icon(Symbols.album_rounded, size: 20),
             onTap: () {
-              final album = AudioLibrary.instance.albumCollection[nowPlaying.album] ??
-                  (Album(name: nowPlaying.album)..works.add(nowPlaying));
+              final album =
+                  AudioLibrary.instance.albumCollection[nowPlaying.album] ??
+                      (Album(name: nowPlaying.album)..works.add(nowPlaying));
               _safePush(context, app_paths.ALBUM_DETAIL_PAGE_NEW, album);
             },
           ),
         GlassMenuItem(
           title: '详细信息',
-          icon: const Icon(Symbols.info, size: 20),
+          icon: const Icon(Symbols.info_rounded, size: 20),
           onTap: () {
             _safePush(context, app_paths.AUDIO_DETAIL_PAGE_NEW, nowPlaying);
           },
         ),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: '编辑标签',
-          icon: const Icon(Symbols.edit, size: 20),
+          icon: const Icon(Symbols.edit_rounded, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -358,7 +360,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         ),
         GlassMenuItem(
           title: '刮削元数据',
-          icon: const Icon(Symbols.search, size: 20),
+          icon: const Icon(Symbols.search_rounded, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -411,7 +413,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             ),
             ...playlists.map(
               (pl) => ListTile(
-                leading: const Icon(Symbols.queue_music),
+                leading: const Icon(Symbols.queue_music_rounded),
                 title: Text(pl.name),
                 onTap: () {
                   final added = pl.audios.containsKey(audio.path);
@@ -954,12 +956,12 @@ class _GlassNowPlayingViewSwitchButton extends StatelessWidget {
       builder: (context, mode, _) {
         final (icon, tooltip, nextMode) = switch (mode) {
           NowPlayingViewMode.onlyMain => (
-              Symbols.lyrics,
+              Symbols.lyrics_rounded,
               '查看歌词',
               NowPlayingViewMode.withLyric,
             ),
           NowPlayingViewMode.withLyric => (
-              Symbols.queue_music,
+              Symbols.queue_music_rounded,
               '查看播放列表',
               NowPlayingViewMode.withPlaylist,
             ),

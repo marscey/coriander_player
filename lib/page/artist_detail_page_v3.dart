@@ -155,7 +155,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.title,
+        icon: Symbols.title_rounded,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -167,7 +167,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.album,
+        icon: Symbols.album_rounded,
         name: "专辑",
         method: (list, order) {
           switch (order) {
@@ -179,7 +179,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.add,
+        icon: Symbols.add_rounded,
         name: "创建时间",
         method: (list, order) {
           switch (order) {
@@ -191,7 +191,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.edit,
+        icon: Symbols.edit_rounded,
         name: "修改时间",
         method: (list, order) {
           switch (order) {
@@ -362,13 +362,13 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                         : null,
                     onTap: () => setSortMethod(sm),
                   )),
-              const GlassMenuDivider(),
+              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
               GlassMenuItem(
                 title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
                 icon: Icon(
                   currSortOrder == SortOrder.ascending
-                      ? Symbols.arrow_upward
-                      : Symbols.arrow_downward,
+                      ? Symbols.arrow_upward_rounded
+                      : Symbols.arrow_downward_rounded,
                   size: 20,
                 ),
                 onTap: () => setSortOrder(
@@ -377,13 +377,13 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                       : SortOrder.ascending,
                 ),
               ),
-              const GlassMenuDivider(),
+              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
               GlassMenuItem(
                 title: currContentView == ContentView.list ? '列表视图' : '表格视图',
                 icon: Icon(
                   currContentView == ContentView.list
-                      ? Symbols.list
-                      : Symbols.table,
+                      ? Symbols.list_rounded
+                      : Symbols.table_rounded,
                   size: 20,
                 ),
                 onTap: () => setContentView(
@@ -1115,7 +1115,7 @@ class _AlbumTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8.0),
-            Icon(Symbols.chevron_right, size: 18.0, color: scheme.onSurface),
+            Icon(Symbols.chevron_right_rounded, size: 18.0, color: scheme.onSurface),
           ],
         ),
       ),

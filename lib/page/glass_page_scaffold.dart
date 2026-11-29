@@ -139,7 +139,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
       ));
       if (widget.menuItems.isNotEmpty) {
         allMenuItems.add(
-          GlassMenuDivider(color: scheme.outline.withValues(alpha: 0.5)),
+          GlassMenuDivider(color: scheme.onSurface.withValues(alpha: 0.12)),
         );
       }
     }

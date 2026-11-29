@@ -96,7 +96,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.title,
+        icon: Symbols.title_rounded,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -108,7 +108,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.artist,
+        icon: Symbols.artist_rounded,
         name: "艺术家",
         method: (list, order) {
           switch (order) {
@@ -120,7 +120,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.album,
+        icon: Symbols.album_rounded,
         name: "专辑",
         method: (list, order) {
           switch (order) {
@@ -132,7 +132,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.add,
+        icon: Symbols.add_rounded,
         name: "创建时间",
         method: (list, order) {
           switch (order) {
@@ -144,7 +144,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.edit,
+        icon: Symbols.edit_rounded,
         name: "修改时间",
         method: (list, order) {
           switch (order) {
@@ -230,7 +230,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
             icon: const Icon(CupertinoIcons.plus, size: 20),
             onTap: () => _showAddAudioSheet(context),
           ),
-          const GlassMenuDivider(),
+          GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         ],
         GlassMenuLabel(
           title: '排序方式',
@@ -249,13 +249,13 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                   : null,
               onTap: () => setSortMethod(sm),
             )),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
           icon: Icon(
             currSortOrder == SortOrder.ascending
-                ? Symbols.arrow_upward
-                : Symbols.arrow_downward,
+                ? Symbols.arrow_upward_rounded
+                : Symbols.arrow_downward_rounded,
             size: 20,
           ),
           onTap: () => setSortOrder(
@@ -264,11 +264,11 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                 : SortOrder.ascending,
           ),
         ),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
           icon: Icon(
-            currContentView == ContentView.list ? Symbols.list : Symbols.table,
+            currContentView == ContentView.list ? Symbols.list_rounded : Symbols.table_rounded,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -654,7 +654,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         : audiosList.first.cover,
                     builder: (context, snapshot) {
                       final placeholder = Icon(
-                        Symbols.queue_music,
+                        Symbols.queue_music_rounded,
                         size: 48.0,
                         color: scheme.onSurface,
                       );
@@ -740,7 +740,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                       Padding(
                         padding: const EdgeInsets.only(right: 10.0),
                         child: _buildMultiSelectAction(
-                          icon: Symbols.delete_forever,
+                          icon: Symbols.delete_forever_rounded,
                           label: '移除选中',
                           scheme: scheme,
                           onTap: () {

@@ -92,7 +92,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: Symbols.numbers,
+        icon: Symbols.numbers_rounded,
         name: "音轨",
         method: (list, order) {
           switch (order) {
@@ -104,7 +104,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.title,
+        icon: Symbols.title_rounded,
         name: "标题",
         method: (list, order) {
           switch (order) {
@@ -116,7 +116,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         },
       ),
       SortMethodDesc(
-        icon: Symbols.artist,
+        icon: Symbols.artist_rounded,
         name: "艺术家",
         method: (list, order) {
           switch (order) {
@@ -210,13 +210,13 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                   : null,
               onTap: () => setSortMethod(sm),
             )),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
           icon: Icon(
             currSortOrder == SortOrder.ascending
-                ? Symbols.arrow_upward
-                : Symbols.arrow_downward,
+                ? Symbols.arrow_upward_rounded
+                : Symbols.arrow_downward_rounded,
             size: 20,
           ),
           onTap: () => setSortOrder(
@@ -225,11 +225,11 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                 : SortOrder.ascending,
           ),
         ),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
           icon: Icon(
-            currContentView == ContentView.list ? Symbols.list : Symbols.table,
+            currContentView == ContentView.list ? Symbols.list_rounded : Symbols.table_rounded,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -456,7 +456,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                         : widget.album.works.first.cover,
                     builder: (context, snapshot) {
                       final placeholder = Icon(
-                        Symbols.album,
+                        Symbols.album_rounded,
                         size: 48.0,
                         color: scheme.onSurface,
                       );

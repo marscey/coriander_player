@@ -145,9 +145,9 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
             child: Icon(
               item.isBuiltIn
                   ? (item.builtInId == 'favorites'
-                      ? Symbols.favorite
-                      : Symbols.history)
-                  : Symbols.queue_music,
+                      ? Symbols.favorite_rounded
+                      : Symbols.history_rounded)
+                  : Symbols.queue_music_rounded,
               size: 28,
               color: item.isBuiltIn
                   ? scheme.onTertiaryContainer
@@ -194,14 +194,14 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                   IconButton(
                     tooltip: "编辑",
                     onPressed: () => editPlaylist(context, item),
-                    icon: const Icon(Symbols.edit),
+                    icon: const Icon(Symbols.edit_rounded),
                   ),
                   const SizedBox(width: 8.0),
                   IconButton(
                     tooltip: "删除",
                     onPressed: () => _manager.removePlaylist(item),
                     color: scheme.error,
-                    icon: const Icon(Symbols.delete),
+                    icon: const Icon(Symbols.delete_rounded),
                   ),
                 ],
               ),
@@ -238,7 +238,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       },
       primaryAction: FilledButton.icon(
         onPressed: () => newPlaylist(context),
-        icon: const Icon(Symbols.add),
+        icon: const Icon(Symbols.add_rounded),
         label: const Text("新建歌单"),
         style: const ButtonStyle(
           fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
@@ -253,10 +253,10 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           ),
         GlassMenuItem(
           title: '新建歌单',
-          icon: const Icon(Symbols.add, size: 20),
+          icon: const Icon(Symbols.add_rounded, size: 20),
           onTap: () => newPlaylist(context),
         ),
-        const GlassMenuDivider(),
+        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
       ],
       showBackButton: false,
       showSettingsButton: true,
@@ -266,7 +266,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       enableContentViewSwitch: true,
       sortMethods: [
         SortMethodDesc(
-          icon: Symbols.title,
+          icon: Symbols.title_rounded,
           name: "名称",
           method: (list, order) {
             switch (order) {
@@ -351,9 +351,9 @@ class _GlassPlaylistTile extends StatelessWidget {
                 child: Icon(
                   item.isBuiltIn
                       ? (item.builtInId == 'favorites'
-                          ? Symbols.favorite
-                          : Symbols.history)
-                      : Symbols.queue_music,
+                          ? Symbols.favorite_rounded
+                          : Symbols.history_rounded)
+                      : Symbols.queue_music_rounded,
                   size: 28,
                   color: item.isBuiltIn
                       ? scheme.onTertiaryContainer
@@ -424,14 +424,14 @@ class _GlassPlaylistTile extends StatelessWidget {
               IconButton(
                 tooltip: "编辑",
                 onPressed: onEdit,
-                icon: Icon(Symbols.edit,
+                icon: Icon(Symbols.edit_rounded,
                     color: scheme.onSurface.withValues(alpha: 0.7), size: 20),
               ),
               IconButton(
                 tooltip: "删除",
                 onPressed: onDelete,
                 color: scheme.error,
-                icon: Icon(Symbols.delete, size: 20),
+                icon: Icon(Symbols.delete_rounded, size: 20),
               ),
             ],
           ],

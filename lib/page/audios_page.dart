@@ -129,12 +129,12 @@ class _AudiosPageState extends State<AudiosPage> {
                   context.push('/audios', extra: nowPlaying);
                 },
               ),
-              const GlassMenuDivider(),
+              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
             ],
           ],
           sortMethods: [
             SortMethodDesc(
-              icon: Symbols.title,
+              icon: Symbols.title_rounded,
               name: "标题",
               method: (list, order) {
                 switch (order) {
@@ -148,7 +148,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.artist,
+              icon: Symbols.artist_rounded,
               name: "艺术家",
               method: (list, order) {
                 switch (order) {
@@ -162,7 +162,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.album,
+              icon: Symbols.album_rounded,
               name: "专辑",
               method: (list, order) {
                 switch (order) {
@@ -176,7 +176,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.add,
+              icon: Symbols.add_rounded,
               name: "创建时间",
               method: (list, order) {
                 switch (order) {
@@ -190,7 +190,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: Symbols.edit,
+              icon: Symbols.edit_rounded,
               name: "修改时间",
               method: (list, order) {
                 switch (order) {

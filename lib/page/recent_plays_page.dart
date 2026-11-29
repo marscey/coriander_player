@@ -109,7 +109,7 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
                 icon: const Icon(Icons.my_location, size: 20),
                 onTap: _locatePlaying,
               ),
-              const GlassMenuDivider(),
+              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
             ],
           ],
           emptyStateBuilder: (context) {
@@ -118,7 +118,7 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Symbols.history, size: 64, color: scheme.outline),
+                  Icon(Symbols.history_rounded, size: 64, color: scheme.outline),
                   const SizedBox(height: 16),
                   Text('暂无播放记录',
                       style: TextStyle(color: scheme.onSurfaceVariant)),
