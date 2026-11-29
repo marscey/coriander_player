@@ -193,7 +193,15 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   // ─── GlassMenu 菜单项 ───────────────────────────────
 
   List<Widget> get _menuItems => [
-        const GlassMenuLabel(title: '排序方式'),
+        GlassMenuLabel(
+          title: '排序方式',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.8,
+          ),
+        ),
         ...sortMethods.map((sm) => GlassMenuItem(
               title: sm.name,
               icon: Icon(sm.icon, size: 20),

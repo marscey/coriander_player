@@ -275,6 +275,8 @@ class _GlassSearchResultPage extends StatelessWidget {
               ),
             ),
             body: Column(
+              // stretch 让标题块铺满整行，否则内层 Column 按内容宽度被外层居中
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(20, topPad, 20, 12),

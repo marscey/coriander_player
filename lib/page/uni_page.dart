@@ -272,7 +272,8 @@ class _UniPageState<T> extends State<UniPage<T>> {
   }
 
   /// 构建 GlassMenu 菜单项（与 Artist V3 的 ⋯ 菜单完全一致）
-  List<Widget> _buildGlassMenuItems() {
+  List<Widget> _buildGlassMenuItems(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final items = <Widget>[];
 
     // 自定义菜单项（页面级，如"新建歌单"、"添加连接"等）
@@ -282,7 +283,16 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 排序方式
     if (widget.enableSortMethod && widget.sortMethods != null) {
-      items.add(const GlassMenuLabel(title: '排序方式'));
+      items.add(GlassMenuLabel(
+        title: '排序方式',
+        // 包内默认 caption 色 alpha 0.45，在玻璃底上太淡看不清，这里提亮一档
+        style: TextStyle(
+          color: scheme.onSurfaceVariant,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+        ),
+      ));
       items.addAll(
         widget.sortMethods!.map((sm) => GlassMenuItem(
               title: sm.name,
@@ -728,7 +738,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       // 普通模式下：menuItems 为 primaryAction 菜单项 + 排序/视图切换等
       final glassMenuItems = isInMultiSelectView
           ? _buildMultiSelectGlassMenuItems(multiSelectController!)
-          : _buildGlassMenuItems();
+          : _buildGlassMenuItems(context);
 
       // 多选模式参数
       final isAllSelected = isInMultiSelectView &&

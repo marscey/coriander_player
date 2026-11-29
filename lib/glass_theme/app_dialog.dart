@@ -140,6 +140,7 @@ class GlassBottomSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
     final maxHeight = MediaQuery.of(context).size.height * 0.85;
 
@@ -163,9 +164,14 @@ class GlassBottomSheetBody extends StatelessWidget {
               quality: GlassQuality.standard,
               shape: const LiquidRoundedSuperellipse(borderRadius: 24),
               settings: sheetSettings(glassIsDark(context)),
-              child: Material(
-                type: MaterialType.transparency,
-                child: child,
+              // 玻璃层之上再压一层半透明底色，进一步遮住下层列表透上来的
+              // 封面/文字色块，避免底表内部看起来发花、有马赛克感
+              child: ColoredBox(
+                color: scheme.surface.withValues(alpha: 0.28),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: child,
+                ),
               ),
             ),
           ),

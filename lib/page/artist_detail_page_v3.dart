@@ -345,7 +345,15 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
               useOwnLayer: true,
             ),
             items: [
-              const GlassMenuLabel(title: '排序方式'),
+              GlassMenuLabel(
+                title: '排序方式',
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                ),
+              ),
               ...sortMethods.map((sm) => GlassMenuItem(
                     title: sm.name,
                     icon: Icon(sm.icon, size: 20),

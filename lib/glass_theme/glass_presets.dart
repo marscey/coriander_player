@@ -161,10 +161,12 @@ LiquidGlassSettings searchSettings(bool isDark) => _settings(
 ///
 /// 浅色从 12% 白提到 24% 白：底表盖在整屏内容上，纯靠 12% 会显得比同页
 /// ⋯ 菜单暗一档；加一点白霜后亮度与菜单接近，深色仍保持高不透明。
+/// blur 适当加大、白霜再提一档：避免透过底表看到下层封面/文字被采样成
+/// 一块块模糊色块（马赛克感）。
 LiquidGlassSettings sheetSettings(bool isDark) => _settings(
-      blur: 10,
+      blur: 16,
       thickness: 10,
-      glassColor: isDark ? const Color(0xE61C1C1E) : const Color(0x3DFFFFFF),
+      glassColor: isDark ? const Color(0xE61C1C1E) : const Color(0x52FFFFFF),
       lightIntensity: 0.7,
       ambientStrength: 0.4,
       saturation: 1.2,
