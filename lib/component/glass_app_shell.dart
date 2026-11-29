@@ -280,6 +280,15 @@ class _GlassAppShellState extends State<GlassAppShell> {
           onSearchToggle: (active) {
             if (active) {
               setState(() => _isSearching = true);
+              // 收起态药丸被点时组件只回调 onSearchToggle(true)，不会请求焦点；
+              // autoFocusOnExpand 又不能开（滚动进 mini 模式也会把 isActive 置 true，
+              // 开了会一滚就弹键盘）。所以只在"用户点击"这条路径手动聚焦。
+              // 等 60ms 让药丸先完成展开布局再挂 IME。
+              Future.delayed(const Duration(milliseconds: 60), () {
+                if (mounted && _isSearching && !_searchFocusNode.hasFocus) {
+                  _searchFocusNode.requestFocus();
+                }
+              });
             } else {
               setState(() {
                 _isSearching = false;

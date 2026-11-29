@@ -234,7 +234,9 @@ class _GlassSearchResultPage extends StatelessWidget {
             result.audios.length + result.artists.length + result.album.length;
 
         return GlassScaffold(
-          backgroundColor: Colors.transparent,
+          // 子页面路由是 opaque:false（返回不闪白），下层页面会一直参与绘制，
+          // 所以每个子页面必须自己铺背景；透明会把来源页（如类别页）透出来叠在一起。
+          background: buildGlassBackground(scheme),
           edgeFade: false,
           appBarHeight: 56.0,
           bottomBarHeight: searchBarTotal,
