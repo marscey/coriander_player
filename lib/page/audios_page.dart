@@ -176,7 +176,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: CupertinoIcons.plus,
+              icon: CupertinoIcons.clock_fill,
               name: "创建时间",
               method: (list, order) {
                 switch (order) {
@@ -190,7 +190,7 @@ class _AudiosPageState extends State<AudiosPage> {
               },
             ),
             SortMethodDesc(
-              icon: CupertinoIcons.pencil,
+              icon: CupertinoIcons.pencil_circle_fill,
               name: "修改时间",
               method: (list, order) {
                 switch (order) {

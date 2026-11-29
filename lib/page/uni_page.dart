@@ -311,10 +311,10 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-        icon: Icon(fill: 1, 
+        icon: Icon(fill: 1,
           currSortOrder == SortOrder.ascending
-              ? CupertinoIcons.arrow_up
-              : CupertinoIcons.arrow_down,
+              ? CupertinoIcons.arrow_up_circle_fill
+              : CupertinoIcons.arrow_down_circle_fill,
           size: 20,
         ),
         onTap: () => setSortOrder(
@@ -333,9 +333,9 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-        icon: Icon(fill: 1, 
+        icon: Icon(fill: 1,
           currContentView == ContentView.list
-              ? CupertinoIcons.list_bullet
+              ? CupertinoIcons.square_list_fill
               : CupertinoIcons.square_grid_2x2_fill,
           size: 20,
         ),
@@ -363,7 +363,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       ));
       items.add(GlassMenuItem(
         title: '随机播放',
-        icon: const Icon(CupertinoIcons.shuffle, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.shuffle_thick, fill: 1, size: 20),
         onTap: () => PlayService.instance.playbackService.shuffleAndPlay(
           widget.contentList as List<Audio>,
         ),
@@ -895,7 +895,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
         IconButton(
           tooltip: '设置',
           onPressed: () => context.push(app_paths.SETTINGS_PAGE),
-          icon: const Icon(CupertinoIcons.gear, fill: 1),
+          icon: const Icon(CupertinoIcons.gear_solid, fill: 1),
         ),
       );
     }

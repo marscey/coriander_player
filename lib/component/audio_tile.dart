@@ -257,7 +257,7 @@ class _AudioTileState extends State<AudioTile> {
               }
             });
           },
-          leadingIcon: const Icon(CupertinoIcons.pencil, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1),
           child: const Text("编辑标签"),
         ),
 
@@ -706,7 +706,7 @@ class _AudioTileState extends State<AudioTile> {
         onTap: () => context.push(app_paths.AUDIO_DETAIL_PAGE, extra: audio),
       ),
       _ContextMenuEntry(
-        icon: CupertinoIcons.pencil,
+        icon: CupertinoIcons.pencil_circle_fill,
         title: '编辑标签',
         onTap: () {
           Navigator.push(

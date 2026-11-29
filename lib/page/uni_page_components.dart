@@ -20,7 +20,7 @@ class ShufflePlay<T> extends StatelessWidget {
       onPressed: () => PlayService.instance.playbackService.shuffleAndPlay(
         contentList as List<Audio>,
       ),
-      icon: const Icon(CupertinoIcons.shuffle, fill: 1),
+      icon: const Icon(CupertinoIcons.shuffle_thick, fill: 1),
     );
   }
 }
@@ -162,7 +162,7 @@ class SortMethodComboBox<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(fill: 1, 
-                      CupertinoIcons.sort_up,
+                      CupertinoIcons.sort_up_circle_fill,
                       size: 24,
                       color: scheme.onSecondaryContainer,
                     ),
@@ -202,7 +202,7 @@ class SortOrderSwitch<T> extends StatelessWidget {
       onPressed: () => setSortOrder(
         isAscending ? SortOrder.decending : SortOrder.ascending,
       ),
-      icon: Icon(fill: 1, isAscending ? CupertinoIcons.arrow_up : CupertinoIcons.arrow_down),
+      icon: Icon(fill: 1, isAscending ? CupertinoIcons.arrow_up_circle_fill : CupertinoIcons.arrow_down_circle_fill),
     );
   }
 }
@@ -221,7 +221,7 @@ class ContentViewSwitch<T> extends StatelessWidget {
       onPressed: () => setContentView(
         isListView ? ContentView.table : ContentView.list,
       ),
-      icon: Icon(fill: 1, isListView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2_fill),
+      icon: Icon(fill: 1, isListView ? CupertinoIcons.square_list_fill : CupertinoIcons.square_grid_2x2_fill),
     );
   }
 }

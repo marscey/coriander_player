@@ -347,7 +347,7 @@ class _NowPlayingMoreAction extends StatelessWidget {
               }
             });
           },
-          leadingIcon: const Icon(CupertinoIcons.pencil, fill: 1),
+          leadingIcon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1),
           child: const Text("编辑标签"),
         ),
         MenuItemButton(
@@ -553,7 +553,7 @@ class _NowPlayingShuffleSwitch extends StatelessWidget {
         onPressed: () {
           playbackService.useShuffle(!shuffle);
         },
-        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle : CupertinoIcons.shuffle),
+        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle_thick : CupertinoIcons.shuffle_thick),
         color: scheme.onSecondaryContainer,
       ),
     );

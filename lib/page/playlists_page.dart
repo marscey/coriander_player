@@ -1,5 +1,6 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/library/playlist.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:coriander_player/play_service/play_service.dart';
@@ -100,6 +101,63 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     _manager.renamePlaylist(playlist, name);
   }
 
+  /// 删除歌单前二次确认，避免列表项上误触直接删除
+  Future<void> _confirmDeletePlaylist(
+      BuildContext context, Playlist playlist) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AdaptiveDialog(
+        title: const Text('删除歌单'),
+        content: Text('确定要删除歌单「${playlist.name}」吗？此操作不可恢复。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('删除', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      _manager.removePlaylist(playlist);
+    }
+  }
+
+  /// 列表项右侧竖排三点菜单：编辑 / 删除
+  Widget _buildRowMenu(BuildContext context, Playlist playlist) {
+    return PopupMenuButton<String>(
+      padding: EdgeInsets.zero,
+      icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
+      itemBuilder: (menuContext) => [
+        PopupMenuItem<String>(
+          value: 'edit',
+          child: ListTile(
+            leading: const Icon(CupertinoIcons.pencil_circle_fill, size: 22),
+            title: const Text('编辑'),
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'delete',
+          child: ListTile(
+            leading: const Icon(CupertinoIcons.trash_fill,
+                size: 22, color: Colors.red),
+            title: const Text('删除', style: TextStyle(color: Colors.red)),
+          ),
+        ),
+      ],
+      onSelected: (value) {
+        if (value == 'edit') {
+          editPlaylist(context, playlist);
+        } else if (value == 'delete') {
+          _confirmDeletePlaylist(context, playlist);
+        }
+      },
+    );
+  }
+
   Widget _buildPlaylistTile(
       BuildContext context, Playlist item, int i, bool isBuiltInDivider) {
     final useGlass = AppPreference.instance.glassActive;
@@ -112,7 +170,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         isPlaying: _isPlaylistPlaying(item),
         showDivider: isBuiltInDivider,
         onEdit: () => editPlaylist(context, item),
-        onDelete: () => _manager.removePlaylist(item),
+        onDelete: () => _confirmDeletePlaylist(context, item),
         onTap: () => context.push(app_paths.PLAYLIST_DETAIL_PAGE, extra: item),
       );
     }
@@ -188,23 +246,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         ),
         trailing: item.isBuiltIn
             ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: "编辑",
-                    onPressed: () => editPlaylist(context, item),
-                    icon: const Icon(CupertinoIcons.pencil, fill: 1),
-                  ),
-                  const SizedBox(width: 8.0),
-                  IconButton(
-                    tooltip: "删除",
-                    onPressed: () => _manager.removePlaylist(item),
-                    color: scheme.error,
-                    icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
-                  ),
-                ],
-              ),
+            : _buildRowMenu(context, item),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8.0),
         ),
@@ -420,20 +462,38 @@ class _GlassPlaylistTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (!item.isBuiltIn) ...[
-              IconButton(
-                tooltip: "编辑",
-                onPressed: onEdit,
-                icon: Icon(CupertinoIcons.pencil, fill: 1,
-                    color: scheme.onSurface.withValues(alpha: 0.7), size: 20),
+            if (!item.isBuiltIn)
+              PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                icon: Icon(CupertinoIcons.ellipsis_vertical,
+                    size: 20, color: scheme.onSurfaceVariant),
+                itemBuilder: (menuContext) => [
+                  PopupMenuItem<String>(
+                    value: 'edit',
+                    child: ListTile(
+                      leading: const Icon(CupertinoIcons.pencil_circle_fill,
+                          size: 22),
+                      title: const Text('编辑'),
+                    ),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: ListTile(
+                      leading: const Icon(CupertinoIcons.trash_fill,
+                          size: 22, color: Colors.red),
+                      title: const Text('删除',
+                          style: TextStyle(color: Colors.red)),
+                    ),
+                  ),
+                ],
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    onEdit();
+                  } else if (value == 'delete') {
+                    onDelete();
+                  }
+                },
               ),
-              IconButton(
-                tooltip: "删除",
-                onPressed: onDelete,
-                color: scheme.error,
-                icon: Icon(CupertinoIcons.trash_fill, fill: 1, size: 20),
-              ),
-            ],
           ],
         ),
       ),

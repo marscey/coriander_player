@@ -19,7 +19,7 @@ class ArtistSeparatorEditor extends StatelessWidget {
     return SettingsTile(
       description: "自定义艺术家分隔符",
       action: FilledButton.icon(
-        icon: const Icon(CupertinoIcons.pencil, fill: 1),
+        icon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1),
         label: const Text("管理艺术家分隔符"),
         onPressed: () {
           showDialog(

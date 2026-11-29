@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:provider/provider.dart';
 import '../../cloud_service/cloud_connection.dart';
@@ -25,6 +26,8 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
   late String _password;
   bool _isTesting = false;
   bool _isLoading = false;
+  String? _testMessage;
+  bool _testOk = false;
 
   @override
   void initState() {
@@ -127,6 +130,10 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
               ),
               const SizedBox(height: 16),
               if (_isTesting) const AppProgressBar(),
+              if (_testMessage != null) ...[
+                const SizedBox(height: 10),
+                _buildStatusBanner(),
+              ],
             ],
           ),
         ),
@@ -162,6 +169,37 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
     );
   }
 
+  Widget _buildStatusBanner() {
+    final scheme = Theme.of(context).colorScheme;
+    final color = _testOk ? Colors.green : Colors.red;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.5),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _testOk
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.exclamationmark_circle_fill,
+            size: 20,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _testMessage!,
+              style: TextStyle(color: color, fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _testConnection() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -169,6 +207,7 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
 
     setState(() {
       _isTesting = true;
+      _testMessage = null;
     });
 
     try {
@@ -181,18 +220,17 @@ class _GlassCloudConnectionFormState extends State<GlassCloudConnectionForm> {
       final isConnected = await service.testConnection();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isConnected ? '连接成功' : '连接失败'),
-            backgroundColor: isConnected ? Colors.green : Colors.red,
-          ),
-        );
+        setState(() {
+          _testOk = isConnected;
+          _testMessage = isConnected ? '连接成功' : '连接失败';
+        });
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('连接测试失败：$e')),
-        );
+        setState(() {
+          _testOk = false;
+          _testMessage = '连接测试失败：$e';
+        });
       }
     } finally {
       if (mounted) {

@@ -733,7 +733,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                 child: ListTile(
                   leading: Icon(fill: 1, _viewMode == LocalViewMode.list
                       ? CupertinoIcons.square_grid_2x2_fill
-                      : CupertinoIcons.list_bullet),
+                      : CupertinoIcons.square_list_fill),
                   title:
                       Text(_viewMode == LocalViewMode.list ? '网格视图' : '列表视图'),
                   contentPadding: EdgeInsets.zero,
@@ -744,7 +744,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
                       color:
                           _sortBy == LocalSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -756,7 +756,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
                       color:
                           _sortBy == LocalSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -801,8 +801,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     if (_sortBy != sortBy) return null;
     return Icon(fill: 1, 
       _sortOrder == LocalSortOrder.ascending
-          ? CupertinoIcons.arrow_up
-          : CupertinoIcons.arrow_down,
+          ? CupertinoIcons.arrow_up_circle_fill
+          : CupertinoIcons.arrow_down_circle_fill,
       size: 16,
       color: Theme.of(context).colorScheme.primary,
     );

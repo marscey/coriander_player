@@ -140,6 +140,11 @@ Future<void> readPlaylists() async {
     final playlistsStr = File(playlistsPath).readAsStringSync();
     final List playlistsJson = json.decode(playlistsStr);
 
+    // 重新从磁盘载入前清空已有自建歌单；本方法可能在索引重建后被多次调用，
+    // 不清空会在全局 PLAYLISTS 上重复追加，导致列表出现重复歌单。
+    PLAYLISTS.removeWhere((p) => !p.isBuiltIn);
+
+    final loadedSignatures = <String>{};
     for (Map item in playlistsJson) {
       final playlist = Playlist.fromMap(item);
       if (playlist.isBuiltIn) {
@@ -150,6 +155,10 @@ Future<void> readPlaylists() async {
         // "最近播放"内置歌单：内容由 RecentPlayService 动态管理，跳过
         continue;
       }
+      // 磁盘上若已残留同名同内容的重复条目，只保留第一条
+      final signature =
+          "${playlist.name}|${playlist.audios.keys.join(',')}";
+      if (!loadedSignatures.add(signature)) continue;
       PLAYLISTS.add(playlist);
     }
   } catch (err, trace) {

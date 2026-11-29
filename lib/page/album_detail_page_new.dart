@@ -91,7 +91,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   void _initSortAndView() {
     sortMethods = [
       SortMethodDesc(
-        icon: CupertinoIcons.number,
+        icon: CupertinoIcons.number_circle_fill,
         name: "音轨",
         method: (list, order) {
           switch (order) {
@@ -214,8 +214,8 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
           icon: Icon(fill: 1, 
             currSortOrder == SortOrder.ascending
-                ? CupertinoIcons.arrow_up
-                : CupertinoIcons.arrow_down,
+                ? CupertinoIcons.arrow_up_circle_fill
+                : CupertinoIcons.arrow_down_circle_fill,
             size: 20,
           ),
           onTap: () => setSortOrder(
@@ -228,7 +228,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
           icon: Icon(fill: 1, 
-            currContentView == ContentView.list ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2_fill,
+            currContentView == ContentView.list ? CupertinoIcons.square_list_fill : CupertinoIcons.square_grid_2x2_fill,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -370,7 +370,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(fill: 1, CupertinoIcons.shuffle, size: 18),
+                            Icon(fill: 1, CupertinoIcons.shuffle_thick, size: 18),
                             SizedBox(width: 6),
                             Text('随机播放',
                                 style: TextStyle(

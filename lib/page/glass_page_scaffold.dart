@@ -133,7 +133,7 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
     if (widget.showSettingsButton && !widget.isSelectionMode) {
       allMenuItems.add(GlassMenuItem(
         title: '设置',
-        icon: const Icon(CupertinoIcons.gear, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.gear_solid, fill: 1, size: 20),
         onTap: () => context.push(app_paths.SETTINGS_PAGE),
       ));
       if (widget.menuItems.isNotEmpty) {

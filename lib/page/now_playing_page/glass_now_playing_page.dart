@@ -343,7 +343,7 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
         GlassMenuItem(
           title: '编辑标签',
-          icon: const Icon(CupertinoIcons.pencil, fill: 1, size: 20),
+          icon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1, size: 20),
           onTap: () {
             showDialog(
               context: context,
@@ -999,7 +999,7 @@ class _GlassNowPlayingShuffleSwitch extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: playbackService.shuffle,
       builder: (context, shuffle, _) => GlassButton(
-        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle : CupertinoIcons.shuffle, size: 20),
+        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle_thick : CupertinoIcons.shuffle_thick, size: 20),
         iconSize: 20,
         width: 44,
         height: 44,

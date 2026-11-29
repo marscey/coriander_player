@@ -178,7 +178,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: CupertinoIcons.plus,
+        icon: CupertinoIcons.clock_fill,
         name: "创建时间",
         method: (list, order) {
           switch (order) {
@@ -190,7 +190,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
         },
       ),
       SortMethodDesc(
-        icon: CupertinoIcons.pencil,
+        icon: CupertinoIcons.pencil_circle_fill,
         name: "修改时间",
         method: (list, order) {
           switch (order) {
@@ -366,8 +366,8 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                 title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
                 icon: Icon(fill: 1, 
                   currSortOrder == SortOrder.ascending
-                      ? CupertinoIcons.arrow_up
-                      : CupertinoIcons.arrow_down,
+                      ? CupertinoIcons.arrow_up_circle_fill
+                      : CupertinoIcons.arrow_down_circle_fill,
                   size: 20,
                 ),
                 onTap: () => setSortOrder(
@@ -381,7 +381,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                 title: currContentView == ContentView.list ? '列表视图' : '表格视图',
                 icon: Icon(fill: 1, 
                   currContentView == ContentView.list
-                      ? CupertinoIcons.list_bullet
+                      ? CupertinoIcons.square_list_fill
                       : CupertinoIcons.square_grid_2x2_fill,
                   size: 20,
                 ),
@@ -618,7 +618,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(fill: 1, CupertinoIcons.shuffle, size: 18),
+                            Icon(fill: 1, CupertinoIcons.shuffle_thick, size: 18),
                             SizedBox(width: 6),
                             Text('随机播放',
                                 style: TextStyle(

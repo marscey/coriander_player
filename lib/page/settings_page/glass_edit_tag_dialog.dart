@@ -445,7 +445,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
   Widget _buildHeader(ColorScheme scheme) {
     return Row(
       children: [
-        Icon(CupertinoIcons.pencil, fill: 1, color: scheme.primary),
+        Icon(CupertinoIcons.pencil_circle_fill, fill: 1, color: scheme.primary),
         const SizedBox(width: 8.0),
         Text(
           widget.autoSearch ? "刮削元数据" : "编辑标签",
@@ -480,7 +480,7 @@ class _GlassEditTagDialogState extends State<GlassEditTagDialog> {
                   "轨道号",
                   scheme,
                   keyboardType: TextInputType.number,
-                  icon: CupertinoIcons.number,
+                  icon: CupertinoIcons.number_circle_fill,
                 ),
               ),
               const SizedBox(width: 8.0),

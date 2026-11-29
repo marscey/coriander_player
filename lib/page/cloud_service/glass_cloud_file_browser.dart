@@ -710,7 +710,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       GlassMenuItem(
         title: _viewMode == FileViewMode.list ? '网格视图' : '列表视图',
         icon: Icon(fill: 1, 
-          _viewMode == FileViewMode.list ? CupertinoIcons.square_grid_2x2_fill : CupertinoIcons.list_bullet,
+          _viewMode == FileViewMode.list ? CupertinoIcons.square_grid_2x2_fill : CupertinoIcons.square_list_fill,
           size: 20,
         ),
         onTap: () {
@@ -726,12 +726,12 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按名称',
-        icon: Icon(CupertinoIcons.sort_up, fill: 1, size: 20),
+        icon: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.name
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
-                    ? CupertinoIcons.arrow_up
-                    : CupertinoIcons.arrow_down,
+                    ? CupertinoIcons.arrow_up_circle_fill
+                    : CupertinoIcons.arrow_down_circle_fill,
                 size: 14,
                 color: scheme.primary,
               )
@@ -740,12 +740,12 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按大小',
-        icon: Icon(CupertinoIcons.sort_up, fill: 1, size: 20),
+        icon: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.size
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
-                    ? CupertinoIcons.arrow_up
-                    : CupertinoIcons.arrow_down,
+                    ? CupertinoIcons.arrow_up_circle_fill
+                    : CupertinoIcons.arrow_down_circle_fill,
                 size: 14,
                 color: scheme.primary,
               )
@@ -758,8 +758,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         trailing: _sortBy == FileSortBy.lastModified
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
-                    ? CupertinoIcons.arrow_up
-                    : CupertinoIcons.arrow_down,
+                    ? CupertinoIcons.arrow_up_circle_fill
+                    : CupertinoIcons.arrow_down_circle_fill,
                 size: 14,
                 color: scheme.primary,
               )
@@ -772,8 +772,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         trailing: _sortBy == FileSortBy.type
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
-                    ? CupertinoIcons.arrow_up
-                    : CupertinoIcons.arrow_down,
+                    ? CupertinoIcons.arrow_up_circle_fill
+                    : CupertinoIcons.arrow_down_circle_fill,
                 size: 14,
                 color: scheme.primary,
               )
@@ -910,7 +910,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     onTap: () => _playAll(audioFiles),
                   ),
                   _buildHeaderActionButton(
-                    icon: CupertinoIcons.shuffle,
+                    icon: CupertinoIcons.shuffle_thick,
                     label: '随机播放',
                     scheme: scheme,
                     onTap: () => _shuffleAll(audioFiles),
@@ -1200,7 +1200,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         width: iconSize,
         height: iconSize,
         child:
-            Icon(fill: 1, CupertinoIcons.doc, size: 32, color: scheme.onSurfaceVariant),
+            Icon(fill: 1, CupertinoIcons.doc_fill, size: 32, color: scheme.onSurfaceVariant),
       );
     }
   }
@@ -1422,7 +1422,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 80, borderRadius: 8);
     } else {
-      return Icon(fill: 1, CupertinoIcons.doc, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(fill: 1, CupertinoIcons.doc_fill, size: 48, color: scheme.onSurfaceVariant);
     }
   }
 

@@ -110,7 +110,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: CupertinoIcons.plus,
+          icon: CupertinoIcons.clock_fill,
           name: "创建时间",
           method: (list, order) {
             switch (order) {
@@ -124,7 +124,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPageMaterial> {
           },
         ),
         SortMethodDesc(
-          icon: CupertinoIcons.pencil,
+          icon: CupertinoIcons.pencil_circle_fill,
           name: "修改时间",
           method: (list, order) {
             switch (order) {

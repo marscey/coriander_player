@@ -954,7 +954,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
                 child: ListTile(
                   leading: Icon(fill: 1, _viewMode == FileViewMode.list
                       ? CupertinoIcons.square_grid_2x2_fill
-                      : CupertinoIcons.list_bullet),
+                      : CupertinoIcons.square_list_fill),
                   title: Text(_viewMode == FileViewMode.list ? '网格视图' : '列表视图'),
                   contentPadding: EdgeInsets.zero,
                   minLeadingWidth: 24,
@@ -965,7 +965,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
                       color:
                           _sortBy == FileSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -977,7 +977,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
                       color:
                           _sortBy == FileSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -1053,8 +1053,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
     if (_sortBy != sortBy) return null;
     return Icon(fill: 1, 
       _sortOrder == FileSortOrder.ascending
-          ? CupertinoIcons.arrow_up
-          : CupertinoIcons.arrow_down,
+          ? CupertinoIcons.arrow_up_circle_fill
+          : CupertinoIcons.arrow_down_circle_fill,
       size: 16,
       color: Theme.of(context).colorScheme.primary,
     );
