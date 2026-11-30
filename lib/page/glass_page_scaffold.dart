@@ -279,11 +279,9 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
           )
         : null;
 
-    // 计算中间胶囊的左右偏移；导航栏右侧 actions（如搜索图标）与更多按钮各占一列
+    // 计算中间胶囊的左右偏移
     final leftOffset = hasLeading ? 52.0 : 6.0;
-    final rightOffset = 6.0 +
-        (hasTrailing ? 52.0 : 0.0) +
-        widget.actions.length * 48.0;
+    final rightOffset = hasTrailing ? 52.0 : 6.0;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -332,25 +330,13 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
                 ),
               ),
             ),
-            // 右侧：导航栏 actions（搜索等） + 更多按钮
-            if (trailingButton != null || widget.actions.isNotEmpty)
+            // 右侧：更多按钮
+            if (trailingButton != null)
               Positioned(
                 right: 0,
                 top: 0,
                 bottom: 0,
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (int i = 0; i < widget.actions.length; i++) ...[
-                        widget.actions[i],
-                        if (i < widget.actions.length - 1)
-                          const SizedBox(width: 4),
-                      ],
-                      if (trailingButton != null) trailingButton,
-                    ],
-                  ),
-                ),
+                child: Center(child: trailingButton),
               ),
           ],
         ),
@@ -544,6 +530,7 @@ class GlassPageHeader extends StatefulWidget {
     this.subtitle,
     this.actionButtons,
     this.searchField,
+    this.trailing,
   });
 
   final String title;
@@ -552,6 +539,9 @@ class GlassPageHeader extends StatefulWidget {
 
   /// 搜索模式下替换标题/副标题区域的输入框；非空时标题与副标题隐藏
   final Widget? searchField;
+
+  /// 大标题行右侧的尾随操作（如搜索图标），右对齐排在标题文字旁边
+  final Widget? trailing;
 
   @override
   State<GlassPageHeader> createState() => _GlassPageHeaderState();
@@ -635,13 +625,24 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                     child: Padding(
                       padding:
                           const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
-                      child: Text(
-                        widget.title,
-                        style: TextStyle(
-                          fontSize: 28.0,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSurface,
-                        ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.title,
+                              style: TextStyle(
+                                fontSize: 28.0,
+                                fontWeight: FontWeight.bold,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                          if (widget.trailing != null) ...[
+                            const SizedBox(width: 12.0),
+                            widget.trailing!,
+                          ],
+                        ],
                       ),
                     ),
                   ),

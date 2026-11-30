@@ -8,6 +8,7 @@ import 'package:coriander_player/cloud_service/webdav_service.dart' as webdav;
 import 'package:coriander_player/cloud_service/cloud_utils.dart' as cloud_utils;
 import 'package:coriander_player/cloud_service/cloud_audio_player.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/library/genre_service.dart';
@@ -123,6 +124,14 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         _isSearching = false;
       });
     }
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
   }
 
   bool _isOnPlayingPath(webdav.WebDavFile file) {
@@ -438,7 +447,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
               child: Center(
                 child: _isSelectionMode
                     ? GlassButton(
-                        icon: const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
+                        icon:
+                            const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
                         iconSize: 20,
                         width: 44,
                         height: 44,
@@ -448,8 +458,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                       )
                     : (canPop
                         ? GlassButton(
-                            icon:
-                                const Icon(CupertinoIcons.back, fill: 1, size: 18),
+                            icon: const Icon(CupertinoIcons.back,
+                                fill: 1, size: 18),
                             iconSize: 18,
                             width: 44,
                             height: 44,
@@ -509,9 +519,6 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       String parentPath, String folderName) {
     if (_isSelectionMode) {
       return _buildSelectionBarContent(scheme);
-    }
-    if (_isSearching) {
-      return _buildSearchField(scheme);
     }
     return Stack(
       fit: StackFit.expand,
@@ -574,60 +581,6 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     );
   }
 
-  Widget _buildSearchField(ColorScheme scheme) {
-    return Container(
-      height: 36,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Center(
-        child: TextField(
-          controller: _searchController,
-          focusNode: _searchFocusNode,
-          style: TextStyle(fontSize: 14, color: scheme.onSurface),
-          cursorColor: scheme.primary,
-          decoration: InputDecoration(
-            hintText: '搜索文件...',
-            hintStyle: TextStyle(
-              fontSize: 14,
-              color: scheme.onSurfaceVariant,
-            ),
-            border: InputBorder.none,
-            isDense: true,
-            contentPadding: EdgeInsets.zero,
-            suffixIcon: _searchController.text.isNotEmpty
-                ? GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      setState(() {
-                        _searchQuery = '';
-                      });
-                      _searchFocusNode.requestFocus();
-                    },
-                    child: Icon(fill: 1, 
-                      CupertinoIcons.xmark,
-                      size: 16,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  )
-                : null,
-            suffixIconConstraints: const BoxConstraints(
-              minWidth: 20,
-              minHeight: 20,
-            ),
-          ),
-          onChanged: (value) {
-            setState(() {
-              _searchQuery = value;
-            });
-          },
-        ),
-      ),
-    );
-  }
-
   /// 多选模式下的胶囊内容：显示已选数量 + 全选/取消按钮
   Widget _buildSelectionBarContent(ColorScheme scheme) {
     final count = _selectedFiles.length;
@@ -655,8 +608,11 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(fill: 1, 
-                  isAll ? CupertinoIcons.square_fill : CupertinoIcons.checkmark_square_fill,
+                Icon(
+                  fill: 1,
+                  isAll
+                      ? CupertinoIcons.square_fill
+                      : CupertinoIcons.checkmark_square_fill,
                   size: 16,
                   color: scheme.primary,
                 ),
@@ -710,8 +666,11 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: _viewMode == FileViewMode.list ? '网格视图' : '列表视图',
-        icon: Icon(fill: 1, 
-          _viewMode == FileViewMode.list ? CupertinoIcons.square_grid_2x2_fill : CupertinoIcons.square_list_fill,
+        icon: Icon(
+          fill: 1,
+          _viewMode == FileViewMode.list
+              ? CupertinoIcons.square_grid_2x2_fill
+              : CupertinoIcons.square_list_fill,
           size: 20,
         ),
         onTap: () {
@@ -729,7 +688,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         title: '按名称',
         icon: Icon(CupertinoIcons.textformat, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.name
-            ? Icon(fill: 1, 
+            ? Icon(
+                fill: 1,
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up_circle_fill
                     : CupertinoIcons.arrow_down_circle_fill,
@@ -743,7 +703,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         title: '按大小',
         icon: Icon(CupertinoIcons.resize, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.size
-            ? Icon(fill: 1, 
+            ? Icon(
+                fill: 1,
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up_circle_fill
                     : CupertinoIcons.arrow_down_circle_fill,
@@ -757,7 +718,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         title: '按修改时间',
         icon: Icon(CupertinoIcons.clock_fill, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.lastModified
-            ? Icon(fill: 1, 
+            ? Icon(
+                fill: 1,
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up_circle_fill
                     : CupertinoIcons.arrow_down_circle_fill,
@@ -771,7 +733,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         title: '按类型',
         icon: Icon(CupertinoIcons.square_grid_2x2_fill, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.type
-            ? Icon(fill: 1, 
+            ? Icon(
+                fill: 1,
                 _sortOrder == FileSortOrder.ascending
                     ? CupertinoIcons.arrow_up_circle_fill
                     : CupertinoIcons.arrow_down_circle_fill,
@@ -815,8 +778,11 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     return [
       GlassMenuItem(
         title: _isAllSelected ? '取消全选' : '全选',
-        icon: Icon(fill: 1, 
-          _isAllSelected ? CupertinoIcons.square_fill : CupertinoIcons.checkmark_square_fill,
+        icon: Icon(
+          fill: 1,
+          _isAllSelected
+              ? CupertinoIcons.square_fill
+              : CupertinoIcons.checkmark_square_fill,
           size: 20,
         ),
         onTap: _toggleSelectAll,
@@ -892,31 +858,47 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
               child: GlassPageHeader(
                 title: folderName,
                 subtitle: subtitle,
-                actionButtons: [
-                  _buildHeaderActionButton(
-                    icon: CupertinoIcons.search,
-                    label: '搜索',
-                    scheme: scheme,
-                    onTap: () {
-                      setState(() {
-                        _isSearching = true;
-                        _searchFocusNode.requestFocus();
-                      });
-                    },
-                  ),
-                  _buildHeaderActionButton(
-                    icon: CupertinoIcons.list_number,
-                    label: '顺序播放',
-                    scheme: scheme,
-                    onTap: () => _playAll(audioFiles),
-                  ),
-                  _buildHeaderActionButton(
-                    icon: CupertinoIcons.shuffle_thick,
-                    label: '随机播放',
-                    scheme: scheme,
-                    onTap: () => _shuffleAll(audioFiles),
-                  ),
-                ],
+                searchField: _isSearching
+                    ? PageSearchField(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        hintText: '搜索文件...',
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                        onClear: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                          _searchFocusNode.requestFocus();
+                        },
+                        onExit: _exitSearch,
+                      )
+                    : null,
+                actionButtons: _isSearching
+                    ? null
+                    : [
+                        _buildHeaderActionButton(
+                          icon: CupertinoIcons.search,
+                          label: '搜索',
+                          scheme: scheme,
+                          onTap: () {
+                            setState(() {
+                              _isSearching = true;
+                              _searchFocusNode.requestFocus();
+                            });
+                          },
+                        ),
+                        _buildHeaderActionButton(
+                          icon: CupertinoIcons.list_number,
+                          label: '顺序播放',
+                          scheme: scheme,
+                          onTap: () => _playAll(audioFiles),
+                        ),
+                        _buildHeaderActionButton(
+                          icon: CupertinoIcons.shuffle_thick,
+                          label: '随机播放',
+                          scheme: scheme,
+                          onTap: () => _shuffleAll(audioFiles),
+                        ),
+                      ],
               ),
             ),
             SliverPadding(
@@ -1200,8 +1182,11 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       return SizedBox(
         width: iconSize,
         height: iconSize,
-        child:
-            Icon(fill: 1, CupertinoIcons.doc_fill, size: 32, color: scheme.onSurfaceVariant),
+        child: Icon(
+            fill: 1,
+            CupertinoIcons.doc_fill,
+            size: 32,
+            color: scheme.onSurfaceVariant),
       );
     }
   }
@@ -1221,7 +1206,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             ],
           ),
         ),
-        child: Icon(fill: 1, 
+        child: Icon(
+          fill: 1,
           CupertinoIcons.music_note,
           color: scheme.onPrimary.withValues(alpha: 0.85),
           size: size * 0.6,
@@ -1245,7 +1231,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             ],
           ),
         ),
-        child: Icon(fill: 1, 
+        child: Icon(
+          fill: 1,
           CupertinoIcons.folder_fill,
           color: scheme.onPrimary.withValues(alpha: 0.85),
           size: size * 0.6,
@@ -1271,7 +1258,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         if (file.isAudioFile)
           GlassMenuItem(
             title: '播放',
-            icon: const Icon(CupertinoIcons.play_arrow_solid, fill: 1, size: 20),
+            icon:
+                const Icon(CupertinoIcons.play_arrow_solid, fill: 1, size: 20),
             onTap: () => _playAudio(file, currentAudioFiles),
           ),
         if (file.isAudioFile)
@@ -1295,12 +1283,14 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
         if (file.isDirectory)
           GlassMenuItem(
             title: '扫描到音乐库',
-            icon: const Icon(CupertinoIcons.music_house_fill, fill: 1, size: 20),
+            icon:
+                const Icon(CupertinoIcons.music_house_fill, fill: 1, size: 20),
             onTap: () => _scanFolderToLibrary(file),
           ),
         GlassMenuItem(
           title: '下载',
-          icon: const Icon(CupertinoIcons.arrow_down_doc_fill, fill: 1, size: 20),
+          icon:
+              const Icon(CupertinoIcons.arrow_down_doc_fill, fill: 1, size: 20),
           onTap: () => _downloadFile(file),
         ),
       ],
@@ -1423,7 +1413,11 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 80, borderRadius: 8);
     } else {
-      return Icon(fill: 1, CupertinoIcons.doc_fill, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(
+          fill: 1,
+          CupertinoIcons.doc_fill,
+          size: 48,
+          color: scheme.onSurfaceVariant);
     }
   }
 
@@ -1442,8 +1436,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
-        child:
-            Icon(CupertinoIcons.photo, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
+        child: Icon(CupertinoIcons.photo,
+            fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     final imageUrl = service.getFileUrl(file.path);
@@ -1462,8 +1456,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(borderRadius),
           ),
-          child: Icon(CupertinoIcons.photo, fill: 1,
-              size: size * 0.5, color: scheme.onSurfaceVariant),
+          child: Icon(CupertinoIcons.photo,
+              fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
         loadingBuilder: (_, child, loadingProgress) {
           if (loadingProgress == null) return child;
@@ -1901,11 +1895,15 @@ class GlassPageHeader extends StatefulWidget {
     required this.title,
     this.subtitle,
     this.actionButtons,
+    this.searchField,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget>? actionButtons;
+
+  /// 搜索态替换按钮行的输入框；与音乐库一致，就地出现在标题下方
+  final Widget? searchField;
 
   @override
   State<GlassPageHeader> createState() => _GlassPageHeaderState();
@@ -2007,7 +2005,10 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    if (widget.actionButtons != null &&
+                    if (widget.searchField != null) ...[
+                      const SizedBox(height: 14),
+                      widget.searchField!,
+                    ] else if (widget.actionButtons != null &&
                         widget.actionButtons!.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       Row(

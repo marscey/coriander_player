@@ -109,12 +109,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
         title: "类别",
         subtitle: subtitle,
         menuItems: const [],
-        actions: [
-          NavSearchButton(
-            isActive: _isSearching,
-            onTap: _isSearching ? _exitSearch : _startSearch,
-          ),
-        ],
         showBackButton: false,
         showSettingsButton: true,
         body: CustomScrollView(
@@ -123,6 +117,10 @@ class _CategoriesPageState extends State<CategoriesPage> {
               child: GlassPageHeader(
                 title: "类别",
                 subtitle: subtitle,
+                trailing: NavSearchButton(
+                  isActive: _isSearching,
+                  onTap: _isSearching ? _exitSearch : _startSearch,
+                ),
                 searchField: _isSearching
                     ? PageSearchField(
                         controller: _searchController,

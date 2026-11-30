@@ -49,8 +49,8 @@ class PageSearchField extends StatelessWidget {
                     cursorColor: scheme.primary,
                     decoration: InputDecoration(
                       hintText: hintText,
-                      hintStyle:
-                          TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+                      hintStyle: TextStyle(
+                          fontSize: 14, color: scheme.onSurfaceVariant),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,

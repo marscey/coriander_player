@@ -786,6 +786,12 @@ class _UniPageState<T> extends State<UniPage<T>> {
               subtitle: widget.subtitle,
               actionButtons: widget.headerActionButtons,
               searchField: widget.headerSearchField,
+              trailing: widget.navActions == null || widget.navActions!.isEmpty
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: widget.navActions!,
+                    ),
             ),
           ),
           contentSliver,
@@ -811,7 +817,6 @@ class _UniPageState<T> extends State<UniPage<T>> {
         title: widget.title,
         subtitle: widget.subtitle,
         menuItems: glassMenuItems,
-        actions: widget.navActions ?? [],
         body: body,
         showBackButton: widget.showBackButton,
         showSettingsButton: widget.showSettingsButton && !isInMultiSelectView,

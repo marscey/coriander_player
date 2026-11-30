@@ -36,7 +36,6 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
     with TickerProviderStateMixin {
   // ─── 状态 ───────────────────────────────────────────
 
-  ImageProvider? _resolvedCover;
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollNotifier = ValueNotifier(0.0);
 
@@ -66,7 +65,6 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
     _scrollController.addListener(_onScroll);
     _searchFocusNode.addListener(_onSearchFocusChanged);
     _initSortAndView();
-    _loadCover();
 
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -125,13 +123,6 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
         _scrollController.hasClients ? _scrollController.offset : 0.0;
   }
 
-  Future<void> _loadCover() async {
-    if (widget.album.works.isEmpty) return;
-    final cover = await widget.album.works.first.cover;
-    if (mounted && cover != null) {
-      setState(() => _resolvedCover = cover);
-    }
-  }
 
   void _initSortAndView() {
     sortMethods = [
@@ -318,16 +309,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
 
   Widget _buildBackground() {
     final scheme = Theme.of(context).colorScheme;
-
-    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
-    // 否则返回转场会抽掉一帧（表现为经过一页纯色）
-    if (_resolvedCover != null) {
-      return buildCoverBlurBackground(
-        scheme: scheme,
-        cover: _resolvedCover!,
-      );
-    }
-
+    // 统一使用主题色玻璃背景，不再取专辑封面做模糊背景（与歌单详情一致）
     return buildGlassBackground(scheme);
   }
 

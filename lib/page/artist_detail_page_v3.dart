@@ -73,7 +73,6 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     with TickerProviderStateMixin {
   // ─── 状态 ───────────────────────────────────────────
 
-  ImageProvider? _resolvedBackgroundPic;
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollNotifier = ValueNotifier(0.0);
 
@@ -113,7 +112,6 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     _searchFocusNode.addListener(_onSearchFocusChange);
     _localSearchFocusNode.addListener(_onLocalSearchFocusChanged);
     _initSortAndView();
-    _loadBackground();
   }
 
   void _onSearchFocusChange() {
@@ -129,6 +127,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     _dismissAnimCtrl?.dispose();
     _searchController.dispose();
     _localSearchFocusNode.dispose();
+    _scrollNotifier.dispose();
     super.dispose();
   }
 
@@ -189,12 +188,6 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
     });
   }
 
-  Future<void> _loadBackground() async {
-    final pic = await widget.artist.picture;
-    if (mounted && pic != null) {
-      setState(() => _resolvedBackgroundPic = pic);
-    }
-  }
 
   void _initSortAndView() {
     sortMethods = [
@@ -565,17 +558,7 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
 
   Widget _buildBackground() {
     final scheme = Theme.of(context).colorScheme;
-
-    // 有背景图片：在共享渐变背景基础上叠加图片 + 模糊
-    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
-    // 否则返回转场会抽掉一帧（表现为经过一页纯色）
-    if (_resolvedBackgroundPic != null) {
-      return buildCoverBlurBackground(
-        scheme: scheme,
-        cover: _resolvedBackgroundPic!,
-      );
-    }
-
+    // 统一使用主题色玻璃背景，不再取艺术家图片做模糊背景（与歌单/专辑详情一致）
     return buildGlassBackground(scheme);
   }
 
@@ -1127,6 +1110,21 @@ class _AlbumTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = Container(
+      width: 48.0,
+      height: 48.0,
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Icon(
+        fill: 1,
+        CupertinoIcons.music_albums_fill,
+        size: 26.0,
+        color: scheme.onSecondaryContainer,
+      ),
+    );
+
     return InkWell(
       onTap: onTap,
       borderRadius: const BorderRadius.all(Radius.circular(12)),
@@ -1142,16 +1140,48 @@ class _AlbumTile extends StatelessWidget {
         padding: const EdgeInsets.all(12.0),
         child: Row(
           children: [
+            FutureBuilder<ImageProvider?>(
+              future: album.works.isEmpty
+                  ? Future.value(null)
+                  : album.works.first.cover,
+              builder: (context, snapshot) {
+                if (snapshot.data == null) return placeholder;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(12.0),
+                  child: Image(
+                    image: snapshot.data!,
+                    width: 48.0,
+                    height: 48.0,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => placeholder,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 12.0),
             Expanded(
-              child: Text(
-                album.name,
-                style: TextStyle(
-                  color: scheme.onSurface,
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    album.name,
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2.0),
+                  Text(
+                    '${album.works.length} 首作品',
+                    style: TextStyle(
+                      color: scheme.onSurface.withValues(alpha: 0.6),
+                      fontSize: 12.0,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 8.0),
