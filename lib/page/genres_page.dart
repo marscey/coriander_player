@@ -1,6 +1,7 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/audio_tile.dart';
 import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/nav_search_button.dart';
 import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/library/audio_library.dart';
@@ -8,6 +9,7 @@ import 'package:coriander_player/library/genre_service.dart';
 import 'package:coriander_player/page/uni_page_components.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/page/uni_page.dart';
+import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -86,15 +88,12 @@ class _GenresPageState extends State<GenresPage> {
           enableSortMethod: true,
           enableSortOrder: true,
           enableContentViewSwitch: true,
-          headerActionButtons: _isSearching
-              ? null
-              : [
-                  HeaderActionButton(
-                    icon: CupertinoIcons.search,
-                    label: '搜索',
-                    onTap: _startSearch,
-                  ),
-                ],
+          navActions: [
+            NavSearchButton(
+              isActive: _isSearching,
+              onTap: _isSearching ? _exitSearch : _startSearch,
+            ),
+          ],
           headerSearchField: _isSearching
               ? PageSearchField(
                   controller: _searchController,
@@ -202,7 +201,8 @@ class _GenreTile extends StatelessWidget {
                         : null,
                     borderRadius: BorderRadius.circular(8.0),
                   ),
-                  child: Icon(fill: 1,
+                  child: Icon(
+                    fill: 1,
                     Symbols.category_rounded,
                     color: useGlass
                         ? scheme.onPrimary.withValues(alpha: 0.9)
@@ -256,14 +256,69 @@ class GenreDetailPage extends StatefulWidget {
 class _GenreDetailPageState extends State<GenreDetailPage> {
   final multiSelectController = MultiSelectController<Audio>();
 
+  // 页内搜索：过滤当前流派曲目
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocusNode.addListener(_onSearchFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    multiSelectController.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
+  }
+
+  bool _matches(Audio a, String q) =>
+      a.title.toLowerCase().contains(q) ||
+      a.artist.toLowerCase().contains(q) ||
+      a.album.toLowerCase().contains(q);
+
   @override
   Widget build(BuildContext context) {
-    final contentList = widget.genre.works;
+    final query = _searchQuery.trim().toLowerCase();
+    final searching = _isSearching && query.isNotEmpty;
+    final all = widget.genre.works;
+    final contentList = searching
+        ? all.where((a) => _matches(a, query)).toList()
+        : List<Audio>.from(all);
 
     return UniPage<Audio>(
       pref: AppPreference.instance.genreDetailPagePref,
       title: widget.genre.name,
-      subtitle: "${contentList.length} 首乐曲",
+      subtitle: searching
+          ? "匹配 ${contentList.length} 首乐曲"
+          : "${contentList.length} 首乐曲",
       contentList: contentList,
       contentBuilder: (context, item, i, multiSelectController) => AudioTile(
         audioIndex: i,
@@ -274,6 +329,43 @@ class _GenreDetailPageState extends State<GenreDetailPage> {
       enableSortMethod: true,
       enableSortOrder: true,
       enableContentViewSwitch: true,
+      headerSearchField: _isSearching
+          ? PageSearchField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              hintText: '搜索当前流派...',
+              onChanged: (v) => setState(() => _searchQuery = v),
+              onClear: () {
+                _searchController.clear();
+                setState(() => _searchQuery = '');
+                _searchFocusNode.requestFocus();
+              },
+              onExit: _exitSearch,
+            )
+          : null,
+      headerActionButtons: _isSearching
+          ? null
+          : [
+              HeaderActionButton(
+                icon: CupertinoIcons.search,
+                label: '搜索',
+                onTap: _startSearch,
+              ),
+              HeaderActionButton(
+                icon: CupertinoIcons.list_number,
+                label: '顺序播放',
+                onTap: () => PlayService.instance.playbackService.play(
+                  0,
+                  contentList,
+                ),
+              ),
+              HeaderActionButton(
+                icon: CupertinoIcons.shuffle_thick,
+                label: '随机播放',
+                onTap: () => PlayService.instance.playbackService
+                    .shuffleAndPlay(contentList),
+              ),
+            ],
       multiSelectController: multiSelectController,
       multiSelectViewActions: [
         AddAllToPlaylist(multiSelectController: multiSelectController),

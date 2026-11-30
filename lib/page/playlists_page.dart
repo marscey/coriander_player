@@ -1,5 +1,5 @@
 import 'package:coriander_player/app_preference.dart';
-import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/nav_search_button.dart';
 import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
@@ -135,8 +135,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     final name = await showGlassAwareDialog<String>(
       context: context,
       barrierColor: glassDialogBarrierColor(),
-      builder: (context) =>
-          _EditPlaylistDialog(initialName: playlist.name),
+      builder: (context) => _EditPlaylistDialog(initialName: playlist.name),
     );
     if (name == null) return;
     _manager.renamePlaylist(playlist, name);
@@ -145,8 +144,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   /// 删除歌单前二次确认，避免列表项上误触直接删除
   Future<void> _confirmDeletePlaylist(
       BuildContext context, Playlist playlist) async {
-    final message =
-        '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
+    final message = '确定要删除歌单「${playlist.name}」吗？此操作不可恢复。';
     final confirmed = await showGlassAwareDialog<bool>(
       context: context,
       builder: (ctx) => AdaptiveConfirmDialog(
@@ -235,7 +233,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                   : scheme.primaryContainer,
               borderRadius: BorderRadius.circular(12.0),
             ),
-            child: Icon(fill: 1,
+            child: Icon(
+              fill: 1,
               playlistIcon(item),
               size: 28,
               color: item.isBuiltIn
@@ -275,9 +274,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           softWrap: false,
           maxLines: 1,
         ),
-        trailing: item.isBuiltIn
-            ? null
-            : _buildRowMenu(context, item),
+        trailing: item.isBuiltIn ? null : _buildRowMenu(context, item),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8.0),
         ),
@@ -301,8 +298,9 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     final query = _searchQuery.trim().toLowerCase();
     final searching = _isSearching && query.isNotEmpty;
     bool matches(Playlist p) => p.name.toLowerCase().contains(query);
-    final contentList =
-        searching ? _manager.allPlaylists.where(matches).toList() : userPlaylists;
+    final contentList = searching
+        ? _manager.allPlaylists.where(matches).toList()
+        : userPlaylists;
     final pinnedItems = searching ? <Playlist>[] : builtInPlaylists;
 
     return UniPage<Playlist>(
@@ -313,15 +311,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           : "${_manager.allPlaylists.length} 个歌单",
       contentList: contentList,
       pinnedItems: pinnedItems,
-      headerActionButtons: _isSearching
-          ? null
-          : [
-              HeaderActionButton(
-                icon: CupertinoIcons.search,
-                label: '搜索',
-                onTap: _startSearch,
-              ),
-            ],
+      navActions: [
+        NavSearchButton(
+          isActive: _isSearching,
+          onTap: _isSearching ? _exitSearch : _startSearch,
+        ),
+      ],
       headerSearchField: _isSearching
           ? PageSearchField(
               controller: _searchController,
@@ -452,7 +447,8 @@ class _GlassPlaylistTile extends StatelessWidget {
                       : scheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12.0),
                 ),
-                child: Icon(fill: 1,
+                child: Icon(
+                  fill: 1,
                   playlistIcon(item),
                   size: 28,
                   color: item.isBuiltIn

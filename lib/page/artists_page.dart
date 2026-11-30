@@ -1,6 +1,6 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/artist_tile.dart';
-import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/nav_search_button.dart';
 import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/library/audio_library.dart';
@@ -80,15 +80,12 @@ class _ArtistsPageState extends State<ArtistsPage> {
           enableSortMethod: true,
           enableSortOrder: true,
           enableContentViewSwitch: true,
-          headerActionButtons: _isSearching
-              ? null
-              : [
-                  HeaderActionButton(
-                    icon: CupertinoIcons.search,
-                    label: '搜索',
-                    onTap: _startSearch,
-                  ),
-                ],
+          navActions: [
+            NavSearchButton(
+              isActive: _isSearching,
+              onTap: _isSearching ? _exitSearch : _startSearch,
+            ),
+          ],
           headerSearchField: _isSearching
               ? PageSearchField(
                   controller: _searchController,

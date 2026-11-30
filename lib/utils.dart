@@ -9,11 +9,11 @@ import 'package:path/path.dart' as p;
 import 'package:pinyin/pinyin.dart';
 
 extension StringHMMSS on Duration {
-  /// 返回「分:秒」格式（不足两位秒补 0），不显示小时位。
+  /// 返回「MM:SS」格式，分、秒均两位补零（不足两位补 0），不显示小时位。
   String toStringHMMSS() {
-    final minutes = inMinutes;
-    final seconds = inSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+    final minutes = inMinutes.toString().padLeft(2, '0');
+    final seconds = (inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 }
 

@@ -1,6 +1,8 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/component/audio_tile.dart';
+import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
@@ -50,12 +52,19 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   late List<Audio> sortedAudios;
   late MultiSelectController<Audio> multiSelectController;
 
+  // 页内搜索：过滤当前专辑曲目
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
   // ─── 生命周期 ───────────────────────────────────────
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _searchFocusNode.addListener(_onSearchFocusChanged);
     _initSortAndView();
     _loadCover();
 
@@ -72,7 +81,43 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
     _scrollController.dispose();
     _scrollNotifier.dispose();
     _dismissAnimCtrl?.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
+  }
+
+  bool _matches(Audio a, String q) =>
+      a.title.toLowerCase().contains(q) ||
+      a.artist.toLowerCase().contains(q) ||
+      a.album.toLowerCase().contains(q);
+
+  List<Audio> get _displayAudios {
+    final q = _searchQuery.trim().toLowerCase();
+    if (!_isSearching || q.isEmpty) return sortedAudios;
+    return sortedAudios.where((a) => _matches(a, q)).toList();
   }
 
   void _onScroll() {
@@ -209,10 +254,15 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                   : null,
               onTap: () => setSortMethod(sm),
             )),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
+        GlassMenuDivider(
+            color: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-          icon: Icon(fill: 1, 
+          icon: Icon(
+            fill: 1,
             currSortOrder == SortOrder.ascending
                 ? CupertinoIcons.arrow_up_circle_fill
                 : CupertinoIcons.arrow_down_circle_fill,
@@ -224,11 +274,18 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                 : SortOrder.ascending,
           ),
         ),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
+        GlassMenuDivider(
+            color: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.12)),
         GlassMenuItem(
           title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-          icon: Icon(fill: 1, 
-            currContentView == ContentView.list ? CupertinoIcons.square_list_fill : CupertinoIcons.square_grid_2x2_fill,
+          icon: Icon(
+            fill: 1,
+            currContentView == ContentView.list
+                ? CupertinoIcons.square_list_fill
+                : CupertinoIcons.square_grid_2x2_fill,
             size: 20,
           ),
           onTap: () => setContentView(
@@ -318,70 +375,52 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
           // 专辑信息区（GlassCard）
           SliverToBoxAdapter(child: _buildAlbumInfo(scheme)),
 
-          // 播放按钮组（GlassButtonGroup，与 Artist V3 一致）
+          // 头部操作按钮（搜索 / 顺序播放 / 随机播放），与音乐库同一套 UI
           SliverToBoxAdapter(
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: GlassButtonGroup(
-                  showDividers: true,
-                  borderRadius: 22.0,
-                  useOwnLayer: true,
-                  settings: buttonGroupSettings(glassIsDark(context)),
-                  children: [
-                    Expanded(
-                      child: GlassButton.custom(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          PlayService.instance.playbackService.shuffle.value =
-                              false;
-                          PlayService.instance.playbackService
-                              .play(0, sortedAudios);
-                        },
-                        style: GlassButtonStyle.transparent,
-                        height: 48,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(fill: 1, CupertinoIcons.play_arrow_solid, size: 18),
-                            SizedBox(width: 6),
-                            Text('顺序播放',
-                                style: TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w500)),
-                          ],
+              padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 14.0),
+              child: _isSearching
+                  ? PageSearchField(
+                      controller: _searchController,
+                      focusNode: _searchFocusNode,
+                      hintText: '搜索当前专辑...',
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                      onClear: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                        _searchFocusNode.requestFocus();
+                      },
+                      onExit: _exitSearch,
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: HeaderActionButton(
+                            icon: CupertinoIcons.search,
+                            label: '搜索',
+                            onTap: _startSearch,
+                          ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GlassButton.custom(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          PlayService.instance.playbackService.shuffle.value =
-                              true;
-                          PlayService.instance.playbackService
-                              .play(0, sortedAudios);
-                        },
-                        style: GlassButtonStyle.transparent,
-                        height: 48,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(fill: 1, CupertinoIcons.shuffle_thick, size: 18),
-                            SizedBox(width: 6),
-                            Text('随机播放',
-                                style: TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w500)),
-                          ],
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: HeaderActionButton(
+                            icon: CupertinoIcons.list_number,
+                            label: '顺序播放',
+                            onTap: () => PlayService.instance.playbackService
+                                .play(0, _displayAudios),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: HeaderActionButton(
+                            icon: CupertinoIcons.shuffle_thick,
+                            label: '随机播放',
+                            onTap: () => PlayService.instance.playbackService
+                                .shuffleAndPlay(_displayAudios),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
             ),
           ),
 
@@ -390,14 +429,14 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
             ContentView.list => SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 sliver: SliverList.separated(
-                  itemCount: sortedAudios.length,
+                  itemCount: _displayAudios.length,
                   separatorBuilder: (context, i) => const SizedBox(height: 6.0),
                   itemBuilder: (context, i) =>
                       multiSelectController.enableMultiSelectView
                           ? _buildMultiSelectTile(i, scheme)
                           : AudioTile(
                               audioIndex: i,
-                              playlist: sortedAudios,
+                              playlist: _displayAudios,
                               multiSelectController: multiSelectController,
                             ),
                 ),
@@ -411,13 +450,13 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                     crossAxisSpacing: 8.0,
                     mainAxisSpacing: 4.0,
                   ),
-                  itemCount: sortedAudios.length,
+                  itemCount: _displayAudios.length,
                   itemBuilder: (context, i) =>
                       multiSelectController.enableMultiSelectView
                           ? _buildMultiSelectTile(i, scheme)
                           : AudioTile(
                               audioIndex: i,
-                              playlist: sortedAudios,
+                              playlist: _displayAudios,
                               multiSelectController: multiSelectController,
                             ),
                 ),
@@ -454,7 +493,8 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
                         ? Future.value(null)
                         : widget.album.works.first.cover,
                     builder: (context, snapshot) {
-                      final placeholder = Icon(fill: 1, 
+                      final placeholder = Icon(
+                        fill: 1,
                         CupertinoIcons.music_albums_fill,
                         size: 48.0,
                         color: scheme.onSurface,
@@ -551,7 +591,7 @@ class _AlbumDetailPageNewState extends State<AlbumDetailPageNew>
   // ─── 多选模式 AudioTile ─────────────────────────────
 
   Widget _buildMultiSelectTile(int i, ColorScheme scheme) {
-    final audio = sortedAudios[i];
+    final audio = _displayAudios[i];
     final isSelected = multiSelectController.selected.contains(audio);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.0),

@@ -150,6 +150,7 @@ class UniPage<T> extends StatefulWidget {
     this.glassMenuItems = const [],
     this.headerActionButtons,
     this.headerSearchField,
+    this.navActions,
     this.showBackButton = true,
     this.showSettingsButton = false,
   });
@@ -189,6 +190,9 @@ class UniPage<T> extends StatefulWidget {
 
   /// Glass 模式下进入搜索状态时替换标题区的输入框
   final Widget? headerSearchField;
+
+  /// Glass 模式下收进顶部标题栏右侧的操作按钮（与 ⋯ 菜单并排），如搜索图标
+  final List<Widget>? navActions;
 
   /// 是否显示返回按钮（tab 根页面应设为 false）
   final bool showBackButton;
@@ -313,7 +317,8 @@ class _UniPageState<T> extends State<UniPage<T>> {
       addDivider();
       items.add(GlassMenuItem(
         title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-        icon: Icon(fill: 1,
+        icon: Icon(
+          fill: 1,
           currContentView == ContentView.list
               ? CupertinoIcons.square_list_fill
               : CupertinoIcons.square_grid_2x2_fill,
@@ -508,8 +513,8 @@ class _UniPageState<T> extends State<UniPage<T>> {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
                   child: Row(
                     children: [
-                      Icon(CupertinoIcons.wand_stars, fill: 1,
-                          color: scheme.primary, size: 20),
+                      Icon(CupertinoIcons.wand_stars,
+                          fill: 1, color: scheme.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -529,8 +534,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AppProgressBar(
-                          value: total > 0 ? completed / total : 0),
+                      AppProgressBar(value: total > 0 ? completed / total : 0),
                       const SizedBox(height: 12),
                       Text('已完成 $completed / $total'),
                     ],
@@ -606,7 +610,8 @@ class _UniPageState<T> extends State<UniPage<T>> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
             child: Row(
               children: [
-                Icon(CupertinoIcons.plus, fill: 1, color: scheme.primary, size: 20),
+                Icon(CupertinoIcons.plus,
+                    fill: 1, color: scheme.primary, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -806,6 +811,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
         title: widget.title,
         subtitle: widget.subtitle,
         menuItems: glassMenuItems,
+        actions: widget.navActions ?? [],
         body: body,
         showBackButton: widget.showBackButton,
         showSettingsButton: widget.showSettingsButton && !isInMultiSelectView,
@@ -932,7 +938,8 @@ class _GlassPlaylistTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Icon(playlistIcon(playlist), fill: 1, size: 22, color: scheme.primary),
+              Icon(playlistIcon(playlist),
+                  fill: 1, size: 22, color: scheme.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -946,8 +953,8 @@ class _GlassPlaylistTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(CupertinoIcons.chevron_right, fill: 1,
-                  size: 18, color: scheme.onSurfaceVariant),
+              Icon(CupertinoIcons.chevron_right,
+                  fill: 1, size: 18, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

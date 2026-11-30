@@ -283,8 +283,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
 
   List<Widget> get _menuItems {
     final scheme = Theme.of(context).colorScheme;
-    final divider = GlassMenuDivider(
-        color: scheme.onSurface.withValues(alpha: 0.12));
+    final divider =
+        GlassMenuDivider(color: scheme.onSurface.withValues(alpha: 0.12));
     final items = <Widget>[];
 
     if (!_isRecentBuiltin) {
@@ -298,7 +298,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
     if (items.isNotEmpty) items.add(divider);
     items.add(GlassMenuItem(
       title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-      icon: Icon(fill: 1,
+      icon: Icon(
+          fill: 1,
           currContentView == ContentView.list
               ? CupertinoIcons.square_list_fill
               : CupertinoIcons.square_grid_2x2_fill,
@@ -414,7 +415,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
           // 头部操作按钮（搜索 / 顺序播放 / 随机播放），与音乐库同一套 UI
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 14.0),
+              padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 14.0),
               child: _isSearching
                   ? PageSearchField(
                       controller: _searchController,
@@ -623,7 +624,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         ),
                         enabled: !alreadyIn,
                         trailing: alreadyIn
-                            ? Icon(fill: 1, 
+                            ? Icon(
+                                fill: 1,
                                 CupertinoIcons.checkmark_circle_fill,
                                 size: 20,
                                 color: Theme.of(context).colorScheme.primary,
@@ -677,7 +679,8 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
                         ? Future.value(null)
                         : audiosList.first.cover,
                     builder: (context, snapshot) {
-                      final placeholder = Icon(fill: 1, 
+                      final placeholder = Icon(
+                        fill: 1,
                         CupertinoIcons.music_note_list,
                         size: 48.0,
                         color: scheme.onSurface,

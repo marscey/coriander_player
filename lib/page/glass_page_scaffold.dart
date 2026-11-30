@@ -279,9 +279,11 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
           )
         : null;
 
-    // 计算中间胶囊的左右偏移
+    // 计算中间胶囊的左右偏移；导航栏右侧 actions（如搜索图标）与更多按钮各占一列
     final leftOffset = hasLeading ? 52.0 : 6.0;
-    final rightOffset = hasTrailing ? 52.0 : 6.0;
+    final rightOffset = 6.0 +
+        (hasTrailing ? 52.0 : 0.0) +
+        widget.actions.length * 48.0;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -330,13 +332,25 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
                 ),
               ),
             ),
-            // 右侧：更多按钮
-            if (trailingButton != null)
+            // 右侧：导航栏 actions（搜索等） + 更多按钮
+            if (trailingButton != null || widget.actions.isNotEmpty)
               Positioned(
                 right: 0,
                 top: 0,
                 bottom: 0,
-                child: Center(child: trailingButton),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int i = 0; i < widget.actions.length; i++) ...[
+                        widget.actions[i],
+                        if (i < widget.actions.length - 1)
+                          const SizedBox(width: 4),
+                      ],
+                      if (trailingButton != null) trailingButton,
+                    ],
+                  ),
+                ),
               ),
           ],
         ),
@@ -371,8 +385,11 @@ class _GlassPageScaffoldState extends State<GlassPageScaffold> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(fill: 1, 
-                  isAll ? CupertinoIcons.square_fill : CupertinoIcons.checkmark_square_fill,
+                Icon(
+                  fill: 1,
+                  isAll
+                      ? CupertinoIcons.square_fill
+                      : CupertinoIcons.checkmark_square_fill,
                   size: 16,
                   color: scheme.primary,
                 ),
@@ -613,51 +630,54 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Opacity(
+                    opacity: 1.0 - progress,
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
+                      child: Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontSize: 28.0,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (widget.subtitle != null)
+                    Opacity(
+                      opacity: 1.0 - progress,
+                      child: Padding(
+                        padding:
+                            const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                        child: Text(
+                          widget.subtitle!,
+                          style: TextStyle(
+                            fontSize: 14.0,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  // 下方操作槽位：搜索框与操作按钮共用同一位置（标题下方），
+                  // 进入搜索时输入框就地替换按钮行，不再跳到标题上方
                   if (widget.searchField != null)
                     Opacity(
-                      opacity: 1.0 - progress,
+                      opacity: 1.0 - buttonProgress,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 16.0),
+                        padding:
+                            const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
                         child: widget.searchField!,
                       ),
-                    ),
-                  ...[
-                    Opacity(
-                      opacity: 1.0 - progress,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
-                        child: Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontSize: 28.0,
-                            fontWeight: FontWeight.bold,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (widget.subtitle != null)
-                      Opacity(
-                        opacity: 1.0 - progress,
-                        child: Padding(
-                          padding:
-                              const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                          child: Text(
-                            widget.subtitle!,
-                            style: TextStyle(
-                              fontSize: 14.0,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                  if (widget.actionButtons != null &&
+                    )
+                  else if (widget.actionButtons != null &&
                       widget.actionButtons!.isNotEmpty)
                     Opacity(
                       opacity: 1.0 - buttonProgress,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                        padding:
+                            const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
                         child: Row(
                           children: [
                             for (int i = 0;
