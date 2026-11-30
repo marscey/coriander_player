@@ -148,6 +148,7 @@ class UniPage<T> extends StatefulWidget {
     this.multiSelectViewActions,
     this.emptyStateBuilder,
     this.glassMenuItems = const [],
+    this.headerActionButtons,
     this.showBackButton = true,
     this.showSettingsButton = false,
   });
@@ -181,6 +182,9 @@ class UniPage<T> extends StatefulWidget {
   /// Glass 模式下追加到 ⋯ 菜单顶部的自定义菜单项
   ///（GlassMenuLabel / GlassMenuItem / GlassMenuDivider 等）
   final List<Widget> glassMenuItems;
+
+  /// Glass 模式下标题副标题下方展开的一排操作按钮（搜索 / 顺序播放 / 随机播放等）
+  final List<Widget>? headerActionButtons;
 
   /// 是否显示返回按钮（tab 根页面应设为 false）
   final bool showBackButton;
@@ -269,6 +273,20 @@ class _UniPageState<T> extends State<UniPage<T>> {
     });
   }
 
+  /// 点击排序项：选中不同方法默认升序；再次点击当前方法则在升/降序间切换
+  void _onSortMethodTap(SortMethodDesc<T> sm) {
+    if (currSortMethod == sm) {
+      if (widget.enableSortOrder) {
+        setSortOrder(currSortOrder == SortOrder.ascending
+            ? SortOrder.decending
+            : SortOrder.ascending);
+      }
+    } else {
+      setSortMethod(sm);
+      if (widget.enableSortOrder) setSortOrder(SortOrder.ascending);
+    }
+  }
+
   /// 构建 GlassMenu 菜单项（与 Artist V3 的 ⋯ 菜单完全一致）
   List<Widget> _buildGlassMenuItems(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -277,52 +295,6 @@ class _UniPageState<T> extends State<UniPage<T>> {
     // 自定义菜单项（页面级，如"新建歌单"、"添加连接"等）
     if (widget.glassMenuItems.isNotEmpty) {
       items.addAll(widget.glassMenuItems);
-    }
-
-    // 排序方式
-    if (widget.enableSortMethod && widget.sortMethods != null) {
-      items.add(GlassMenuLabel(
-        title: '排序方式',
-        // 包内默认 caption 色 alpha 0.45，在玻璃底上太淡看不清，这里提亮一档
-        style: TextStyle(
-          color: scheme.onSurfaceVariant,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.8,
-        ),
-      ));
-      items.addAll(
-        widget.sortMethods!.map((sm) => GlassMenuItem(
-              title: sm.name,
-              icon: Icon(fill: 1, sm.icon, size: 20),
-              trailing: sm.name == currSortMethod?.name
-                  ? const Icon(fill: 1, CupertinoIcons.checkmark_alt, size: 16)
-                  : null,
-              onTap: () => setSortMethod(sm),
-            )),
-      );
-    }
-
-    // 升序/降序
-    if (widget.enableSortOrder) {
-      if (items.isNotEmpty) {
-        items.add(GlassMenuDivider(
-            color: scheme.onSurface.withValues(alpha: 0.12)));
-      }
-      items.add(GlassMenuItem(
-        title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-        icon: Icon(fill: 1,
-          currSortOrder == SortOrder.ascending
-              ? CupertinoIcons.arrow_up_circle_fill
-              : CupertinoIcons.arrow_down_circle_fill,
-          size: 20,
-        ),
-        onTap: () => setSortOrder(
-          currSortOrder == SortOrder.ascending
-              ? SortOrder.decending
-              : SortOrder.ascending,
-        ),
-      ));
     }
 
     // 视图切换
@@ -347,6 +319,37 @@ class _UniPageState<T> extends State<UniPage<T>> {
       ));
     }
 
+    // 排序方式：活动项右侧显示升/降序箭头，再次点击当前项切换顺序
+    if (widget.enableSortMethod && widget.sortMethods != null) {
+      items.add(GlassMenuLabel(
+        title: '排序方式',
+        // 包内默认 caption 色 alpha 0.45，在玻璃底上太淡看不清，这里提亮一档
+        style: TextStyle(
+          color: scheme.onSurfaceVariant,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+        ),
+      ));
+      items.addAll(
+        widget.sortMethods!.map((sm) => GlassMenuItem(
+              title: sm.name,
+              icon: Icon(fill: 1, sm.icon, size: 20),
+              trailing: sm == currSortMethod
+                  ? Icon(
+                      fill: 1,
+                      currSortOrder == SortOrder.ascending
+                          ? CupertinoIcons.arrow_up_circle_fill
+                          : CupertinoIcons.arrow_down_circle_fill,
+                      size: 14,
+                      color: scheme.primary,
+                    )
+                  : null,
+              onTap: () => _onSortMethodTap(sm),
+            )),
+      );
+    }
+
     // 顺序播放 & 随机播放
     if (widget.enableShufflePlay) {
       if (items.isNotEmpty) {
@@ -355,7 +358,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
       }
       items.add(GlassMenuItem(
         title: '顺序播放',
-        icon: const Icon(CupertinoIcons.play_arrow_solid, fill: 1, size: 20),
+        icon: const Icon(CupertinoIcons.list_number, fill: 1, size: 20),
         onTap: () => PlayService.instance.playbackService.play(
           0,
           widget.contentList as List<Audio>,
@@ -769,6 +772,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
             child: GlassPageHeader(
               title: widget.title,
               subtitle: widget.subtitle,
+              actionButtons: widget.headerActionButtons,
             ),
           ),
           contentSliver,

@@ -727,7 +727,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按名称',
-        icon: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1, size: 20),
+        icon: Icon(CupertinoIcons.textformat, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.name
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
@@ -741,7 +741,7 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
       ),
       GlassMenuItem(
         title: '按大小',
-        icon: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1, size: 20),
+        icon: Icon(CupertinoIcons.resize, fill: 1, size: 20),
         trailing: _sortBy == FileSortBy.size
             ? Icon(fill: 1, 
                 _sortOrder == FileSortOrder.ascending
@@ -905,8 +905,8 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                     },
                   ),
                   _buildHeaderActionButton(
-                    icon: CupertinoIcons.play_fill,
-                    label: '播放全部',
+                    icon: CupertinoIcons.list_number,
+                    label: '顺序播放',
                     scheme: scheme,
                     onTap: () => _playAll(audioFiles),
                   ),

@@ -525,10 +525,12 @@ class GlassPageHeader extends StatefulWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.actionButtons,
   });
 
   final String title;
   final String? subtitle;
+  final List<Widget>? actionButtons;
 
   @override
   State<GlassPageHeader> createState() => _GlassPageHeaderState();
@@ -631,6 +633,25 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                             fontSize: 14.0,
                             color: scheme.onSurfaceVariant,
                           ),
+                        ),
+                      ),
+                    ),
+                  if (widget.actionButtons != null &&
+                      widget.actionButtons!.isNotEmpty)
+                    Opacity(
+                      opacity: 1.0 - progress,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                        child: Row(
+                          children: [
+                            for (int i = 0;
+                                i < widget.actionButtons!.length;
+                                i++) ...[
+                              Expanded(child: widget.actionButtons![i]),
+                              if (i < widget.actionButtons!.length - 1)
+                                const SizedBox(width: 14),
+                            ],
+                          ],
                         ),
                       ),
                     ),

@@ -1,5 +1,7 @@
 import 'package:coriander_player/app_preference.dart';
+import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/component/audio_tile.dart';
+import 'package:coriander_player/component/header_action_button.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/library/audio_library.dart';
@@ -131,6 +133,27 @@ class _AudiosPageState extends State<AudiosPage> {
               ),
               GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
             ],
+          ],
+          headerActionButtons: [
+            HeaderActionButton(
+              icon: CupertinoIcons.search,
+              label: '搜索',
+              onTap: () => context.push(app_paths.SEARCH_PAGE),
+            ),
+            HeaderActionButton(
+              icon: CupertinoIcons.list_number,
+              label: '顺序播放',
+              onTap: () => PlayService.instance.playbackService.play(
+                0,
+                contentList,
+              ),
+            ),
+            HeaderActionButton(
+              icon: CupertinoIcons.shuffle_thick,
+              label: '随机播放',
+              onTap: () => PlayService.instance.playbackService
+                  .shuffleAndPlay(contentList),
+            ),
           ],
           sortMethods: [
             SortMethodDesc(

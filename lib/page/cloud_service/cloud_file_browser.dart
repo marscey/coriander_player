@@ -965,7 +965,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.textformat, fill: 1,
                       color:
                           _sortBy == FileSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -977,7 +977,7 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.resize, fill: 1,
                       color:
                           _sortBy == FileSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
