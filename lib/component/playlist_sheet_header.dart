@@ -48,6 +48,7 @@ class PlaylistSheetHeader extends StatelessWidget {
           hasPlayingAudio: playbackService.nowPlaying != null,
           onLocate: onLocate,
         ),
+        const SizedBox(width: 4),
       ],
     );
   }

@@ -601,6 +601,8 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
       fadeEndNotifier: scope.fadeEndNotifier,
       builder: (context, offset, fadeStart, fadeEnd, _) {
         final progress = _progress(offset, fadeStart, fadeEnd);
+        // 头部操作按钮比标题晚一档淡出：标题先收起，滚到接近标题栏时按钮再淡化
+        final buttonProgress = ((progress - 0.45) / 0.55).clamp(0.0, 1.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -653,7 +655,7 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
                   if (widget.actionButtons != null &&
                       widget.actionButtons!.isNotEmpty)
                     Opacity(
-                      opacity: 1.0 - progress,
+                      opacity: 1.0 - buttonProgress,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
                         child: Row(

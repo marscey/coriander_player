@@ -298,10 +298,13 @@ class LocatePlayingButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!hasPlayingAudio) return const SizedBox.shrink();
 
+    final scheme = Theme.of(context).colorScheme;
     return IconButton(
-      icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
+      icon: Icon(CupertinoIcons.scope, fill: 1, size: 20,
+          color: scheme.onSecondaryContainer),
       tooltip: "定位播放文件",
       onPressed: onLocate,
+      color: scheme.onSecondaryContainer,
     );
   }
 }

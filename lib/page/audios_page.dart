@@ -1,6 +1,7 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/audio_tile.dart';
 import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/library/audio_library.dart';
@@ -105,7 +106,20 @@ class _AudiosPageState extends State<AudiosPage> {
               ? "匹配 ${contentList.length} 首乐曲"
               : "${contentList.length} 首乐曲",
           contentList: contentList,
-          headerSearchField: _isSearching ? _buildSearchField() : null,
+          headerSearchField: _isSearching
+              ? PageSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  hintText: '搜索当前音乐库...',
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  onClear: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                    _searchFocusNode.requestFocus();
+                  },
+                  onExit: _exitSearch,
+                )
+              : null,
           contentBuilder: (context, item, i, multiSelectController) =>
               AudioTile(
             audioIndex: i,
@@ -273,66 +287,6 @@ class _AudiosPageState extends State<AudiosPage> {
           ],
         );
       },
-    );
-  }
-
-  Widget _buildSearchField() {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 40,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Icon(CupertinoIcons.search,
-                    size: 18, color: scheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    style:
-                        TextStyle(fontSize: 14, color: scheme.onSurface),
-                    cursorColor: scheme.primary,
-                    decoration: InputDecoration(
-                      hintText: '搜索当前音乐库...',
-                      hintStyle: TextStyle(
-                          fontSize: 14, color: scheme.onSurfaceVariant),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    onChanged: (value) =>
-                        setState(() => _searchQuery = value),
-                  ),
-                ),
-                if (_searchController.text.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      setState(() => _searchQuery = '');
-                      _searchFocusNode.requestFocus();
-                    },
-                    child: Icon(CupertinoIcons.xmark,
-                        size: 16, color: scheme.onSurfaceVariant),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        GestureDetector(
-          onTap: _exitSearch,
-          child: Text('取消',
-              style: TextStyle(fontSize: 15, color: scheme.primary)),
-        ),
-      ],
     );
   }
 }

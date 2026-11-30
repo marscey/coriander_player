@@ -1,5 +1,7 @@
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/audio_tile.dart';
+import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/library/genre_service.dart';
@@ -11,19 +13,72 @@ import 'package:flutter/cupertino.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 
-class GenresPage extends StatelessWidget {
+class GenresPage extends StatefulWidget {
   const GenresPage({super.key});
+
+  @override
+  State<GenresPage> createState() => _GenresPageState();
+}
+
+class _GenresPageState extends State<GenresPage> {
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocusNode.addListener(_onSearchFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: GenreService.instance,
       builder: (context, _) {
-        final contentList = GenreService.instance.genres;
+        final all = GenreService.instance.genres;
+        final query = _searchQuery.trim().toLowerCase();
+        final searching = _isSearching && query.isNotEmpty;
+        final contentList = searching
+            ? all.where((g) => g.name.toLowerCase().contains(query)).toList()
+            : all;
         return UniPage<Genre>(
           pref: AppPreference.instance.genresPagePref,
           title: "流派",
-          subtitle: "${contentList.length} 个流派",
+          subtitle: searching
+              ? "匹配 ${contentList.length} 个流派"
+              : "${contentList.length} 个流派",
           contentList: contentList,
           contentBuilder: (context, item, i, multiSelectController) =>
               _GenreTile(genre: item),
@@ -31,6 +86,29 @@ class GenresPage extends StatelessWidget {
           enableSortMethod: true,
           enableSortOrder: true,
           enableContentViewSwitch: true,
+          headerActionButtons: _isSearching
+              ? null
+              : [
+                  HeaderActionButton(
+                    icon: CupertinoIcons.search,
+                    label: '搜索',
+                    onTap: _startSearch,
+                  ),
+                ],
+          headerSearchField: _isSearching
+              ? PageSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  hintText: '搜索流派...',
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  onClear: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                    _searchFocusNode.requestFocus();
+                  },
+                  onExit: _exitSearch,
+                )
+              : null,
           sortMethods: [
             SortMethodDesc(
               icon: CupertinoIcons.textformat,

@@ -1,4 +1,6 @@
 import 'package:coriander_player/app_preference.dart';
+import 'package:coriander_player/component/header_action_button.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/glass_theme/glass_controls.dart';
@@ -24,18 +26,50 @@ class PlaylistsPage extends StatefulWidget {
 class _PlaylistsPageState extends State<PlaylistsPage> {
   final _manager = PlaylistManager.instance;
 
+  // 页内搜索：只过滤当前歌单列表（按歌单名称）
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
   @override
   void initState() {
     super.initState();
     PlayService.instance.playbackService.addListener(_onPlaybackChanged);
     _manager.addListener(_onPlaylistsChanged);
+    _searchFocusNode.addListener(_onSearchFocusChanged);
   }
 
   @override
   void dispose() {
     PlayService.instance.playbackService.removeListener(_onPlaybackChanged);
     _manager.removeListener(_onPlaylistsChanged);
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
   }
 
   void _onPlaybackChanged() {
@@ -264,12 +298,44 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     // 自建歌单作为可排序列表传入 UniPage
     final userPlaylists = _manager.userPlaylists;
 
+    final query = _searchQuery.trim().toLowerCase();
+    final searching = _isSearching && query.isNotEmpty;
+    bool matches(Playlist p) => p.name.toLowerCase().contains(query);
+    final contentList =
+        searching ? _manager.allPlaylists.where(matches).toList() : userPlaylists;
+    final pinnedItems = searching ? <Playlist>[] : builtInPlaylists;
+
     return UniPage<Playlist>(
       pref: AppPreference.instance.playlistsPagePref,
       title: "歌单",
-      subtitle: "${_manager.allPlaylists.length} 个歌单",
-      contentList: userPlaylists,
-      pinnedItems: builtInPlaylists,
+      subtitle: searching
+          ? "匹配 ${contentList.length} 个歌单"
+          : "${_manager.allPlaylists.length} 个歌单",
+      contentList: contentList,
+      pinnedItems: pinnedItems,
+      headerActionButtons: _isSearching
+          ? null
+          : [
+              HeaderActionButton(
+                icon: CupertinoIcons.search,
+                label: '搜索',
+                onTap: _startSearch,
+              ),
+            ],
+      headerSearchField: _isSearching
+          ? PageSearchField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              hintText: '搜索歌单名称...',
+              onChanged: (v) => setState(() => _searchQuery = v),
+              onClear: () {
+                _searchController.clear();
+                setState(() => _searchQuery = '');
+                _searchFocusNode.requestFocus();
+              },
+              onExit: _exitSearch,
+            )
+          : null,
       contentBuilder: (context, item, i, multiSelectController) {
         final showDivider =
             !item.isBuiltIn && i == 0 && builtInPlaylists.isNotEmpty;
