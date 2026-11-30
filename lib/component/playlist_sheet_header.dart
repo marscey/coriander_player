@@ -40,13 +40,38 @@ class PlaylistSheetHeader extends StatelessWidget {
             ),
           ),
         ),
+        const _SheetSkipButton(isNext: false),
+        const _SheetPlayPauseButton(),
+        const _SheetSkipButton(isNext: true),
+        const _SheetPlayModeButton(),
         LocatePlayingButton(
           hasPlayingAudio: playbackService.nowPlaying != null,
           onLocate: onLocate,
         ),
-        const _SheetPlayPauseButton(),
-        const _SheetPlayModeButton(),
       ],
+    );
+  }
+}
+
+/// 上一曲 / 下一曲按钮
+class _SheetSkipButton extends StatelessWidget {
+  const _SheetSkipButton({required this.isNext});
+
+  final bool isNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final playbackService = PlayService.instance.playbackService;
+
+    return IconButton(
+      tooltip: isNext ? '下一曲' : '上一曲',
+      onPressed: isNext ? playbackService.nextAudio : playbackService.lastAudio,
+      icon: Icon(
+        fill: 1,
+        isNext ? CupertinoIcons.forward_end_fill : CupertinoIcons.backward_end_fill,
+      ),
+      color: scheme.onSecondaryContainer,
     );
   }
 }
@@ -132,7 +157,7 @@ class _SheetPlayModeButton extends StatelessWidget {
           tooltip = '列表循环';
           active = true;
         } else {
-          icon = CupertinoIcons.play_arrow_solid;
+          icon = CupertinoIcons.list_number;
           tooltip = '顺序播放';
           active = false;
         }
