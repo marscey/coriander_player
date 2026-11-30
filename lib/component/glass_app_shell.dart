@@ -696,10 +696,10 @@ class _PlayBarContentState extends State<_PlayBarContent> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        width: 36,
+        width: 32,
         height: 50,
         child: Center(
-          child: Icon(fill: 1, 
+          child: Icon(fill: 1,
             icon,
             color: scheme.onSurface.withValues(alpha: 0.6),
             size: 20,
@@ -725,10 +725,10 @@ class _PlayBarContentState extends State<_PlayBarContent> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTogglePlay,
       child: SizedBox(
-        width: 36,
+        width: 32,
         height: 50,
         child: Center(
-          child: Icon(fill: 1, 
+          child: Icon(fill: 1,
             widget.isPlaying
                 ? CupertinoIcons.pause_fill
                 : CupertinoIcons.play_arrow_solid,
@@ -768,7 +768,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.only(left: 20, right: 10),
               child: Row(
                 children: [
                   // 封面 + 文字区域：点击跳转到正在播放页
@@ -875,15 +875,14 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                       onTap: widget.onOpenPlaylist,
                       scheme: widget.scheme,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 3),
                     _buildPlayButton(widget.scheme),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 3),
                     _buildIconAction(
                       icon: CupertinoIcons.forward_end_fill,
                       onTap: widget.onSkip,
                       scheme: widget.scheme,
                     ),
-                    const SizedBox(width: 2),
                   ],
                 ],
               ),
