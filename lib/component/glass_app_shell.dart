@@ -696,7 +696,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        width: 32,
+        width: 34,
         height: 50,
         child: Center(
           child: Icon(fill: 1,
@@ -725,7 +725,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTogglePlay,
       child: SizedBox(
-        width: 32,
+        width: 34,
         height: 50,
         child: Center(
           child: Icon(fill: 1,
@@ -768,7 +768,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 20, right: 10),
+              padding: const EdgeInsets.only(left: 20, right: 15),
               child: Row(
                 children: [
                   // 封面 + 文字区域：点击跳转到正在播放页
@@ -875,9 +875,9 @@ class _PlayBarContentState extends State<_PlayBarContent> {
                       onTap: widget.onOpenPlaylist,
                       scheme: widget.scheme,
                     ),
-                    const SizedBox(width: 3),
+                    const SizedBox(width: 4),
                     _buildPlayButton(widget.scheme),
-                    const SizedBox(width: 3),
+                    const SizedBox(width: 4),
                     _buildIconAction(
                       icon: CupertinoIcons.forward_end_fill,
                       onTap: widget.onSkip,
