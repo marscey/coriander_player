@@ -157,8 +157,7 @@ Future<void> readPlaylists() async {
         continue;
       }
       // 磁盘上若已残留同名同内容的重复条目，只保留第一条
-      final signature =
-          "${playlist.name}|${playlist.audios.keys.join(',')}";
+      final signature = "${playlist.name}|${playlist.audios.keys.join(',')}";
       if (!loadedSignatures.add(signature)) continue;
       PLAYLISTS.add(playlist);
     }

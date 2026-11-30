@@ -18,9 +18,12 @@ class DestinationDesc {
 /// 分支顺序必须与 entry.dart 中 StatefulShellRoute.indexedStack 的 branches 顺序一致
 /// 设置已移至顶级路由（push 进入，不嵌套在 shell 内）
 final destinations = <DestinationDesc>[
-  DestinationDesc(CupertinoIcons.music_house_fill, "音乐库", app_paths.AUDIOS_PAGE),
-  DestinationDesc(CupertinoIcons.music_note_list, "歌单", app_paths.PLAYLISTS_PAGE),
-  DestinationDesc(CupertinoIcons.square_grid_2x2_fill, "类别", app_paths.CATEGORIES_PAGE),
+  DestinationDesc(
+      CupertinoIcons.music_house_fill, "音乐库", app_paths.AUDIOS_PAGE),
+  DestinationDesc(
+      CupertinoIcons.music_note_list, "歌单", app_paths.PLAYLISTS_PAGE),
+  DestinationDesc(
+      CupertinoIcons.square_grid_2x2_fill, "类别", app_paths.CATEGORIES_PAGE),
   DestinationDesc(CupertinoIcons.folder_fill, "本地", app_paths.FOLDERS_PAGE),
   DestinationDesc(CupertinoIcons.cloud, "连接", app_paths.CLOUD_CONNECTIONS_PAGE),
   DestinationDesc(CupertinoIcons.search, "搜索", app_paths.SEARCH_PAGE),

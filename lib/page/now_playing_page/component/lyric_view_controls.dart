@@ -102,11 +102,13 @@ class _LyricAlignSwitchBtn extends StatelessWidget {
       onPressed: lyricViewController.switchLyricTextAlign,
       tooltip: "切换歌词对齐方向",
       color: scheme.onSecondaryContainer,
-      icon: Icon(fill: 1, switch (lyricViewController.lyricTextAlign) {
-        LyricTextAlign.left => CupertinoIcons.text_alignleft,
-        LyricTextAlign.center => CupertinoIcons.text_aligncenter,
-        LyricTextAlign.right => CupertinoIcons.text_alignright,
-      }),
+      icon: Icon(
+          fill: 1,
+          switch (lyricViewController.lyricTextAlign) {
+            LyricTextAlign.left => CupertinoIcons.text_alignleft,
+            LyricTextAlign.center => CupertinoIcons.text_aligncenter,
+            LyricTextAlign.right => CupertinoIcons.text_alignright,
+          }),
     );
   }
 }

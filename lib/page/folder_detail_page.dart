@@ -470,14 +470,16 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   Widget _buildGridIcon(_LocalEntry entry) {
     final scheme = Theme.of(context).colorScheme;
     if (entry.isDirectory) {
-      return Icon(CupertinoIcons.folder_fill, fill: 1, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.folder_fill,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (entry.isAudioFile) {
-      return Icon(CupertinoIcons.music_note, fill: 1, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.music_note,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(entry.name)) {
       return _buildLocalImageThumbnail(entry, size: 48);
     } else {
-      return Icon(CupertinoIcons.doc_fill, fill: 1,
-          size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.doc_fill,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     }
   }
 
@@ -550,14 +552,16 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   Widget _buildListIcon(_LocalEntry entry) {
     final scheme = Theme.of(context).colorScheme;
     if (entry.isDirectory) {
-      return Icon(CupertinoIcons.folder_fill, fill: 1, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.folder_fill,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (entry.isAudioFile) {
-      return Icon(CupertinoIcons.music_note, fill: 1, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.music_note,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(entry.name)) {
       return _buildLocalImageThumbnail(entry, size: 48);
     } else {
-      return Icon(CupertinoIcons.doc_fill, fill: 1,
-          size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.doc_fill,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     }
   }
 
@@ -574,8 +578,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(4),
         ),
-        child:
-            Icon(CupertinoIcons.photo, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
+        child: Icon(CupertinoIcons.photo,
+            fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     return ClipRRect(
@@ -592,8 +596,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Icon(CupertinoIcons.photo, fill: 1,
-              size: size * 0.5, color: scheme.onSurfaceVariant),
+          child: Icon(CupertinoIcons.photo,
+              fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
       ),
     );
@@ -685,8 +689,10 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Icon(CupertinoIcons.chevron_right, fill: 1,
-                                    size: 16, color: scheme.onSurfaceVariant),
+                                child: Icon(CupertinoIcons.chevron_right,
+                                    fill: 1,
+                                    size: 16,
+                                    color: scheme.onSurfaceVariant),
                               ),
                             _buildBreadcrumbItem(seg, scheme),
                           ],
@@ -697,7 +703,10 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           ),
           // 搜索按钮
           IconButton(
-            icon: Icon(fill: 1, _isSearching ? CupertinoIcons.xmark : CupertinoIcons.search, size: 20),
+            icon: Icon(
+                fill: 1,
+                _isSearching ? CupertinoIcons.xmark : CupertinoIcons.search,
+                size: 20),
             tooltip: _isSearching ? '关闭搜索' : '搜索',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -723,7 +732,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           ),
           // 三点菜单
           PopupMenuButton<String>(
-            icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
+            icon:
+                const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
             tooltip: '更多',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -732,9 +742,11 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'toggle_view',
                 child: ListTile(
-                  leading: Icon(fill: 1, _viewMode == LocalViewMode.list
-                      ? CupertinoIcons.square_grid_2x2_fill
-                      : CupertinoIcons.square_list_fill),
+                  leading: Icon(
+                      fill: 1,
+                      _viewMode == LocalViewMode.list
+                          ? CupertinoIcons.square_grid_2x2_fill
+                          : CupertinoIcons.square_list_fill),
                   title:
                       Text(_viewMode == LocalViewMode.list ? '网格视图' : '列表视图'),
                   contentPadding: EdgeInsets.zero,
@@ -745,7 +757,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill,
+                      fill: 1,
                       color:
                           _sortBy == LocalSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -757,7 +770,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.sort_up_circle_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.sort_up_circle_fill,
+                      fill: 1,
                       color:
                           _sortBy == LocalSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -769,7 +783,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_lastModified',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.clock_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.clock_fill,
+                      fill: 1,
                       color: _sortBy == LocalSortBy.lastModified
                           ? scheme.primary
                           : null),
@@ -782,7 +797,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
               PopupMenuItem<String>(
                 value: 'sort_type',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.square_grid_2x2_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.square_grid_2x2_fill,
+                      fill: 1,
                       color:
                           _sortBy == LocalSortBy.type ? scheme.primary : null),
                   title: const Text('按类型'),
@@ -800,7 +816,8 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
 
   Widget? _buildSortOrderIcon(LocalSortBy sortBy) {
     if (_sortBy != sortBy) return null;
-    return Icon(fill: 1, 
+    return Icon(
+      fill: 1,
       _sortOrder == LocalSortOrder.ascending
           ? CupertinoIcons.arrow_up_circle_fill
           : CupertinoIcons.arrow_down_circle_fill,

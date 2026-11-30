@@ -62,8 +62,7 @@ class RemoveFromLibrary extends StatelessWidget {
                     context: context,
                     builder: (ctx) => AdaptiveConfirmDialog(
                       title: '确认移除',
-                      message:
-                          '确定将 ${selected.length} 首音频从音乐库中移除吗？',
+                      message: '确定将 ${selected.length} 首音频从音乐库中移除吗？',
                       confirmLabel: '移除',
                       destructive: true,
                       onConfirm: () async {
@@ -79,8 +78,8 @@ class RemoveFromLibrary extends StatelessWidget {
                     ),
                   );
                 },
-          icon: Icon(CupertinoIcons.trash_fill, fill: 1,
-              color: selected.isEmpty ? null : scheme.error),
+          icon: Icon(CupertinoIcons.trash_fill,
+              fill: 1, color: selected.isEmpty ? null : scheme.error),
           label: Text(
             '移除 (${selected.length})',
             style: TextStyle(color: selected.isEmpty ? null : scheme.error),
@@ -151,7 +150,8 @@ class SortMethodComboBox<T> extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(fill: 1, 
+                    Icon(
+                      fill: 1,
                       CupertinoIcons.sort_up_circle_fill,
                       size: 24,
                       color: scheme.onSecondaryContainer,
@@ -162,7 +162,8 @@ class SortMethodComboBox<T> extends StatelessWidget {
                       style: TextStyle(color: scheme.onSecondaryContainer),
                     ),
                     const SizedBox(width: 4.0),
-                    Icon(fill: 1, 
+                    Icon(
+                      fill: 1,
                       CupertinoIcons.chevron_down,
                       size: 24,
                       color: scheme.onSecondaryContainer,
@@ -192,7 +193,11 @@ class SortOrderSwitch<T> extends StatelessWidget {
       onPressed: () => setSortOrder(
         isAscending ? SortOrder.decending : SortOrder.ascending,
       ),
-      icon: Icon(fill: 1, isAscending ? CupertinoIcons.arrow_up_circle_fill : CupertinoIcons.arrow_down_circle_fill),
+      icon: Icon(
+          fill: 1,
+          isAscending
+              ? CupertinoIcons.arrow_up_circle_fill
+              : CupertinoIcons.arrow_down_circle_fill),
     );
   }
 }
@@ -211,7 +216,11 @@ class ContentViewSwitch<T> extends StatelessWidget {
       onPressed: () => setContentView(
         isListView ? ContentView.table : ContentView.list,
       ),
-      icon: Icon(fill: 1, isListView ? CupertinoIcons.square_list_fill : CupertinoIcons.square_grid_2x2_fill),
+      icon: Icon(
+          fill: 1,
+          isListView
+              ? CupertinoIcons.square_list_fill
+              : CupertinoIcons.square_grid_2x2_fill),
     );
   }
 }
@@ -293,7 +302,8 @@ class MultiSelectSelectOrClearAll<T> extends StatelessWidget {
             multiSelectController.clear();
           }
         },
-        icon: Icon(fill: 1, 
+        icon: Icon(
+          fill: 1,
           multiSelectController.selected.isEmpty
               ? CupertinoIcons.checkmark_square_fill
               : CupertinoIcons.xmark_square_fill,

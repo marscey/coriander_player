@@ -62,7 +62,8 @@ class _Crawler {
   bool? depthInfinityWorks;
 
   _Crawler(this.req)
-      : _authHeader = 'Basic ${base64Encode(utf8.encode('${req.username}:${req.password}'))}';
+      : _authHeader =
+            'Basic ${base64Encode(utf8.encode('${req.username}:${req.password}'))}';
 
   Future<void> run() async {
     try {
@@ -73,8 +74,8 @@ class _Crawler {
       var fullTree = false;
       if (req.tryDepthInfinity) {
         try {
-          final res = await _propfind(rootUrl, depth: 'infinity',
-              timeout: req.depthProbeTimeout);
+          final res = await _propfind(rootUrl,
+              depth: 'infinity', timeout: req.depthProbeTimeout);
           if (res.statusCode == 207) {
             final entries = _parse(res.body, '', rootRequestPath);
             // 有任何跨层级的路径，说明服务端真的把整棵树给我们了
@@ -223,7 +224,8 @@ class _Crawler {
     _maybeProgress(force: true);
   }
 
-  bool _retryable(int status) => status >= 500 || status == 429 || status == 408;
+  bool _retryable(int status) =>
+      status >= 500 || status == 429 || status == 408;
 
   Future<http.Response> _propfind(Uri url,
       {required String depth, Duration? timeout}) async {
@@ -245,13 +247,10 @@ class _Crawler {
     <resourcetype/>
   </prop>
 </propfind>''';
-    final streamed = await _client
-        .send(request)
-        .timeout(t, onTimeout: () {
+    final streamed = await _client.send(request).timeout(t, onTimeout: () {
       throw TimeoutException('PROPFIND timeout: ${url.path}');
     });
-    return http.Response.fromStream(streamed)
-        .timeout(t, onTimeout: () {
+    return http.Response.fromStream(streamed).timeout(t, onTimeout: () {
       throw TimeoutException('PROPFIND body timeout: ${url.path}');
     });
   }
@@ -322,8 +321,7 @@ class _Crawler {
       if (name.isEmpty || name.startsWith('.')) continue;
 
       // 只保留目录与音频，其他文件（封面图、lrc、cue…）不进索引
-      if (!isCollection &&
-          !IndexEntry.audioExtensions.contains(_extOf(name))) {
+      if (!isCollection && !IndexEntry.audioExtensions.contains(_extOf(name))) {
         continue;
       }
 

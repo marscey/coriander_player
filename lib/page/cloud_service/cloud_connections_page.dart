@@ -2,6 +2,9 @@ import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/cloud_index/cloud_index_store.dart';
 import 'package:coriander_player/cloud_index/cloud_index_sync_service.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
+import 'package:coriander_player/glass_theme/glass_presets.dart';
+import 'package:coriander_player/component/nav_search_button.dart';
+import 'package:coriander_player/component/page_search_field.dart';
 import 'package:coriander_player/component/unified_list_tile.dart';
 import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
 import 'package:coriander_player/page/cloud_service/cloud_index_sync_banner.dart';
@@ -11,8 +14,8 @@ import 'package:coriander_player/play_service/play_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    hide GlassDialog;
 import 'package:provider/provider.dart';
 import '../../app_paths.dart' as app_paths;
 import '../../cloud_service/cloud_connection.dart';
@@ -30,6 +33,12 @@ class CloudConnectionsPage extends StatefulWidget {
 class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   bool _hasPlayingCloudAudio = false;
 
+  // 页内搜索：按连接名称 / 服务器地址过滤
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
   /// 每个连接的索引汇总（上次同步时间、音频数），用于 tile 副标题
   final Map<String, ConnectionIndexState> _indexStates = {};
 
@@ -39,6 +48,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
     _refreshPlayingStatus();
     PlayService.instance.playbackService.addListener(_refreshPlayingStatus);
     CloudIndexSyncService.instance.addListener(_onSyncChanged);
+    _searchFocusNode.addListener(_onSearchFocusChanged);
     _loadIndexStates();
   }
 
@@ -46,7 +56,32 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   void dispose() {
     PlayService.instance.playbackService.removeListener(_refreshPlayingStatus);
     CloudIndexSyncService.instance.removeListener(_onSyncChanged);
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
   }
 
   /// 同步状态变化：正在跑 → 只刷新进度；刚结束 → 重新读一次汇总再刷新
@@ -107,13 +142,44 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
     return Consumer<CloudServiceManager>(
       builder: (context, manager, child) {
         final connections = manager.connections;
-        final subtitle =
-            connections.isEmpty ? null : "${connections.length} 个连接";
+
+        final query = _searchQuery.trim().toLowerCase();
+        final searching = _isSearching && query.isNotEmpty;
+        bool matches(CloudConnection c) =>
+            "${c.displayName ?? c.name} ${c.name} ${c.serverUrl}"
+                .toLowerCase()
+                .contains(query);
+        final filtered =
+            searching ? connections.where(matches).toList() : connections;
+
+        final subtitle = searching
+            ? "匹配 ${filtered.length} 个连接"
+            : (connections.isEmpty ? null : "${connections.length} 个连接");
 
         final useGlass = AppPreference.instance.glassActive;
 
         final tileList =
-            connections.map((c) => _buildConnectionTile(c)).toList();
+            filtered.map((c) => _buildConnectionTile(c)).toList();
+
+        final searchField = _isSearching
+            ? PageSearchField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                hintText: '搜索连接...',
+                onChanged: (v) => setState(() => _searchQuery = v),
+                onClear: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                  _searchFocusNode.requestFocus();
+                },
+                onExit: _exitSearch,
+              )
+            : null;
+
+        final navSearchAction = NavSearchButton(
+          isActive: _isSearching,
+          onTap: _isSearching ? _exitSearch : _startSearch,
+        );
 
         if (useGlass) {
           // Glass 模式菜单项
@@ -121,12 +187,12 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
             if (_hasPlayingCloudAudio)
               GlassMenuItem(
                 title: '定位播放文件',
-                icon: const Icon(Icons.my_location, size: 20),
+                icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
                 onTap: _locatePlayingConnection,
               ),
             GlassMenuItem(
               title: '添加连接',
-              icon: const Icon(Symbols.add, size: 20),
+              icon: const Icon(CupertinoIcons.plus, fill: 1, size: 20),
               onTap: () => _showAddConnectionDialog(context),
             ),
           ];
@@ -144,6 +210,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
                     child: GlassPageHeader(
                       title: "云服务连接",
                       subtitle: subtitle,
+                      trailing: navSearchAction,
+                      searchField: searchField,
                     ),
                   ),
                   SliverFillRemaining(
@@ -171,6 +239,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
                   child: GlassPageHeader(
                     title: "云服务连接",
                     subtitle: subtitle,
+                    trailing: navSearchAction,
+                    searchField: searchField,
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -180,7 +250,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 140.0),
+                  padding: const EdgeInsets.fromLTRB(12.0, 0.0, 6.0, 140.0),
                   sliver: SliverList.separated(
                     itemCount: tileList.length,
                     itemBuilder: (context, i) => tileList[i],
@@ -199,12 +269,12 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
             IconButton(
               tooltip: "定位播放文件",
               onPressed: _locatePlayingConnection,
-              icon: const Icon(Icons.my_location),
+              icon: const Icon(CupertinoIcons.scope, fill: 1),
             ),
           IconButton(
             tooltip: "添加连接",
             onPressed: () => _showAddConnectionDialog(context),
-            icon: const Icon(Symbols.add),
+            icon: const Icon(CupertinoIcons.plus, fill: 1),
           ),
         ];
 
@@ -216,7 +286,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
           body: connections.isEmpty
               ? _buildEmptyState()
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 96.0),
+                  padding: const EdgeInsets.fromLTRB(12.0, 0.0, 6.0, 96.0),
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(bottom: 8.0),
@@ -241,7 +311,8 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
     if (sync.isRunning) {
       sub = "$typeName · 正在同步索引（已发现 ${sync.audioFound} 首）";
     } else if (index != null && index.hasIndex) {
-      sub = "$typeName · 索引 ${index.audioCountInDb} 首 · ${formatRelativeTime(index.lastSuccessAt)}同步";
+      sub =
+          "$typeName · 索引 ${index.audioCountInDb} 首 · ${formatRelativeTime(index.lastSuccessAt)}同步";
     } else {
       sub = "$typeName · ${connection.serverUrl}";
     }
@@ -258,46 +329,54 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
           isPlaying ? Theme.of(context).colorScheme.primaryContainer : null,
       iconColor:
           isPlaying ? Theme.of(context).colorScheme.onPrimaryContainer : null,
-      trailing: PopupMenuButton(
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: 'sync',
-            enabled: !sync.isRunning,
-            child: const ListTile(
-              leading: Icon(Icons.cloud_sync),
-              title: Text('同步索引（后台）'),
+      trailing: SizedBox(
+        width: 30,
+        height: 36,
+        child: GlassMenu(
+          menuWidth: 230,
+          quality: navButtonQuality,
+          // 触发件保持普通图标样式，只把弹出的菜单做成玻璃。
+          triggerBuilder: (context, toggleMenu) => GestureDetector(
+            onTap: toggleMenu,
+            behavior: HitTestBehavior.opaque,
+            child: const Center(
+              child: Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 18),
             ),
           ),
-          const PopupMenuItem(
-            value: 'edit',
-            child: ListTile(
-              leading: Icon(Icons.edit),
-              title: Text('编辑连接'),
+          items: [
+            GlassMenuItem(
+              title: '同步索引（后台）',
+              enabled: !sync.isRunning,
+              icon: const Icon(CupertinoIcons.arrow_2_circlepath_circle_fill,
+                  fill: 1, size: 20),
+              onTap: () => _handleConnectionAction(connection, 'sync'),
             ),
-          ),
-          const PopupMenuItem(
-            value: 'test',
-            child: ListTile(
-              leading: Icon(Icons.check_circle),
-              title: Text('测试连接'),
+            GlassMenuItem(
+              title: '编辑连接',
+              icon: const Icon(CupertinoIcons.pencil_circle_fill,
+                  fill: 1, size: 20),
+              onTap: () => _handleConnectionAction(connection, 'edit'),
             ),
-          ),
-          const PopupMenuItem(
-            value: 'copy',
-            child: ListTile(
-              leading: Icon(Icons.copy),
-              title: Text('复制连接'),
+            GlassMenuItem(
+              title: '测试连接',
+              icon: const Icon(CupertinoIcons.checkmark_circle_fill,
+                  fill: 1, size: 20),
+              onTap: () => _handleConnectionAction(connection, 'test'),
             ),
-          ),
-          const PopupMenuItem(
-            value: 'delete',
-            child: ListTile(
-              leading: Icon(Icons.delete, color: Colors.red),
-              title: Text('删除连接', style: TextStyle(color: Colors.red)),
+            GlassMenuItem(
+              title: '复制连接',
+              icon:
+                  const Icon(CupertinoIcons.doc_on_doc_fill, fill: 1, size: 20),
+              onTap: () => _handleConnectionAction(connection, 'copy'),
             ),
-          ),
-        ],
-        onSelected: (value) => _handleConnectionAction(connection, value),
+            GlassMenuItem(
+              title: '删除连接',
+              isDestructive: true,
+              icon: const Icon(CupertinoIcons.trash_fill, fill: 1, size: 20),
+              onTap: () => _handleConnectionAction(connection, 'delete'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -362,6 +441,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
+            fill: 1,
             CupertinoIcons.cloud,
             size: 64,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -390,7 +470,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
 
   void _showAddConnectionDialog(BuildContext context) {
     final useGlass = AppPreference.instance.glassActive;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (context) => useGlass
           ? const GlassCloudConnectionForm()
@@ -400,7 +480,7 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
 
   void _showEditConnectionDialog(CloudConnection connection) {
     final useGlass = AppPreference.instance.glassActive;
-    showDialog(
+    showGlassAwareDialog(
       context: context,
       builder: (context) => useGlass
           ? GlassCloudConnectionForm(connection: connection)
@@ -436,22 +516,14 @@ class _CloudConnectionsPageState extends State<CloudConnectionsPage> {
   }
 
   Future<void> _deleteConnection(CloudConnection connection) async {
-    final confirmed = await showDialog<bool>(
+    final message = '确定要删除连接 "${connection.displayName ?? connection.name}" 吗？';
+    final confirmed = await showGlassAwareDialog<bool>(
       context: context,
-      builder: (context) => AdaptiveDialog(
-        title: const Text('确认删除'),
-        content:
-            Text('确定要删除连接 "${connection.displayName ?? connection.name}" 吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除', style: TextStyle(color: Colors.red)),
-          ),
-        ],
+      builder: (context) => AdaptiveConfirmDialog(
+        title: '确认删除',
+        message: message,
+        confirmLabel: '删除',
+        destructive: true,
       ),
     );
 

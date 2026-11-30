@@ -181,13 +181,15 @@ class CloudIndexSyncService extends ChangeNotifier {
     Future<void>.delayed(const Duration(seconds: 5), () {
       if (_tasks[connectionId] == task && !task.finishing) {
         task.isolate?.kill(priority: Isolate.immediate);
-        _finalize(task, SyncFinished(
-          dirsScanned: task.dirsScanned,
-          filesFound: task.filesFound,
-          audioFound: task.audioFound,
-          failedDirs: const [],
-          cancelled: true,
-        ));
+        _finalize(
+            task,
+            SyncFinished(
+              dirsScanned: task.dirsScanned,
+              filesFound: task.filesFound,
+              audioFound: task.audioFound,
+              failedDirs: const [],
+              cancelled: true,
+            ));
       }
     });
   }
@@ -222,7 +224,8 @@ class CloudIndexSyncService extends ChangeNotifier {
     }
 
     final port = ReceivePort();
-    final task = _RunningSync(connectionId: connection.id, runId: runId, port: port);
+    final task =
+        _RunningSync(connectionId: connection.id, runId: runId, port: port);
     _tasks[connection.id] = task;
     _states[connection.id] = SyncViewState(
       phase: SyncPhase.running,
@@ -236,7 +239,8 @@ class CloudIndexSyncService extends ChangeNotifier {
     task.watchdog = Timer.periodic(const Duration(seconds: 10), (_) {
       if (task.finishing) return;
       if (DateTime.now().difference(task.lastMessageAt) > _stallTimeout) {
-        LOGGER.e('[CloudIndexSync] ${connection.id} 爬取 Isolate ${_stallTimeout.inSeconds}s 无响应，终止');
+        LOGGER.e(
+            '[CloudIndexSync] ${connection.id} 爬取 Isolate ${_stallTimeout.inSeconds}s 无响应，终止');
         task.isolate?.kill(priority: Isolate.immediate);
         _onFatal(task, '同步超时：${_stallTimeout.inSeconds} 秒无响应');
       }
@@ -275,13 +279,15 @@ class CloudIndexSyncService extends ChangeNotifier {
     if (msg == null) {
       // Isolate.onExit：正常结束时我们已经处理过 SyncFinished；这里兜底
       if (!task.finishing) {
-        _finalize(task, SyncFinished(
-          dirsScanned: task.dirsScanned,
-          filesFound: task.filesFound,
-          audioFound: task.audioFound,
-          failedDirs: task.failedDirs,
-          cancelled: task.cancelRequested,
-        ));
+        _finalize(
+            task,
+            SyncFinished(
+              dirsScanned: task.dirsScanned,
+              filesFound: task.filesFound,
+              audioFound: task.audioFound,
+              failedDirs: task.failedDirs,
+              cancelled: task.cancelRequested,
+            ));
       }
       return;
     }
@@ -418,7 +424,8 @@ class CloudIndexSyncService extends ChangeNotifier {
         final manager = CloudServiceManager.instance;
         final conn = manager.getConnection(id);
         if (conn != null) {
-          await manager.updateConnection(conn.copyWith(lastSync: DateTime.now()));
+          await manager
+              .updateConnection(conn.copyWith(lastSync: DateTime.now()));
         }
       } catch (_) {}
     }

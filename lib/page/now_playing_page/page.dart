@@ -406,7 +406,9 @@ class _DesktopLyricSwitch extends StatelessWidget {
                     : desktopLyricService.killDesktopLyric,
             icon: snapshot.connectionState == ConnectionState.done
                 ? Icon(
-                    desktopLyricService.isLocked ? CupertinoIcons.lock_fill : CupertinoIcons.chat_bubble_fill,
+                    desktopLyricService.isLocked
+                        ? CupertinoIcons.lock_fill
+                        : CupertinoIcons.chat_bubble_fill,
                     fill: snapshot.data == null ? 0 : 1,
                   )
                 : const SizedBox(
@@ -554,7 +556,11 @@ class _NowPlayingShuffleSwitch extends StatelessWidget {
         onPressed: () {
           playbackService.useShuffle(!shuffle);
         },
-        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle_thick : CupertinoIcons.shuffle_thick),
+        icon: Icon(
+            fill: 1,
+            shuffle
+                ? CupertinoIcons.shuffle_thick
+                : CupertinoIcons.shuffle_thick),
         color: scheme.onSecondaryContainer,
       ),
     );
@@ -612,7 +618,8 @@ class _NowPlayingMainControls extends StatelessWidget {
             return IconButton(
               tooltip: playerState == PlayerState.playing ? "暂停" : "播放",
               onPressed: onTap,
-              icon: Icon(fill: 1, 
+              icon: Icon(
+                fill: 1,
                 playerState == PlayerState.playing
                     ? CupertinoIcons.pause_fill
                     : CupertinoIcons.play_arrow_solid,
@@ -957,7 +964,8 @@ class __NowPlayingInfoState extends State<_NowPlayingInfo> {
         borderRadius: BorderRadius.circular(20.0),
         color: scheme.surfaceContainerHighest,
       ),
-      child: Icon(fill: 1, 
+      child: Icon(
+        fill: 1,
         CupertinoIcons.music_note,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,

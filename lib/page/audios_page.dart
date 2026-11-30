@@ -140,8 +140,10 @@ class _AudiosPageState extends State<AudiosPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.music_house_fill, fill: 1,
-                    size: 64, color: Theme.of(context).colorScheme.outline),
+                Icon(CupertinoIcons.music_house_fill,
+                    fill: 1,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.outline),
                 const SizedBox(height: 16),
                 Text('音乐库为空',
                     style: TextStyle(

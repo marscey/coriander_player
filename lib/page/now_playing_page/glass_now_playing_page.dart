@@ -307,12 +307,17 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             showTextOnSnackBar("成功将「${nowPlaying.title}」添加到「我的最爱」");
           },
         ),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
+        GlassMenuDivider(
+            color: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.12)),
         // 艺术家（搜索索引命中、未入库的歌用临时 Artist 承载这一首，保证能点进去）
         ...nowPlaying.splitedArtists.where((n) => n.isNotEmpty).map(
               (artistName) => GlassMenuItem(
                 title: artistName,
-                icon: const Icon(CupertinoIcons.person_2_fill, fill: 1, size: 20),
+                icon:
+                    const Icon(CupertinoIcons.person_2_fill, fill: 1, size: 20),
                 onTap: () {
                   final artist =
                       AudioLibrary.instance.artistCollection[artistName] ??
@@ -325,7 +330,8 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
         if (nowPlaying.album.isNotEmpty)
           GlassMenuItem(
             title: '查看专辑',
-            icon: const Icon(CupertinoIcons.music_albums_fill, fill: 1, size: 20),
+            icon:
+                const Icon(CupertinoIcons.music_albums_fill, fill: 1, size: 20),
             onTap: () {
               final album =
                   AudioLibrary.instance.albumCollection[nowPlaying.album] ??
@@ -340,10 +346,15 @@ class _GlassNowPlayingMoreAction extends StatelessWidget {
             _safePush(context, app_paths.AUDIO_DETAIL_PAGE_NEW, nowPlaying);
           },
         ),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
+        GlassMenuDivider(
+            color: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.12)),
         GlassMenuItem(
           title: '编辑标签',
-          icon: const Icon(CupertinoIcons.pencil_circle_fill, fill: 1, size: 20),
+          icon:
+              const Icon(CupertinoIcons.pencil_circle_fill, fill: 1, size: 20),
           onTap: () {
             showGlassAwareDialog(
               context: context,
@@ -690,7 +701,8 @@ class _GlassNowPlayingInfoState extends State<_GlassNowPlayingInfo> {
       width: size,
       height: size,
       color: scheme.surfaceContainerHighest,
-      child: Icon(fill: 1, 
+      child: Icon(
+        fill: 1,
         CupertinoIcons.music_note,
         size: size * 0.35,
         color: scheme.onSurfaceVariant,
@@ -918,7 +930,8 @@ class _GlassNowPlayingMainControls extends StatelessWidget {
                   useOwnLayer: true,
                   settings: navButtonSettings(glassIsDark(context)),
                   shape: const LiquidRoundedSuperellipse(borderRadius: 36),
-                  child: Icon(fill: 1, 
+                  child: Icon(
+                    fill: 1,
                     playerState == PlayerState.playing
                         ? CupertinoIcons.pause_fill
                         : CupertinoIcons.play_arrow_solid,
@@ -1000,7 +1013,12 @@ class _GlassNowPlayingShuffleSwitch extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: playbackService.shuffle,
       builder: (context, shuffle, _) => GlassButton(
-        icon: Icon(fill: 1, shuffle ? CupertinoIcons.shuffle_thick : CupertinoIcons.shuffle_thick, size: 20),
+        icon: Icon(
+            fill: 1,
+            shuffle
+                ? CupertinoIcons.shuffle_thick
+                : CupertinoIcons.shuffle_thick,
+            size: 20),
         iconSize: 20,
         width: 44,
         height: 44,

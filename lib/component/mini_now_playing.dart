@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:coriander_player/component/app_shell.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
+import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/component/rectangle_progress_indicator.dart';
 import 'package:coriander_player/component/responsive_builder.dart';
 import 'package:coriander_player/component/playlist_audio_item.dart';
@@ -140,8 +141,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
         builder: (context, scrollController) => Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                  vertical: 12, horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               child: PlaylistSheetHeader(
                 onLocate: () {
                   final index = playbackService.playlistIndex;
@@ -150,8 +150,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                       scrollController.position.viewportDimension;
                   final targetOffset =
                       index * 56.0 - (viewportHeight / 2) + 28.0;
-                  final maxExtent =
-                      scrollController.position.maxScrollExtent;
+                  final maxExtent = scrollController.position.maxScrollExtent;
                   scrollController.animateTo(
                     targetOffset.clamp(0.0, maxExtent),
                     duration: const Duration(milliseconds: 300),
@@ -210,7 +209,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
             builder: (context, _) {
               final playbackService = PlayService.instance.playbackService;
               final nowPlaying = playbackService.nowPlaying;
-              final placeholder = Icon(fill: 1, 
+              final placeholder = Icon(
+                fill: 1,
                 CupertinoIcons.photo,
                 size: 48.0,
                 color: scheme.onSecondaryContainer,
@@ -244,13 +244,9 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                                                     placeholder,
                                               ),
                                             ),
-                                    _ => const SizedBox(
-                                        width: 48,
-                                        height: 48,
-                                        child: Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
+                                    // 封面还在解码时直接沿用占位图：
+                                    // 这里原来是 60fps 转圈，会把整层玻璃每帧重绘一次。
+                                    _ => placeholder,
                                   },
                                 )
                               : placeholder,
@@ -316,8 +312,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                   const SizedBox(width: 4.0),
                   IconButton(
                     tooltip: '播放列表',
-                    icon: Icon(CupertinoIcons.music_note_list, fill: 1,
-                        color: scheme.onSecondaryContainer),
+                    icon: Icon(CupertinoIcons.music_note_list,
+                        fill: 1, color: scheme.onSecondaryContainer),
                     onPressed: () => _showPlaylistBottomSheet(context),
                   ),
                   StreamBuilder(
@@ -330,11 +326,7 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                         return IconButton.filled(
                           tooltip: "加载中",
                           onPressed: null,
-                          icon: const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2.0),
-                          ),
+                          icon: const AppSpinner(size: 20, strokeWidth: 2.0),
                         );
                       }
                       late void Function() onPressed;
@@ -350,7 +342,8 @@ class _NowPlayingForegroundState extends State<_NowPlayingForeground> {
                         tooltip:
                             snapshot.data! == PlayerState.playing ? "暂停" : "播放",
                         onPressed: onPressed,
-                        icon: Icon(fill: 1, 
+                        icon: Icon(
+                          fill: 1,
                           snapshot.data! == PlayerState.playing
                               ? CupertinoIcons.pause_fill
                               : CupertinoIcons.play_arrow_solid,

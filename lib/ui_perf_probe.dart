@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/component/auto_scroll_text.dart';
+import 'package:coriander_player/ui_page_tracker.dart';
 import 'package:coriander_player/utils.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -33,6 +34,11 @@ class UiPerfProbe {
   int _totalFrames = 0;
   double _totalRasterSum = 0;
   double _totalRasterMax = 0;
+
+  /// 按来源统计的「谁在要求重绘」计数，5 秒一行汇总，便于定位帧源。
+  static final Map<String, int> _counters = <String, int>{};
+
+  static void note(String tag) => _counters[tag] = (_counters[tag] ?? 0) + 1;
 
   int _frames = 0;
   int _jank = 0;
@@ -85,9 +91,14 @@ class UiPerfProbe {
   void _flush() {
     final glass = AppPreference.instance.glassActive;
     final marquee = AutoScrollText.activeTickers;
+    // 活跃 ticker 数：>0 说明有动画（而非用户操作）在持续驱动帧。
+    // 排查"静止却稳定 60fps"时，这一项是最直接的判据。
+    final tickers = SchedulerBinding.instance.transientCallbackCount;
+    final page = PageVisitTracker.current;
 
     if (_frames == 0) {
-      LOGGER.i('[perf] 5s idle: frames=0 marquee=$marquee glass=$glass');
+      LOGGER.i('[perf] 5s idle: frames=0 marquee=$marquee tickers=$tickers '
+          'page=$page glass=$glass');
       return;
     }
 
@@ -95,13 +106,19 @@ class UiPerfProbe {
     final buildAvg = _buildSum / _frames;
     final rasterAvg = _rasterSum / _frames;
 
+    final src = _counters.isEmpty
+        ? '-'
+        : (List<String>.from(_counters.keys.toList()..sort())
+            .map((k) => '$k:${_counters[k]}')
+            .join(','));
     LOGGER.i(
-      '[perf] 5s: fps=${fps.toStringAsFixed(1)} frames=$_frames jank=$_jank '
+      '[perf] 5s: fps=${fps.toStringAsFixed(1)} frames=$_frames jank=$_jank src=$src '
       'build=${buildAvg.toStringAsFixed(1)}/${_buildMax.toStringAsFixed(1)}ms '
       'raster=${rasterAvg.toStringAsFixed(1)}/${_rasterMax.toStringAsFixed(1)}ms '
-      'marquee=$marquee glass=$glass',
+      'marquee=$marquee tickers=$tickers page=$page glass=$glass',
     );
 
+    _counters.clear();
     _frames = 0;
     _jank = 0;
     _buildSum = 0;

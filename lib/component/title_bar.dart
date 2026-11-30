@@ -226,8 +226,11 @@ class _ToggleSideNavBtn extends StatelessWidget {
         return IconButton(
           tooltip: expanded ? "收起导航栏" : "展开导航栏",
           onPressed: SideNavController.instance.toggle,
-          icon: Icon(fill: 1, 
-            expanded ? CupertinoIcons.sidebar_left : CupertinoIcons.line_horizontal_3,
+          icon: Icon(
+            fill: 1,
+            expanded
+                ? CupertinoIcons.sidebar_left
+                : CupertinoIcons.line_horizontal_3,
           ),
         );
       },
@@ -378,8 +381,11 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
         IconButton(
           tooltip: _isFullScreen ? "退出全屏" : "全屏",
           onPressed: _isProcessing ? null : _toggleFullScreen,
-          icon: Icon(fill: 1, 
-            _isFullScreen ? CupertinoIcons.xmark : CupertinoIcons.rectangle_expand_vertical,
+          icon: Icon(
+            fill: 1,
+            _isFullScreen
+                ? CupertinoIcons.xmark
+                : CupertinoIcons.rectangle_expand_vertical,
           ),
         ),
         IconButton(
@@ -390,8 +396,11 @@ class _WindowControllsState extends State<WindowControlls> with WindowListener {
         IconButton(
           tooltip: _isFullScreen ? "全屏模式下不可用" : (_isMaximized ? "还原" : "最大化"),
           onPressed: _isFullScreen || _isProcessing ? null : _toggleMaximized,
-          icon: Icon(fill: 1, 
-            _isMaximized ? CupertinoIcons.rectangle_compress_vertical : CupertinoIcons.rectangle_expand_vertical,
+          icon: Icon(
+            fill: 1,
+            _isMaximized
+                ? CupertinoIcons.rectangle_compress_vertical
+                : CupertinoIcons.rectangle_expand_vertical,
           ),
         ),
         IconButton(

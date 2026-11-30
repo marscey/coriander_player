@@ -26,7 +26,6 @@ String describeAudioPath(Audio audio) {
       break;
   }
 
-  final name =
-      conn?.displayName ?? conn?.name ?? audio.connectionId ?? "云服务";
+  final name = conn?.displayName ?? conn?.name ?? audio.connectionId ?? "云服务";
   return "[$typeLabel] $name / ${audio.path}";
 }

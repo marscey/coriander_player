@@ -223,6 +223,33 @@ class PlaybackService extends ChangeNotifier {
   bool _isBuffering = false;
   bool get isBuffering => _isBuffering;
 
+  /// 缓冲标志的自愈定时器：代龄竞态（新一次 load 抢先返回）会让 _isBuffering
+  /// 残留 true，界面就一直画 60fps 转圈，整层玻璃每帧重绘。这里兜底清掉。
+  Timer? _bufferingWatchdog;
+  int _bufferingWatchdogTries = 0;
+
+  void _armBufferingWatchdog() {
+    _bufferingWatchdog?.cancel();
+    _bufferingWatchdogTries = 0;
+    void arm() {
+      _bufferingWatchdog = Timer(const Duration(seconds: 2), () {
+        if (!_isBuffering) return;
+        if (playerState == PlayerState.playing ||
+            playerState == PlayerState.paused) {
+          _isBuffering = false;
+          notifyListeners();
+          return;
+        }
+        if (_bufferingWatchdogTries < 5) {
+          _bufferingWatchdogTries++;
+          arm();
+        }
+      });
+    }
+
+    arm();
+  }
+
   int? _playlistIndex;
   int get playlistIndex => _playlistIndex ?? 0;
 
@@ -337,6 +364,7 @@ class PlaybackService extends ChangeNotifier {
       nowPlaying = playlist[audioIndex];
       _isBuffering = true;
       notifyListeners(); // 立即通知：列表项显示选中状态 + 缓冲指示器
+      _armBufferingWatchdog();
 
       final isCloud = nowPlaying!.isCloudAudio;
 
@@ -1400,6 +1428,7 @@ class PlaybackService extends ChangeNotifier {
 
   void close() {
     _autoSaveTimer?.cancel();
+    _bufferingWatchdog?.cancel();
     // 关闭时同步保存播放状态
     savePlaybackState();
     _playerStateStreamSub.cancel();

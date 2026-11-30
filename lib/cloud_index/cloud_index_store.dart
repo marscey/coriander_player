@@ -13,6 +13,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:coriander_player/app_storage.dart';
 import 'package:coriander_player/cloud_index/cloud_index_models.dart';
@@ -130,18 +131,43 @@ class CloudIndexStore {
       final path = p.join(dir.path, _dbName);
       // 注意：不要在 onConfigure 里执行会返回结果行的 PRAGMA（如 journal_mode=WAL），
       // sqflite 的 iOS 实现会抛 "not an error" 导致整库打不开。
-      _db = await openDatabase(
-        path,
-        version: _dbVersion,
-        onUpgrade: _onUpgrade,
-        onCreate: _onCreate,
-      );
+      // 重试：上一次进程被系统强杀时，WAL/SHM 侧文件可能留着脏锁，
+      // sqflite 在 iOS 上会以 "not an error" 直接失败，导致本次启动索引整个停用，
+      // 表现为每次进目录都要重新拉 WebDAV。清侧文件再开通常就好了。
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          _db = await openDatabase(
+            path,
+            version: _dbVersion,
+            onUpgrade: _onUpgrade,
+            onCreate: _onCreate,
+          );
+          break;
+        } catch (e) {
+          if (attempt == 2) rethrow;
+          LOGGER
+              .w('[CloudIndexStore] open failed (attempt ${attempt + 1}): $e');
+          await _clearWalSidecars(path);
+          await Future.delayed(const Duration(milliseconds: 250));
+        }
+      }
       LOGGER.i('[CloudIndexStore] opened $path');
       await reloadAudioEntries();
     } catch (e, st) {
       LOGGER.e('[CloudIndexStore] 打开索引库失败，索引功能停用: $e', stackTrace: st);
       _db = null;
       _initing = null;
+    }
+  }
+
+  /// 清掉 SQLite 的 WAL 附属文件。索引本身是可重建的缓存，
+  /// 丢掉未落盘的最近写入远比"整库打不开"划算。
+  Future<void> _clearWalSidecars(String path) async {
+    for (final suffix in ['-wal', '-shm']) {
+      try {
+        final f = File('$path$suffix');
+        if (f.existsSync()) await f.delete();
+      } catch (_) {}
     }
   }
 
@@ -272,8 +298,8 @@ CREATE TABLE connection_state (
       LOGGER.w('[CloudIndexStore] updateAudioTags failed: $e');
     }
     // 同步内存镜像，搜索立刻能看到
-    final idx = _audioEntries.indexWhere(
-        (e) => e.connectionId == connectionId && e.path == path);
+    final idx = _audioEntries
+        .indexWhere((e) => e.connectionId == connectionId && e.path == path);
     if (idx >= 0) {
       final list = List<IndexEntry>.of(_audioEntries);
       list[idx] = list[idx].copyWithTags(
@@ -292,7 +318,8 @@ CREATE TABLE connection_state (
         orderBy: 'connection_id, path',
       );
       _audioEntries = rows.map(IndexEntry.fromRow).toList(growable: false);
-      LOGGER.i('[CloudIndexStore] audio entries in memory: ${_audioEntries.length}');
+      LOGGER.i(
+          '[CloudIndexStore] audio entries in memory: ${_audioEntries.length}');
     } catch (e) {
       LOGGER.e('[CloudIndexStore] reloadAudioEntries failed: $e');
     }
@@ -467,7 +494,9 @@ CREATE TABLE connection_state (
     for (final dir in excludeDirs.take(60)) {
       final esc = _escapeLike(dir);
       where.write(' AND path != ? AND path NOT LIKE ? ESCAPE \'\\\'');
-      args..add(dir)..add('$esc/%');
+      args
+        ..add(dir)
+        ..add('$esc/%');
     }
     return db.delete('entries', where: where.toString(), whereArgs: args);
   }
@@ -526,9 +555,12 @@ CREATE TABLE connection_state (
     final db = _database;
     if (db == null) return;
     await db.transaction((txn) async {
-      await txn.delete('entries', where: 'connection_id = ?', whereArgs: [connectionId]);
-      await txn.delete('sync_runs', where: 'connection_id = ?', whereArgs: [connectionId]);
-      await txn.delete('connection_state', where: 'connection_id = ?', whereArgs: [connectionId]);
+      await txn.delete('entries',
+          where: 'connection_id = ?', whereArgs: [connectionId]);
+      await txn.delete('sync_runs',
+          where: 'connection_id = ?', whereArgs: [connectionId]);
+      await txn.delete('connection_state',
+          where: 'connection_id = ?', whereArgs: [connectionId]);
     });
     await reloadAudioEntries();
   }

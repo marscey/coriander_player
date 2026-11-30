@@ -18,7 +18,8 @@ class ArtistTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final useGlass = AppPreference.instance.glassActive;
 
-    final placeholder = Icon(fill: 1,
+    final placeholder = Icon(
+      fill: 1,
       Symbols.artist_rounded,
       color: scheme.onSurface,
       size: 36,

@@ -105,8 +105,11 @@ class _VerticalLyricViewState extends State<VerticalLyricView> {
                                   showMobileControls = !showMobileControls;
                                 });
                               },
-                              icon: Icon(fill: 1, 
-                                showControls ? CupertinoIcons.xmark : CupertinoIcons.waveform,
+                              icon: Icon(
+                                fill: 1,
+                                showControls
+                                    ? CupertinoIcons.xmark
+                                    : CupertinoIcons.waveform,
                                 size: 18,
                               ),
                               padding: EdgeInsets.zero,

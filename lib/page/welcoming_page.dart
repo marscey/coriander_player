@@ -356,8 +356,11 @@ class __WindowControllsState extends State<_WindowControlls>
               onPressed: isMaximized
                   ? windowManager.unmaximize
                   : windowManager.maximize,
-              icon: Icon(fill: 1, 
-                isMaximized ? CupertinoIcons.rectangle_compress_vertical : CupertinoIcons.rectangle_expand_vertical,
+              icon: Icon(
+                fill: 1,
+                isMaximized
+                    ? CupertinoIcons.rectangle_compress_vertical
+                    : CupertinoIcons.rectangle_expand_vertical,
               ),
             );
           },

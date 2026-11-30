@@ -206,7 +206,8 @@ class _FoldersPageState extends State<FoldersPage> {
               ),
               // 保存并重建索引按钮
               IconButton(
-                icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 20),
+                icon:
+                    const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 20),
                 tooltip: "保存并重建索引",
                 onPressed: _saveAndRebuild,
               ),
@@ -232,8 +233,10 @@ class _FoldersPageState extends State<FoldersPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(CupertinoIcons.folder_fill, fill: 1,
-              size: 64, color: scheme.onSurfaceVariant.withValues(alpha: 0.3)),
+          Icon(CupertinoIcons.folder_fill,
+              fill: 1,
+              size: 64,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
           Text(
             "暂无音乐文件夹",
@@ -281,7 +284,8 @@ class _FoldersPageState extends State<FoldersPage> {
                   PlayingIndicatorOverlay(
                     size: PlayingIndicatorSize.medium,
                     isActivelyPlaying: isPlaying,
-                    child: Icon(CupertinoIcons.folder_fill, fill: 1, size: 32, color: scheme.primary),
+                    child: Icon(CupertinoIcons.folder_fill,
+                        fill: 1, size: 32, color: scheme.primary),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -317,8 +321,10 @@ class _FoldersPageState extends State<FoldersPage> {
                   ),
                   // 删除按钮
                   IconButton(
-                    icon: Icon(CupertinoIcons.trash_fill, fill: 1,
-                        size: 18, color: scheme.error.withValues(alpha: 0.7)),
+                    icon: Icon(CupertinoIcons.trash_fill,
+                        fill: 1,
+                        size: 18,
+                        color: scheme.error.withValues(alpha: 0.7)),
                     tooltip: "移除",
                     onPressed: () => _confirmRemoveFolder(folder.path),
                   ),
@@ -337,8 +343,7 @@ class _FoldersPageState extends State<FoldersPage> {
       context: context,
       builder: (ctx) => AdaptiveConfirmDialog(
         title: '移除文件夹',
-        message:
-            '确定要移除文件夹「$folderName」吗？\n\n这不会删除磁盘上的文件，只是从音乐库中移除。',
+        message: '确定要移除文件夹「$folderName」吗？\n\n这不会删除磁盘上的文件，只是从音乐库中移除。',
         confirmLabel: '移除',
         destructive: true,
         onConfirm: () => _removeFolder(path),

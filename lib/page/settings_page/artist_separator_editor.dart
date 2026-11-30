@@ -129,7 +129,8 @@ class __ArtistSeparatorEditDialogState
               ),
               const SizedBox(width: 8.0),
               GlassButton(
-                icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18),
+                icon:
+                    const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18),
                 iconSize: 18,
                 width: 36,
                 height: 36,
@@ -274,7 +275,8 @@ class __ArtistSeparatorEditDialogState
                               decoration: InputDecoration(
                                 suffixIcon: IconButton(
                                   onPressed: _addArtistSeparator,
-                                  icon: const Icon(CupertinoIcons.checkmark_alt, fill: 1),
+                                  icon: const Icon(CupertinoIcons.checkmark_alt,
+                                      fill: 1),
                                 ),
                               ),
                               onSubmitted: (value) {

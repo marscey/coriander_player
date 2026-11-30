@@ -317,7 +317,8 @@ class DebugLogTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Icon(CupertinoIcons.exclamationmark_circle_fill, fill: 1,
+            Icon(CupertinoIcons.exclamationmark_circle_fill,
+                fill: 1,
                 size: 20,
                 color: Theme.of(context)
                     .colorScheme

@@ -70,7 +70,8 @@ class _NowPlayingMobileTopBar extends StatelessWidget {
                     Navigator.of(context).pop();
                   }
                 },
-                icon: Icon(fill: 1, 
+                icon: Icon(
+                  fill: 1,
                   CupertinoIcons.chevron_down,
                   color: scheme.onSecondaryContainer,
                 ),

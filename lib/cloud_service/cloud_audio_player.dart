@@ -636,7 +636,8 @@ class CloudAudioPlayer {
       if (audio.artist.isNotEmpty && audio.duration > 0) return;
       final service = await _findServiceForPath(audio.path);
       if (service == null) {
-        LOGGER.w('[CloudAudioPlayer] ensureMetadata: no service for ${audio.path}');
+        LOGGER.w(
+            '[CloudAudioPlayer] ensureMetadata: no service for ${audio.path}');
         return;
       }
       final file = webdav.WebDavFile(

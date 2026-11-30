@@ -87,7 +87,8 @@ class _PlaylistAudioItemState extends State<PlaylistAudioItem> {
             ],
           ),
         ),
-        child: Icon(fill: 1, 
+        child: Icon(
+          fill: 1,
           CupertinoIcons.music_note,
           color: defaultTextColor.withValues(alpha: 0.7),
           size: 20,

@@ -74,69 +74,71 @@ class GlassDialog extends StatelessWidget {
           child: ColoredBox(
             color: scheme.surface.withValues(alpha: 0.28),
             child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: width ?? (isMobile ? double.infinity : 480),
-              maxHeight: (height ?? MediaQuery.of(context).size.height * 0.85) -
-                  viewInsetsBottom,
-            ),
-            child: Padding(
-              padding: padding,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (titleWidget != null)
-                    titleWidget!
-                  else if (title != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title!,
-                              style: TextStyle(
-                                color: scheme.onSurface,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold,
+              constraints: BoxConstraints(
+                maxWidth: width ?? (isMobile ? double.infinity : 480),
+                maxHeight:
+                    (height ?? MediaQuery.of(context).size.height * 0.85) -
+                        viewInsetsBottom,
+              ),
+              child: Padding(
+                padding: padding,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (titleWidget != null)
+                      titleWidget!
+                    else if (title != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title!,
+                                style: TextStyle(
+                                  color: scheme.onSurface,
+                                  fontSize: 18.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          if (showCloseButton)
-                            GlassButton(
-                              icon: const Icon(fill: 1, CupertinoIcons.xmark, size: 18),
-                              iconSize: 18,
-                              width: 36,
-                              height: 36,
-                              useOwnLayer: true,
-                              onTap: onClose ?? () => Navigator.pop(context),
-                            ),
-                        ],
+                            if (showCloseButton)
+                              GlassButton(
+                                icon: const Icon(
+                                    fill: 1, CupertinoIcons.xmark, size: 18),
+                                iconSize: 18,
+                                width: 36,
+                                height: 36,
+                                useOwnLayer: true,
+                                onTap: onClose ?? () => Navigator.pop(context),
+                              ),
+                          ],
+                        ),
+                      ),
+                    // 玻璃容器不是 Material，TextField / InkWell / Dropdown 等
+                    // 需要一个 Material 祖先才能正常绘制与响应，这里透明包一层。
+                    Flexible(
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: child,
                       ),
                     ),
-                  // 玻璃容器不是 Material，TextField / InkWell / Dropdown 等
-                  // 需要一个 Material 祖先才能正常绘制与响应，这里透明包一层。
-                  Flexible(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: child,
-                    ),
-                  ),
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(height: 16.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: actions.expand((w) sync* {
-                        yield w;
-                        yield const SizedBox(width: 8.0);
-                      }).toList()
-                        ..removeLast(),
-                    ),
+                    if (actions.isNotEmpty) ...[
+                      const SizedBox(height: 16.0),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: actions.expand((w) sync* {
+                          yield w;
+                          yield const SizedBox(width: 8.0);
+                        }).toList()
+                          ..removeLast(),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
           ),
         ),
       ),
@@ -172,9 +174,8 @@ class GlassDialogButton extends StatelessWidget {
     final Color baseColor = destructive
         ? scheme.error
         : (primary ? scheme.primary : scheme.onSurface);
-    final textColor = isDisabled
-        ? scheme.onSurface.withValues(alpha: 0.4)
-        : baseColor;
+    final textColor =
+        isDisabled ? scheme.onSurface.withValues(alpha: 0.4) : baseColor;
 
     final children = <Widget>[
       if (isLoading)
@@ -190,9 +191,8 @@ class GlassDialogButton extends StatelessWidget {
         label,
         style: TextStyle(
           color: textColor,
-          fontWeight: (primary || destructive)
-              ? FontWeight.w600
-              : FontWeight.normal,
+          fontWeight:
+              (primary || destructive) ? FontWeight.w600 : FontWeight.normal,
         ),
       ),
     ];

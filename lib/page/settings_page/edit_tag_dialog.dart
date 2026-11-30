@@ -421,7 +421,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(fill: 1, 
+              Icon(
+                fill: 1,
                 CupertinoIcons.search,
                 size: 32.0,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
@@ -477,7 +478,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
           _buildTextField(_artistController, "艺术家", scheme,
               icon: CupertinoIcons.person_2_fill),
           const SizedBox(height: 8.0),
-          _buildTextField(_albumController, "专辑", scheme, icon: CupertinoIcons.music_albums_fill),
+          _buildTextField(_albumController, "专辑", scheme,
+              icon: CupertinoIcons.music_albums_fill),
           const SizedBox(height: 8.0),
           Row(
             children: [
@@ -503,7 +505,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
             ],
           ),
           const SizedBox(height: 8.0),
-          _buildTextField(_genreController, "流派", scheme, icon: CupertinoIcons.tag_fill),
+          _buildTextField(_genreController, "流派", scheme,
+              icon: CupertinoIcons.tag_fill),
           const SizedBox(height: 12.0),
           FilledButton.icon(
             onPressed: _isSearching ? null : _searchOnline,
@@ -599,7 +602,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(fill: 1, 
+          Icon(
+            fill: 1,
             CupertinoIcons.music_albums_fill,
             size: 32.0,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -721,8 +725,8 @@ class _EditTagDialogState extends State<EditTagDialog> {
             if (isSelected)
               Padding(
                 padding: const EdgeInsets.only(left: 4.0),
-                child: Icon(CupertinoIcons.checkmark_circle_fill, fill: 1,
-                    color: scheme.primary, size: 16.0),
+                child: Icon(CupertinoIcons.checkmark_circle_fill,
+                    fill: 1, color: scheme.primary, size: 16.0),
               ),
           ],
         ),

@@ -109,7 +109,8 @@ class PageScaffold extends StatelessWidget {
                               ? controller.close()
                               : controller.open();
                         },
-                        icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1),
+                        icon: const Icon(CupertinoIcons.ellipsis_vertical,
+                            fill: 1),
                       ),
                     ),
                   ),

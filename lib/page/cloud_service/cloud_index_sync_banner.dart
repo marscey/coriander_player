@@ -3,7 +3,7 @@ import 'package:coriander_player/cloud_index/cloud_index_sync_service.dart';
 import 'package:coriander_player/cloud_service/cloud_connection.dart';
 import 'package:coriander_player/cloud_service/cloud_service_manager.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 /// 把时间格式化成「x 分钟前 / x 小时前 / 昨天 14:02 / MM-dd HH:mm」
 String formatRelativeTime(DateTime? t, {DateTime? now}) {
@@ -13,8 +13,10 @@ String formatRelativeTime(DateTime? t, {DateTime? now}) {
   if (diff.inSeconds < 60) return '刚刚';
   if (diff.inMinutes < 60) return '${diff.inMinutes} 分钟前';
   if (diff.inHours < 24 && now.day == t.day) return '${diff.inHours} 小时前';
-  final hhmm = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  if (diff.inDays < 7) return '${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')} $hhmm';
+  final hhmm =
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  if (diff.inDays < 7)
+    return '${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')} $hhmm';
   return '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
 }
 
@@ -56,8 +58,7 @@ class CloudIndexSyncBanner extends StatelessWidget {
                 s.finishedAt != null &&
                 DateTime.now().difference(s.finishedAt!) <
                     CloudIndexSyncService.resultLinger) {
-              if (latest == null ||
-                  s.finishedAt!.isAfter(latest.finishedAt!)) {
+              if (latest == null || s.finishedAt!.isAfter(latest.finishedAt!)) {
                 latest = s;
               }
             }
@@ -84,13 +85,14 @@ class CloudIndexSyncBanner extends StatelessWidget {
     final isRunning = state.isRunning;
     final isError = state.phase == SyncPhase.error;
     final total = state.dirsScanned + state.dirsQueued;
-    final progress = total == 0 ? null : (state.dirsScanned / total).clamp(0.0, 1.0);
+    final progress =
+        total == 0 ? null : (state.dirsScanned / total).clamp(0.0, 1.0);
 
     final icon = isError
-        ? Symbols.error
+        ? CupertinoIcons.exclamationmark_triangle_fill
         : isRunning
-            ? Symbols.cloud_sync
-            : Symbols.cloud_done;
+            ? CupertinoIcons.arrow_2_circlepath_circle_fill
+            : CupertinoIcons.checkmark_circle_fill;
     final iconColor = isError
         ? scheme.error
         : isRunning
@@ -122,7 +124,7 @@ class CloudIndexSyncBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 22, color: iconColor),
+              Icon(fill: 1, icon, size: 22, color: iconColor),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -151,7 +153,8 @@ class CloudIndexSyncBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              if (connection != null) ..._buildControls(context, connection, state),
+              if (connection != null)
+                ..._buildControls(context, connection, state),
             ],
           ),
           if (isRunning) ...[
@@ -192,7 +195,7 @@ class CloudIndexSyncBanner extends StatelessWidget {
           tooltip: '关闭',
           visualDensity: VisualDensity.compact,
           onPressed: () => svc.dismissResult(connection.id),
-          icon: const Icon(Symbols.close, size: 20),
+          icon: const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
         ),
       ];
     }
@@ -208,7 +211,10 @@ class CloudIndexSyncBanner extends StatelessWidget {
           }
         },
         icon: Icon(
-          state.phase == SyncPhase.paused ? Symbols.play_arrow : Symbols.pause,
+          fill: 1,
+          state.phase == SyncPhase.paused
+              ? CupertinoIcons.play_arrow_solid
+              : CupertinoIcons.pause_fill,
           size: 22,
           color: scheme.primary,
         ),
@@ -217,7 +223,7 @@ class CloudIndexSyncBanner extends StatelessWidget {
         tooltip: '取消同步',
         visualDensity: VisualDensity.compact,
         onPressed: () => svc.cancel(connection.id),
-        icon: const Icon(Symbols.close, size: 20),
+        icon: const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
       ),
     ];
   }

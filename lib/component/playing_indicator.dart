@@ -1,5 +1,9 @@
+import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/play_service/play_service.dart';
+import 'package:coriander_player/ui_perf_probe.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'dart:async';
@@ -50,11 +54,6 @@ class _PlayingIndicatorState extends State<PlayingIndicator> {
   /// 改为 20fps 步进，肉眼几乎无差别，GPU 占用降到 1/3。
   // 20fps → 10fps：这个指示器在玻璃页面上每跳一次都会触发整页光栅化，
   // 实测单帧约 8.5ms，降一半频率等于直接省掉一半 GPU 时间，肉眼仍是连贯起伏。
-  static const Duration _frameInterval = Duration(milliseconds: 100);
-  static const double _cycleMs = 1200.0; // 一个完整波形周期
-  Timer? _waveTimer;
-  double _phase = 0;
-
   @override
   void initState() {
     super.initState();
@@ -71,7 +70,7 @@ class _PlayingIndicatorState extends State<PlayingIndicator> {
   @override
   void dispose() {
     _playerStateSub?.cancel();
-    _waveTimer?.cancel();
+    if (_clockHeld) WaveClock.release();
     PlayService.instance.playbackService.removeListener(_onPlaybackChanged);
     super.dispose();
   }
@@ -84,44 +83,22 @@ class _PlayingIndicatorState extends State<PlayingIndicator> {
     }
   }
 
-  void _onPlaybackChanged() {
-    _updateAnimation();
-  }
+  void _onPlaybackChanged() => _updateAnimation();
+
+  bool _clockHeld = false;
 
   void _updateAnimation() {
-    if (!widget.isActivelyPlaying) {
-      _stopWave();
-      _phase = 0;
-      return;
+    // 只有「正在播这一首」的指示器才需要动；其余保持静止，避免多份定时器。
+    final running = widget.isActivelyPlaying &&
+        PlayService.instance.playbackService.playerState == PlayerState.playing;
+    if (running && !_clockHeld) {
+      WaveClock.acquire();
+      _clockHeld = true;
+    } else if (!running && _clockHeld) {
+      WaveClock.release();
+      _clockHeld = false;
     }
-
-    final playerState = PlayService.instance.playbackService.playerState;
-
-    if (playerState == PlayerState.playing) {
-      _startWave();
-    } else if (playerState == PlayerState.paused) {
-      _stopWave();
-    } else {
-      _stopWave();
-      _phase = 0;
-    }
-
     if (mounted) setState(() {});
-  }
-
-  void _startWave() {
-    if (_waveTimer?.isActive ?? false) return;
-    _waveTimer = Timer.periodic(_frameInterval, (_) {
-      if (!mounted) return;
-      setState(() {
-        _phase = (_phase + _frameInterval.inMilliseconds / _cycleMs) % 1.0;
-      });
-    });
-  }
-
-  void _stopWave() {
-    _waveTimer?.cancel();
-    _waveTimer = null;
   }
 
   double get _iconSize {
@@ -168,38 +145,113 @@ class _PlayingIndicatorState extends State<PlayingIndicator> {
       width: _iconSize,
       height: _iconSize,
       child: Center(
-        // 单独一层：波形条每帧变化时只重绘这一小块，
-        // 不再连带触发整页玻璃层重新光栅化（实测这是 22fps×9ms 的主要来源）
-        child: RepaintBoundary(child: _buildBars(color)),
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size(7 * _barWidth, _barHeights.reduce(math.max) + 2),
+            painter: _WaveBarsPainter(
+              // 直接拿共享时钟做重绘驱动：相位变化只触发这一小块 paint，
+              // 不重建 widget，也不产生额外 setState。
+              phase: WaveClock.phase,
+              color: color,
+              barWidth: _barWidth,
+              heights: _barHeights,
+            ),
+          ),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildBars(Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: List.generate(4, (i) {
-        final delay = i * 0.125;
-        final scaleY = 0.5 + 0.5 * math.sin((_phase + delay) * 2 * math.pi);
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: _barWidth * 0.375),
-          child: Transform.scale(
-            scaleY: scaleY,
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              width: _barWidth,
-              height: _barHeights[i],
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-        );
-      }),
-    );
+/// 波形指示器用的全局时钟。
+///
+/// 之前每个指示器各开一个 Timer + setState，页面上同时有 4 个在播的行时，
+/// 一秒就是 40 次 setState；而 Impeller 每出一帧都要重画整屏玻璃（约 20ms），
+/// 所以「帧数」才是发热的主因。现在改成：
+/// - 全 App 只留一个定时器（引用计数，没人用就停）；
+/// - 通过 ValueNotifier 驱动 CustomPaint 重绘，不走 widget rebuild；
+/// - 频率 10fps，肉眼连贯，同时比之前 4×10Hz 少得多。
+class WaveClock {
+  static final ValueNotifier<double> phase = ValueNotifier<double>(0.0);
+  static const Duration _interval = Duration(milliseconds: 100);
+  static const double _cycleMs = 1200.0;
+
+  /// 最后一次触摸屏幕的时间。静止 15 秒后波形自动降为 3fps：
+  /// 视线不在动的时候没必要为装饰动画持续点亮 GPU（列表页单帧约 19ms）。
+  static DateTime _lastTouch = DateTime.fromMillisecondsSinceEpoch(0);
+  static const Duration _idleAfter = Duration(seconds: 15);
+
+  static int _refs = 0;
+  static Timer? _timer;
+  static bool _routing = false;
+  static int _tick = 0;
+
+  static void _onPointer(PointerEvent event) => _lastTouch = DateTime.now();
+
+  static void acquire() {
+    _refs++;
+    _lastTouch = DateTime.now();
+    if (!_routing) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+      _routing = true;
+    }
+    _timer ??= Timer.periodic(_interval, (_) {
+      _tick++;
+      final idle = DateTime.now().difference(_lastTouch) > _idleAfter;
+      // 静止时每 3 个 tick 才推进一次（约 3fps），触摸后立刻恢复 10fps
+      if (idle && _tick % 3 != 0) return;
+      UiPerfProbe.note(idle ? 'waveIdle' : 'wave');
+      phase.value = (phase.value + _interval.inMilliseconds / _cycleMs) % 1.0;
+    });
   }
+
+  static void release() {
+    if (_refs > 0) _refs--;
+    if (_refs == 0) {
+      _timer?.cancel();
+      _timer = null;
+      if (_routing) {
+        GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+        _routing = false;
+      }
+      phase.value = 0.0;
+    }
+  }
+}
+
+class _WaveBarsPainter extends CustomPainter {
+  _WaveBarsPainter({
+    required this.phase,
+    required this.color,
+    required this.barWidth,
+    required this.heights,
+  }) : super(repaint: phase);
+
+  final ValueListenable<double> phase;
+  final Color color;
+  final double barWidth;
+  final List<double> heights;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final gap = barWidth * 0.75;
+    for (var i = 0; i < heights.length; i++) {
+      final scaleY =
+          0.5 + 0.5 * math.sin((phase.value + i * 0.125) * 2 * math.pi);
+      final h = heights[i] * scaleY;
+      final left = i * (barWidth + gap);
+      final rrect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, size.height - h, barWidth, h),
+        const Radius.circular(2),
+      );
+      canvas.drawRRect(rrect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaveBarsPainter old) =>
+      old.color != color || old.barWidth != barWidth || old.phase != phase;
 }
 
 /// 播放指示器覆盖层。
@@ -243,13 +295,10 @@ class PlayingIndicatorOverlay extends StatelessWidget {
           ),
           Positioned.fill(
             child: Center(
-              child: SizedBox(
-                width: iconSize,
-                height: iconSize,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: barColor ?? Theme.of(context).colorScheme.primary,
-                ),
+              child: AppSpinner(
+                size: iconSize,
+                strokeWidth: 2,
+                color: barColor ?? Theme.of(context).colorScheme.primary,
               ),
             ),
           ),
@@ -300,8 +349,8 @@ class LocatePlayingButton extends StatelessWidget {
 
     final scheme = Theme.of(context).colorScheme;
     return IconButton(
-      icon: Icon(CupertinoIcons.scope, fill: 1, size: 20,
-          color: scheme.onSecondaryContainer),
+      icon: Icon(CupertinoIcons.scope,
+          fill: 1, size: 20, color: scheme.onSecondaryContainer),
       tooltip: "定位播放文件",
       onPressed: onLocate,
       color: scheme.onSecondaryContainer,

@@ -9,7 +9,8 @@ import 'package:coriander_player/glass_theme/glass_dialog.dart';
 import 'package:coriander_player/page/cloud_service/cloud_index_sync_banner.dart'
     show formatRelativeTime, formatDurationShort;
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:coriander_player/glass_theme/app_dialog.dart';
+import 'package:flutter/cupertino.dart';
 
 /// 设置 → 网盘索引：每个连接的索引版本（上次同步时间 / 规模），
 /// 可手动触发同步，并保留最近几次同步记录（快照）。
@@ -22,9 +23,10 @@ class CloudIndexSettings extends StatelessWidget {
       description: "网盘索引",
       subtitle: "后台同步网盘目录，用于全局搜索",
       action: FilledButton.icon(
-        icon: const Icon(Symbols.cloud_sync),
+        icon:
+            const Icon(CupertinoIcons.arrow_2_circlepath_circle_fill, fill: 1),
         label: const Text("同步管理"),
-        onPressed: () => showDialog(
+        onPressed: () => showGlassAwareDialog(
           context: context,
           builder: (_) => const _CloudIndexDialog(),
         ),
@@ -102,7 +104,8 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
 
     final header = Row(
       children: [
-        Icon(Symbols.cloud_sync, color: scheme.primary),
+        Icon(CupertinoIcons.arrow_2_circlepath_circle_fill,
+            fill: 1, color: scheme.primary),
         const SizedBox(width: 8.0),
         Text(
           "网盘索引",
@@ -147,7 +150,7 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
         actions: [
           GlassDialogButton(
             label: "全部同步",
-            icon: Symbols.sync,
+            icon: CupertinoIcons.arrow_2_circlepath_circle_fill,
             onTap: () {
               for (final c in connections) {
                 if (!_svc.isSyncing(c.id)) _svc.syncNow(c);
@@ -189,7 +192,10 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
                               if (!_svc.isSyncing(c.id)) _svc.syncNow(c);
                             }
                           },
-                    icon: const Icon(Symbols.sync, size: 18),
+                    icon: const Icon(
+                        CupertinoIcons.arrow_2_circlepath_circle_fill,
+                        fill: 1,
+                        size: 18),
                     label: const Text("全部同步"),
                   ),
                   const SizedBox(width: 8.0),
@@ -279,7 +285,8 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
           Text(
             sync.message!,
             style: TextStyle(
-              color: sync.phase == SyncPhase.error ? scheme.error : scheme.primary,
+              color:
+                  sync.phase == SyncPhase.error ? scheme.error : scheme.primary,
               fontSize: 12.5,
             ),
           ),
@@ -319,9 +326,10 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
                   : _svc.pause(connection.id);
             },
             icon: Icon(
+              fill: 1,
               sync.phase == SyncPhase.paused
-                  ? Symbols.play_arrow
-                  : Symbols.pause,
+                  ? CupertinoIcons.play_arrow_solid
+                  : CupertinoIcons.pause_fill,
               size: 20,
             ),
           ),
@@ -329,14 +337,15 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
             tooltip: '取消',
             visualDensity: VisualDensity.compact,
             onPressed: () => _svc.cancel(connection.id),
-            icon: const Icon(Symbols.close, size: 20),
+            icon: const Icon(CupertinoIcons.xmark, fill: 1, size: 20),
           ),
         ],
       );
     }
     return FilledButton.tonalIcon(
       onPressed: () => _svc.syncNow(connection),
-      icon: const Icon(Symbols.sync, size: 18),
+      icon: const Icon(CupertinoIcons.arrow_2_circlepath_circle_fill,
+          fill: 1, size: 18),
       label: const Text('立即同步'),
     );
   }
@@ -359,7 +368,8 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
       if (r.removed > 0) '−${r.removed}',
       if (r.changed > 0) '~${r.changed}',
     ];
-    final duration = r.duration == null ? '' : ' · ${formatDurationShort(r.duration!)}';
+    final duration =
+        r.duration == null ? '' : ' · ${formatDurationShort(r.duration!)}';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
       child: Row(
@@ -372,7 +382,8 @@ class _CloudIndexDialogState extends State<_CloudIndexDialog> {
           SizedBox(
             width: 64,
             child: Text(label,
-                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+                style: TextStyle(
+                    color: color, fontSize: 12, fontWeight: FontWeight.w600)),
           ),
           Expanded(
             child: Text(

@@ -351,7 +351,8 @@ class MacosMediaControlService extends BaseAudioHandler
     playbackState.add(state);
   }
 
-  static Future<void> ensureAudioSessionActive({bool reconfigure = true}) async {
+  static Future<void> ensureAudioSessionActive(
+      {bool reconfigure = true}) async {
     if (!PlatformHelper.isIOS && !PlatformHelper.isMacOS) return;
 
     try {

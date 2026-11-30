@@ -25,7 +25,8 @@ class PlayerEngineIndicator extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(fill: 1, 
+            Icon(
+              fill: 1,
               _getEngineIcon(engineType),
               size: 12.0,
               color: scheme.onSecondaryContainer,

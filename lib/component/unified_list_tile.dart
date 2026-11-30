@@ -105,8 +105,11 @@ class UnifiedListTile extends StatelessWidget {
                           : null,
                       borderRadius: BorderRadius.circular(12.0),
                     ),
-                    child: Icon(fill: 1, icon,
-                        color: useGlass ? glassIconFg : fgColor, size: 28),
+                    child: Icon(
+                        fill: 1,
+                        icon,
+                        color: useGlass ? glassIconFg : fgColor,
+                        size: 28),
                   ),
                 ),
                 // 标题 + 副标题（Expanded 占满中间剩余空间，右侧 trailing 钉死在右缘，
@@ -150,7 +153,8 @@ class UnifiedListTile extends StatelessWidget {
                 ),
                 // 右侧
                 trailing ??
-                    Icon(fill: 1, 
+                    Icon(
+                      fill: 1,
                       CupertinoIcons.chevron_right,
                       color: scheme.onSurfaceVariant,
                     ),

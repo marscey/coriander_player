@@ -14,6 +14,7 @@ import 'package:coriander_player/lyric/lyric.dart';
 import 'package:coriander_player/play_service/play_service.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/src/bass/bass_player.dart';
+import 'package:coriander_player/ui_perf_probe.dart';
 import 'package:coriander_player/page/search_page/search_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -459,8 +460,7 @@ class _PlayBarPill extends StatelessWidget {
         builder: (context, scrollController) => Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                  vertical: 12, horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               child: PlaylistSheetHeader(
                 onLocate: () {
                   final index = playbackService.playlistIndex;
@@ -469,8 +469,7 @@ class _PlayBarPill extends StatelessWidget {
                       scrollController.position.viewportDimension;
                   final targetOffset =
                       index * 56.0 - (viewportHeight / 2) + 28.0;
-                  final maxExtent =
-                      scrollController.position.maxScrollExtent;
+                  final maxExtent = scrollController.position.maxScrollExtent;
                   scrollController.animateTo(
                     targetOffset.clamp(0.0, maxExtent),
                     duration: const Duration(milliseconds: 300),
@@ -522,7 +521,8 @@ class _PlayBarPill extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(fill: 1, 
+      child: Icon(
+        fill: 1,
         CupertinoIcons.music_note,
         color: scheme.onSurface.withValues(alpha: 0.7),
         size: 20,
@@ -619,6 +619,9 @@ class _PlayBarContent extends StatefulWidget {
 class _PlayBarContentState extends State<_PlayBarContent> {
   late StreamSubscription<double> _subscription;
   final _progress = ValueNotifier<double>(0.0);
+  // 播放器位置流是高频的（每帧级），而这条进度胶囊的填充只有 ~1px/秒的位移。
+  // 按 500ms 节流后，玻璃层重绘从 ~30fps 掉到 2fps，进度条仍平滑。
+  DateTime _lastProgressAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   final playbackService = PlayService.instance.playbackService;
 
@@ -634,6 +637,11 @@ class _PlayBarContentState extends State<_PlayBarContent> {
     playbackService.addListener(_onPlaybackChanged);
     _subscription =
         PlayService.instance.playbackService.positionStream.listen((position) {
+      UiPerfProbe.note('posRaw');
+      final now = DateTime.now();
+      if (now.difference(_lastProgressAt).inMilliseconds < 500) return;
+      _lastProgressAt = now;
+      UiPerfProbe.note('pos');
       _updateProgress();
     });
     // 监听歌词变化（一行一切，频率很低）；是否真正渲染由「播放条显示歌词」开关决定，
@@ -642,6 +650,7 @@ class _PlayBarContentState extends State<_PlayBarContent> {
   }
 
   void _onPlaybackChanged() {
+    UiPerfProbe.note('pbNotify');
     if (mounted) {
       _updateProgress();
       setState(() {});
@@ -699,7 +708,8 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         width: 34,
         height: 50,
         child: Center(
-          child: Icon(fill: 1,
+          child: Icon(
+            fill: 1,
             icon,
             color: scheme.onSurface.withValues(alpha: 0.6),
             size: 20,
@@ -728,7 +738,8 @@ class _PlayBarContentState extends State<_PlayBarContent> {
         width: 34,
         height: 50,
         child: Center(
-          child: Icon(fill: 1,
+          child: Icon(
+            fill: 1,
             widget.isPlaying
                 ? CupertinoIcons.pause_fill
                 : CupertinoIcons.play_arrow_solid,

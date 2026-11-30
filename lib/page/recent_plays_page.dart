@@ -116,7 +116,8 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(CupertinoIcons.arrow_counterclockwise, fill: 1, size: 64, color: scheme.outline),
+                  Icon(CupertinoIcons.arrow_counterclockwise,
+                      fill: 1, size: 64, color: scheme.outline),
                   const SizedBox(height: 16),
                   Text('暂无播放记录',
                       style: TextStyle(color: scheme.onSurfaceVariant)),

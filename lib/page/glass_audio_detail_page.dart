@@ -7,11 +7,12 @@ import 'package:coriander_player/src/rust/api/utils.dart';
 import 'package:coriander_player/platform_helper.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
+import 'package:coriander_player/cloud_service/cloud_path_label.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class GlassAudioDetailPage extends StatelessWidget {
   const GlassAudioDetailPage({super.key, required this.audio});
@@ -36,7 +37,7 @@ class GlassAudioDetailPage extends StatelessWidget {
       for (final name in audio.splitedArtists)
         if (name.isNotEmpty)
           library.artistCollection[name] ??
-            (Artist(name: name)..works.add(audio)),
+              (Artist(name: name)..works.add(audio)),
     ];
     final album = audio.album.isEmpty
         ? null
@@ -49,7 +50,8 @@ class GlassAudioDetailPage extends StatelessWidget {
         TextStyle(fontSize: isMobile ? 20 : 22, color: scheme.onSurface);
     final styleContent = TextStyle(fontSize: 16, color: scheme.onSurface);
     final placeholder = Icon(
-      Symbols.broken_image,
+      fill: 1,
+      CupertinoIcons.photo,
       color: scheme.onSurface,
       size: coverSize,
     );
@@ -230,7 +232,7 @@ class GlassAudioDetailPage extends StatelessWidget {
                             },
                             child: Text(_getShowInExplorerLabel()),
                           ),
-                        Text(audio.path, style: styleContent),
+                        Text(describeAudioPath(audio), style: styleContent),
                       ],
                     ),
                   ),

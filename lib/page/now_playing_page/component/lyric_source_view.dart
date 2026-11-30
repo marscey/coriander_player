@@ -78,7 +78,8 @@ class _SetLyricSourceBtn extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: Icon(CupertinoIcons.search, fill: 1, color: scheme.onSurface),
+              leading:
+                  Icon(CupertinoIcons.search, fill: 1, color: scheme.onSurface),
               title: const Text('指定默认歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -95,8 +96,10 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == false
-                  ? Icon(CupertinoIcons.checkmark_alt, fill: 1, color: scheme.primary)
-                  : Icon(CupertinoIcons.globe, fill: 1, color: scheme.onSurface),
+                  ? Icon(CupertinoIcons.checkmark_alt,
+                      fill: 1, color: scheme.primary)
+                  : Icon(CupertinoIcons.globe,
+                      fill: 1, color: scheme.onSurface),
               title: const Text('在线歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -105,8 +108,10 @@ class _SetLyricSourceBtn extends StatelessWidget {
             ),
             ListTile(
               leading: isLocal == true
-                  ? Icon(CupertinoIcons.checkmark_alt, fill: 1, color: scheme.primary)
-                  : Icon(CupertinoIcons.folder_fill, fill: 1, color: scheme.onSurface),
+                  ? Icon(CupertinoIcons.checkmark_alt,
+                      fill: 1, color: scheme.primary)
+                  : Icon(CupertinoIcons.folder_fill,
+                      fill: 1, color: scheme.onSurface),
               title: const Text('本地歌词'),
               onTap: () {
                 Navigator.pop(context);
@@ -159,12 +164,16 @@ class _SetLyricSourceBtn extends StatelessWidget {
         ),
         MenuItemButton(
           onPressed: lyricService.useOnlineLyric,
-          leadingIcon: isLocal == false ? const Icon(CupertinoIcons.checkmark_alt, fill: 1) : null,
+          leadingIcon: isLocal == false
+              ? const Icon(CupertinoIcons.checkmark_alt, fill: 1)
+              : null,
           child: const Text("在线"),
         ),
         MenuItemButton(
           onPressed: lyricService.useLocalLyric,
-          leadingIcon: isLocal == true ? const Icon(CupertinoIcons.checkmark_alt, fill: 1) : null,
+          leadingIcon: isLocal == true
+              ? const Icon(CupertinoIcons.checkmark_alt, fill: 1)
+              : null,
           child: const Text("本地"),
         ),
       ],

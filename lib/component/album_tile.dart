@@ -18,7 +18,8 @@ class AlbumTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final useGlass = AppPreference.instance.glassActive;
 
-    final placeholder = Icon(fill: 1,
+    final placeholder = Icon(
+      fill: 1,
       Symbols.album_rounded,
       size: 36,
       color: scheme.onSurface,

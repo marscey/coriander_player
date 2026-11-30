@@ -498,14 +498,16 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   Widget _buildGridFileIcon(webdav.WebDavFile file, bool isOnPlayingPath) {
     final scheme = Theme.of(context).colorScheme;
     if (file.isDirectory) {
-      return Icon(CupertinoIcons.folder_fill, fill: 1, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.folder_fill,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (file.isAudioFile) {
-      return Icon(CupertinoIcons.music_note, fill: 1, size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.music_note,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 100, borderRadius: 8);
     } else {
-      return Icon(CupertinoIcons.doc_fill, fill: 1,
-          size: 48, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.doc_fill,
+          fill: 1, size: 48, color: scheme.onSurfaceVariant);
     }
   }
 
@@ -693,14 +695,16 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   Widget _buildListFileIcon(webdav.WebDavFile file) {
     final scheme = Theme.of(context).colorScheme;
     if (file.isDirectory) {
-      return Icon(CupertinoIcons.folder_fill, fill: 1, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.folder_fill,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (file.isAudioFile) {
-      return Icon(CupertinoIcons.music_note, fill: 1, size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.music_note,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     } else if (_isImageFile(file.name)) {
       return _buildImageThumbnail(file, size: 48, borderRadius: 8);
     } else {
-      return Icon(CupertinoIcons.doc_fill, fill: 1,
-          size: 24, color: scheme.onSurfaceVariant);
+      return Icon(CupertinoIcons.doc_fill,
+          fill: 1, size: 24, color: scheme.onSurfaceVariant);
     }
   }
 
@@ -747,8 +751,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
-        child:
-            Icon(CupertinoIcons.photo, fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
+        child: Icon(CupertinoIcons.photo,
+            fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
       );
     }
     final imageUrl = service.getFileUrl(file.path);
@@ -767,8 +771,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
             color: scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(borderRadius),
           ),
-          child: Icon(CupertinoIcons.photo, fill: 1,
-              size: size * 0.5, color: scheme.onSurfaceVariant),
+          child: Icon(CupertinoIcons.photo,
+              fill: 1, size: size * 0.5, color: scheme.onSurfaceVariant),
         ),
         loadingBuilder: (_, child, loadingProgress) {
           if (loadingProgress == null) return child;
@@ -885,7 +889,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Icon(fill: 1, 
+                                child: Icon(
+                                  fill: 1,
                                   CupertinoIcons.chevron_right,
                                   size: 16,
                                   color: scheme.onSurfaceVariant,
@@ -900,7 +905,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
           ),
           // 搜索按钮
           IconButton(
-            icon: Icon(fill: 1, 
+            icon: Icon(
+              fill: 1,
               _isSearching ? CupertinoIcons.xmark : CupertinoIcons.search,
               size: 20,
             ),
@@ -942,7 +948,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
             ),
           // 三点菜单（整合视图切换、排序、操作）
           PopupMenuButton<String>(
-            icon: const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
+            icon:
+                const Icon(CupertinoIcons.ellipsis_vertical, fill: 1, size: 20),
             tooltip: '更多',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -952,9 +959,11 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'toggle_view',
                 child: ListTile(
-                  leading: Icon(fill: 1, _viewMode == FileViewMode.list
-                      ? CupertinoIcons.square_grid_2x2_fill
-                      : CupertinoIcons.square_list_fill),
+                  leading: Icon(
+                      fill: 1,
+                      _viewMode == FileViewMode.list
+                          ? CupertinoIcons.square_grid_2x2_fill
+                          : CupertinoIcons.square_list_fill),
                   title: Text(_viewMode == FileViewMode.list ? '网格视图' : '列表视图'),
                   contentPadding: EdgeInsets.zero,
                   minLeadingWidth: 24,
@@ -965,7 +974,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_name',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.textformat, fill: 1,
+                  leading: Icon(CupertinoIcons.textformat,
+                      fill: 1,
                       color:
                           _sortBy == FileSortBy.name ? scheme.primary : null),
                   title: const Text('按名称'),
@@ -977,7 +987,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_size',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.resize, fill: 1,
+                  leading: Icon(CupertinoIcons.resize,
+                      fill: 1,
                       color:
                           _sortBy == FileSortBy.size ? scheme.primary : null),
                   title: const Text('按大小'),
@@ -989,7 +1000,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_lastModified',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.clock_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.clock_fill,
+                      fill: 1,
                       color: _sortBy == FileSortBy.lastModified
                           ? scheme.primary
                           : null),
@@ -1002,7 +1014,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
               PopupMenuItem<String>(
                 value: 'sort_type',
                 child: ListTile(
-                  leading: Icon(CupertinoIcons.square_grid_2x2_fill, fill: 1,
+                  leading: Icon(CupertinoIcons.square_grid_2x2_fill,
+                      fill: 1,
                       color:
                           _sortBy == FileSortBy.type ? scheme.primary : null),
                   title: const Text('按类型'),
@@ -1051,7 +1064,8 @@ class _CloudFileBrowserState extends State<CloudFileBrowser> {
   /// 排序方向指示图标
   Widget? _buildSortOrderIcon(FileSortBy sortBy) {
     if (_sortBy != sortBy) return null;
-    return Icon(fill: 1, 
+    return Icon(
+      fill: 1,
       _sortOrder == FileSortOrder.ascending
           ? CupertinoIcons.arrow_up_circle_fill
           : CupertinoIcons.arrow_down_circle_fill,

@@ -151,7 +151,8 @@ class _AudioTileState extends State<AudioTile> {
                 MenuItemButton(
                   onPressed: () => context.push(app_paths.ARTIST_DETAIL_PAGE,
                       extra: e.value),
-                  leadingIcon: const Icon(CupertinoIcons.person_2_fill, fill: 1),
+                  leadingIcon:
+                      const Icon(CupertinoIcons.person_2_fill, fill: 1),
                   child: Text(e.key),
                 ),
             ],
@@ -183,7 +184,8 @@ class _AudioTileState extends State<AudioTile> {
               widget.multiSelectController!.useMultiSelectView(true);
               widget.multiSelectController!.select(audio);
             },
-            leadingIcon: const Icon(CupertinoIcons.checkmark_square_fill, fill: 1),
+            leadingIcon:
+                const Icon(CupertinoIcons.checkmark_square_fill, fill: 1),
             child: const Text("多选"),
           ),
 
@@ -300,7 +302,8 @@ class _AudioTileState extends State<AudioTile> {
               ),
             );
           },
-          leadingIcon: Icon(CupertinoIcons.trash_fill, fill: 1, color: scheme.error),
+          leadingIcon:
+              Icon(CupertinoIcons.trash_fill, fill: 1, color: scheme.error),
           child: Text('从音乐库移除', style: TextStyle(color: scheme.error)),
         ),
       ],
@@ -320,7 +323,8 @@ class _AudioTileState extends State<AudioTile> {
                 ],
               ),
             ),
-            child: Icon(fill: 1, 
+            child: Icon(
+              fill: 1,
               CupertinoIcons.music_note,
               color: scheme.onSurface.withValues(alpha: 0.7),
               size: 24,
@@ -522,7 +526,8 @@ class _AudioTileState extends State<AudioTile> {
                             if (audio.isCloudAudio)
                               Padding(
                                 padding: const EdgeInsets.only(left: 4.0),
-                                child: Icon(fill: 1, 
+                                child: Icon(
+                                  fill: 1,
                                   CupertinoIcons.cloud,
                                   size: 14,
                                   color: scheme.outline,
@@ -764,7 +769,8 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(CupertinoIcons.music_note, fill: 1, color: scheme.primary, size: 20),
+                  Icon(CupertinoIcons.music_note,
+                      fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -867,7 +873,9 @@ class _AudioTileState extends State<AudioTile> {
                   itemBuilder: (ctx, i) {
                     final entry = items[i];
                     return ListTile(
-                      leading: Icon(fill: 1, entry.icon,
+                      leading: Icon(
+                          fill: 1,
+                          entry.icon,
                           color: entry.isDestructive ? scheme.error : null),
                       title: Text(
                         entry.title,
@@ -949,7 +957,8 @@ class _AudioTileState extends State<AudioTile> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(
                 children: [
-                  Icon(CupertinoIcons.plus, fill: 1, color: scheme.primary, size: 20),
+                  Icon(CupertinoIcons.plus,
+                      fill: 1, color: scheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1024,11 +1033,12 @@ class _AudioTileState extends State<AudioTile> {
                     final alreadyAdded =
                         playlist.audios.containsKey(audio.path);
                     return ListTile(
-                      leading: Icon(playlistIcon(playlist), fill: 1,
-                          color: alreadyAdded ? scheme.outline : null),
+                      leading: Icon(playlistIcon(playlist),
+                          fill: 1, color: alreadyAdded ? scheme.outline : null),
                       title: Text(playlist.name),
                       trailing: alreadyAdded
-                          ? const Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 20)
+                          ? const Icon(CupertinoIcons.checkmark_alt,
+                              fill: 1, size: 20)
                           : null,
                       onTap: () {
                         Navigator.pop(ctx);
@@ -1103,10 +1113,11 @@ class _GlassPlaylistPickerTile extends StatelessWidget {
                 ),
               ),
               if (alreadyAdded)
-                Icon(CupertinoIcons.checkmark_alt, fill: 1, size: 18, color: scheme.outline)
+                Icon(CupertinoIcons.checkmark_alt,
+                    fill: 1, size: 18, color: scheme.outline)
               else
-                Icon(CupertinoIcons.chevron_right, fill: 1,
-                    size: 18, color: scheme.onSurfaceVariant),
+                Icon(CupertinoIcons.chevron_right,
+                    fill: 1, size: 18, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

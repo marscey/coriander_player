@@ -70,7 +70,9 @@ class _SheetSkipButton extends StatelessWidget {
       onPressed: isNext ? playbackService.nextAudio : playbackService.lastAudio,
       icon: Icon(
         fill: 1,
-        isNext ? CupertinoIcons.forward_end_fill : CupertinoIcons.backward_end_fill,
+        isNext
+            ? CupertinoIcons.forward_end_fill
+            : CupertinoIcons.backward_end_fill,
       ),
       color: scheme.onSecondaryContainer,
     );

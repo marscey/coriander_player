@@ -12,6 +12,9 @@ import 'package:flutter/material.dart';
 class PageVisitTracker extends StatefulWidget {
   const PageVisitTracker({super.key, required this.name, required this.child});
 
+  /// 当前栈顶页面名，性能日志用它标注"这 5 秒是谁在花 GPU"。
+  static String current = 'unknown';
+
   final String name;
   final Widget child;
 
@@ -28,6 +31,7 @@ class _PageVisitTrackerState extends State<PageVisitTracker> {
     super.initState();
     _enteredAt = DateTime.now();
     _mark = UiPerfProbe.instance.mark();
+    PageVisitTracker.current = widget.name;
     LOGGER.i('[page] enter ${widget.name}');
   }
 
@@ -37,6 +41,9 @@ class _PageVisitTrackerState extends State<PageVisitTracker> {
     LOGGER.i('[page] exit  ${widget.name} '
         'dwell=${dwell.toStringAsFixed(1)}s '
         '${UiPerfProbe.instance.summarySince(_mark)}');
+    if (PageVisitTracker.current == widget.name) {
+      PageVisitTracker.current = 'unknown';
+    }
     super.dispose();
   }
 

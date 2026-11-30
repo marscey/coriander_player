@@ -9,9 +9,9 @@ import 'package:coriander_player/page/cloud_service/cloud_file_browser.dart';
 import 'package:coriander_player/page/search_page/search_bottom_bar.dart';
 import 'package:coriander_player/page/search_page/search_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─── 搜索历史管理器（与 glass_app_shell.dart 保持一致）───
@@ -131,7 +131,7 @@ class _MaterialSearchResultPage extends StatelessWidget {
                     IconButton(
                       tooltip: "返回",
                       onPressed: () => context.pop(),
-                      icon: const Icon(Symbols.arrow_back),
+                      icon: const Icon(CupertinoIcons.back, fill: 1),
                     ),
                   Expanded(
                     child: TextField(
@@ -139,7 +139,7 @@ class _MaterialSearchResultPage extends StatelessWidget {
                       decoration: InputDecoration(
                         suffixIcon: const Padding(
                           padding: EdgeInsets.only(right: 12.0),
-                          child: Icon(Symbols.search),
+                          child: Icon(CupertinoIcons.search, fill: 1),
                         ),
                         hintText: "搜索歌曲、艺术家、专辑",
                         border: const OutlineInputBorder(),
@@ -252,7 +252,7 @@ class _GlassSearchResultPage extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
               centerTitle: false,
               leading: GlassButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                icon: const Icon(CupertinoIcons.back, fill: 1, size: 20),
                 iconSize: 20,
                 width: 44,
                 height: 44,
@@ -448,7 +448,8 @@ class _SearchResultPageBody extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Symbols.search_off_rounded,
+              fill: 1,
+              CupertinoIcons.search,
               size: 48,
               color: scheme.onSurfaceVariant,
             ),
@@ -505,7 +506,8 @@ class _SearchResultPageBody extends StatelessWidget {
                       const BoxConstraints(minWidth: 32, minHeight: 32),
                   onPressed: () => _locateAudio(context, item),
                   icon: Icon(
-                    Icons.my_location,
+                    fill: 1,
+                    CupertinoIcons.scope,
                     size: 20,
                     color: scheme.onSurfaceVariant,
                   ),

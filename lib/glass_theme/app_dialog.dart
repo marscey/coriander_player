@@ -89,8 +89,7 @@ class AdaptiveDialog extends StatelessWidget {
 
   /// 把 Material 的 TextButton 转成玻璃按钮；遇到复杂组件则原样保留。
   /// 文字为错误色（破坏性操作）时映射成红色破坏性按钮。
-  Widget _adaptAction(
-      BuildContext context, ColorScheme scheme, Widget action,
+  Widget _adaptAction(BuildContext context, ColorScheme scheme, Widget action,
       {required bool primary}) {
     if (action is TextButton) {
       final label = _textOf(action.child);

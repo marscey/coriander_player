@@ -187,7 +187,8 @@ class _AudioLibraryEditorDialogState extends State<AudioLibraryEditorDialog> {
                                   folders.removeAt(i);
                                 });
                               },
-                              icon: const Icon(CupertinoIcons.trash_fill, fill: 1),
+                              icon: const Icon(CupertinoIcons.trash_fill,
+                                  fill: 1),
                             ),
                           ),
                         )

@@ -60,7 +60,8 @@ class _SearchBrowsePageState extends State<SearchBrowsePage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final platform = Theme.of(context).platform;
-    final isIOS = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    final isIOS =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     final sysBottom = isIOS ? 0.0 : MediaQuery.viewPaddingOf(context).bottom;
     final topPadding = MediaQuery.paddingOf(context).top + 56 + 12;
 
@@ -75,7 +76,7 @@ class _SearchBrowsePageState extends State<SearchBrowsePage> {
         preferredSize: const Size.fromHeight(56.0),
         padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
         leading: GlassButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          icon: const Icon(CupertinoIcons.back, fill: 1, size: 20),
           iconSize: 20,
           width: 44,
           height: 44,
@@ -205,28 +206,28 @@ class _SearchBrowsePageState extends State<SearchBrowsePage> {
                   delegate: SliverChildListDelegate([
                     _SearchCategory(
                       name: '歌曲',
-                      icon: Symbols.music_note,
+                      icon: Symbols.music_note_rounded,
                       count: AudioLibrary.instance.audioCollection.length,
                       color: scheme.primary,
                       onTap: () => _openCategory('歌曲'),
                     ),
                     _SearchCategory(
                       name: '艺术家',
-                      icon: Symbols.artist,
+                      icon: Symbols.artist_rounded,
                       count: AudioLibrary.instance.artistCollection.length,
                       color: scheme.tertiary,
                       onTap: () => _openCategory('艺术家'),
                     ),
                     _SearchCategory(
                       name: '专辑',
-                      icon: Symbols.album,
+                      icon: Symbols.album_rounded,
                       count: AudioLibrary.instance.albumCollection.length,
                       color: scheme.secondary,
                       onTap: () => _openCategory('专辑'),
                     ),
                     _SearchCategory(
                       name: '流派',
-                      icon: Symbols.category,
+                      icon: Symbols.category_rounded,
                       count: GenreService.instance.genres.length,
                       color: scheme.primaryContainer,
                       onTap: () => _openCategory('流派'),
@@ -281,6 +282,7 @@ class _HistoryChip extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: Icon(
+                    fill: 1,
                     CupertinoIcons.xmark,
                     size: 12,
                     color: scheme.onSurfaceVariant,
@@ -323,7 +325,7 @@ class _SearchCategory extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                Icon(icon, size: 22, color: scheme.onSurface),
+                Icon(fill: 1, icon, size: 22, color: scheme.onSurface),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(

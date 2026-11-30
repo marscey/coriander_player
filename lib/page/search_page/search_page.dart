@@ -7,7 +7,7 @@ import 'package:coriander_player/app_preference.dart';
 import 'package:coriander_player/page/page_scaffold.dart';
 import 'package:coriander_player/page/glass_page_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/cupertino.dart';
 
 class UnionSearchResult {
   String query;
@@ -60,7 +60,8 @@ class UnionSearchResult {
     }
     if (hits.isEmpty) return;
 
-    final known = AudioLibrary.instance.audioCollection.map((a) => a.path).toSet();
+    final known =
+        AudioLibrary.instance.audioCollection.map((a) => a.path).toSet();
     final manager = CloudServiceManager.instance;
     for (final hit in hits) {
       if (known.contains(hit.path)) continue;
@@ -77,7 +78,8 @@ class UnionSearchResult {
       // 专辑位留空——目录名不是专辑，放上去会误导。
       final hasTag = hit.hasTag;
       final title = hasTag && hit.title.isNotEmpty ? hit.title : parsed.title;
-      final artist = hasTag && hit.artist.isNotEmpty ? hit.artist : parsed.artist;
+      final artist =
+          hasTag && hit.artist.isNotEmpty ? hit.artist : parsed.artist;
       final album = hasTag ? hit.album : '';
       final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       final audio = Audio(
@@ -139,7 +141,8 @@ class _MaterialSearchPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Symbols.search,
+                fill: 1,
+                CupertinoIcons.search,
                 size: 64,
                 color: Theme.of(context).colorScheme.outline,
               ),
@@ -199,7 +202,8 @@ class _GlassSearchPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(28),
                     ),
                     child: Icon(
-                      Symbols.search,
+                      fill: 1,
+                      CupertinoIcons.search,
                       size: 44,
                       color: scheme.primary,
                     ),

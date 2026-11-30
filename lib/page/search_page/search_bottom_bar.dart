@@ -39,7 +39,8 @@ class SearchBottomBar extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.search, color: iconColor, size: 18),
+                Icon(
+                    fill: 1, CupertinoIcons.search, color: iconColor, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: CupertinoTextField(
@@ -75,6 +76,7 @@ class SearchBottomBar extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => controller.clear(),
                           child: Icon(
+                            fill: 1,
                             CupertinoIcons.clear_circled_solid,
                             color: iconColor,
                             size: 18,
