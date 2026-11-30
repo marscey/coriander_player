@@ -7,7 +7,7 @@ import 'package:coriander_player/glass_theme/glass_controls.dart';
 import 'package:coriander_player/glass_theme/app_dialog.dart';
 import 'package:coriander_player/component/app_shell.dart';
 import 'package:coriander_player/component/playlist_audio_item.dart';
-import 'package:coriander_player/component/playing_indicator.dart';
+import 'package:coriander_player/component/playlist_sheet_header.dart';
 import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/lyric/lyric.dart';
@@ -459,40 +459,24 @@ class _PlayBarPill extends StatelessWidget {
         builder: (context, scrollController) => Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              child: Row(
-                children: [
-                  Text(
-                    '播放列表',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const Spacer(),
-                  LocatePlayingButton(
-                    hasPlayingAudio: playbackService.nowPlaying != null,
-                    onLocate: () {
-                      final index = playbackService.playlistIndex;
-                      if (!scrollController.hasClients) return;
-                      final viewportHeight =
-                          scrollController.position.viewportDimension;
-                      final targetOffset =
-                          index * 56.0 - (viewportHeight / 2) + 28.0;
-                      final maxExtent =
-                          scrollController.position.maxScrollExtent;
-                      scrollController.animateTo(
-                        targetOffset.clamp(0.0, maxExtent),
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.fastOutSlowIn,
-                      );
-                    },
-                  ),
-                  ListenableBuilder(
-                    listenable: playbackService.playlist,
-                    builder: (context, _) => Text(
-                      '${playbackService.playlist.value.length} 首',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.symmetric(
+                  vertical: 12, horizontal: 16),
+              child: PlaylistSheetHeader(
+                onLocate: () {
+                  final index = playbackService.playlistIndex;
+                  if (!scrollController.hasClients) return;
+                  final viewportHeight =
+                      scrollController.position.viewportDimension;
+                  final targetOffset =
+                      index * 56.0 - (viewportHeight / 2) + 28.0;
+                  final maxExtent =
+                      scrollController.position.maxScrollExtent;
+                  scrollController.animateTo(
+                    targetOffset.clamp(0.0, maxExtent),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.fastOutSlowIn,
+                  );
+                },
               ),
             ),
             const Divider(height: 1),
@@ -501,7 +485,6 @@ class _PlayBarPill extends StatelessWidget {
                 listenable: playbackService,
                 builder: (context, _) {
                   final playlist = playbackService.playlist.value;
-                  final currentIndex = playbackService.playlistIndex;
                   if (playlist.isEmpty) {
                     return const Center(child: Text('播放列表为空'));
                   }
