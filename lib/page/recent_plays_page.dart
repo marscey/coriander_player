@@ -103,14 +103,12 @@ class _RecentPlaysPageState extends State<RecentPlaysPage> {
             ),
           ),
           glassMenuItems: [
-            if (_hasPlayingAudioInRecent) ...[
+            if (_hasPlayingAudioInRecent)
               GlassMenuItem(
                 title: '定位播放文件',
                 icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
                 onTap: _locatePlaying,
               ),
-              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
-            ],
           ],
           emptyStateBuilder: (context) {
             final scheme = Theme.of(context).colorScheme;

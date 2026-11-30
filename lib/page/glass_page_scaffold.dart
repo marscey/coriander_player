@@ -526,11 +526,15 @@ class GlassPageHeader extends StatefulWidget {
     required this.title,
     this.subtitle,
     this.actionButtons,
+    this.searchField,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget>? actionButtons;
+
+  /// 搜索模式下替换标题/副标题区域的输入框；非空时标题与副标题隐藏
+  final Widget? searchField;
 
   @override
   State<GlassPageHeader> createState() => _GlassPageHeaderState();
@@ -607,35 +611,45 @@ class _GlassPageHeaderState extends State<GlassPageHeader> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Opacity(
-                    opacity: 1.0 - progress,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
-                      child: Text(
-                        widget.title,
-                        style: TextStyle(
-                          fontSize: 28.0,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (widget.subtitle != null)
+                  if (widget.searchField != null)
                     Opacity(
                       opacity: 1.0 - progress,
                       child: Padding(
-                        padding:
-                            const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                        padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 16.0),
+                        child: widget.searchField!,
+                      ),
+                    ),
+                  ...[
+                    Opacity(
+                      opacity: 1.0 - progress,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 8.0),
                         child: Text(
-                          widget.subtitle!,
+                          widget.title,
                           style: TextStyle(
-                            fontSize: 14.0,
-                            color: scheme.onSurfaceVariant,
+                            fontSize: 28.0,
+                            fontWeight: FontWeight.bold,
+                            color: scheme.onSurface,
                           ),
                         ),
                       ),
                     ),
+                    if (widget.subtitle != null)
+                      Opacity(
+                        opacity: 1.0 - progress,
+                        child: Padding(
+                          padding:
+                              const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                          child: Text(
+                            widget.subtitle!,
+                            style: TextStyle(
+                              fontSize: 14.0,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                   if (widget.actionButtons != null &&
                       widget.actionButtons!.isNotEmpty)
                     Opacity(

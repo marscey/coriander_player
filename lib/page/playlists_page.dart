@@ -295,7 +295,6 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
           icon: const Icon(CupertinoIcons.plus, fill: 1, size: 20),
           onTap: () => newPlaylist(context),
         ),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
       ],
       showBackButton: false,
       showSettingsButton: true,

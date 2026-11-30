@@ -36,7 +36,6 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
     with TickerProviderStateMixin {
   // ─── 状态 ───────────────────────────────────────────
 
-  ImageProvider? _resolvedCover;
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollNotifier = ValueNotifier(0.0);
 
@@ -59,7 +58,6 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
     super.initState();
     _scrollController.addListener(_onScroll);
     _initSortAndView();
-    _loadCover();
 
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -80,16 +78,6 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
   void _onScroll() {
     _scrollNotifier.value =
         _scrollController.hasClients ? _scrollController.offset : 0.0;
-  }
-
-  Future<void> _loadCover() async {
-    final audios = widget.playlist.audios.values.toList();
-    if (audios.isEmpty) return;
-    // 使用第一首歌的封面作为歌单封面
-    final cover = await audios.first.cover;
-    if (mounted && cover != null) {
-      setState(() => _resolvedCover = cover);
-    }
   }
 
   void _initSortAndView() {
@@ -190,6 +178,18 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
     });
   }
 
+  /// 点击排序项：选中不同方法默认升序；再次点击当前方法则在升/降序间切换
+  void _onSortMethodTap(SortMethodDesc<Audio> sm) {
+    if (currSortMethod?.name == sm.name) {
+      setSortOrder(currSortOrder == SortOrder.ascending
+          ? SortOrder.decending
+          : SortOrder.ascending);
+    } else {
+      setSortMethod(sm);
+      setSortOrder(SortOrder.ascending);
+    }
+  }
+
   // ─── 下滑关闭手势 ───────────────────────────────────
 
   void _onVerticalDragUpdate(DragUpdateDetails details) {
@@ -222,61 +222,66 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
   bool get _isRecentBuiltin =>
       widget.playlist.isBuiltIn && widget.playlist.builtInId == 'recent';
 
-  List<Widget> get _menuItems => [
-        if (!_isRecentBuiltin) ...[
-          GlassMenuItem(
-            title: '添加歌曲',
-            icon: const Icon(fill: 1, CupertinoIcons.plus, size: 20),
-            onTap: () => _showAddAudioSheet(context),
-          ),
-          GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
-        ],
-        GlassMenuLabel(
-          title: '排序方式',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-          ),
-        ),
-        ...sortMethods.map((sm) => GlassMenuItem(
-              title: sm.name,
-              icon: Icon(fill: 1, sm.icon, size: 20),
-              trailing: sm.name == currSortMethod?.name
-                  ? const Icon(fill: 1, CupertinoIcons.checkmark_alt, size: 16)
-                  : null,
-              onTap: () => setSortMethod(sm),
-            )),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
-        GlassMenuItem(
-          title: currSortOrder == SortOrder.ascending ? '升序' : '降序',
-          icon: Icon(fill: 1, 
-            currSortOrder == SortOrder.ascending
-                ? CupertinoIcons.arrow_up_circle_fill
-                : CupertinoIcons.arrow_down_circle_fill,
-            size: 20,
-          ),
-          onTap: () => setSortOrder(
-            currSortOrder == SortOrder.ascending
-                ? SortOrder.decending
-                : SortOrder.ascending,
-          ),
-        ),
-        GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
-        GlassMenuItem(
-          title: currContentView == ContentView.list ? '列表视图' : '表格视图',
-          icon: Icon(fill: 1, 
-            currContentView == ContentView.list ? CupertinoIcons.square_list_fill : CupertinoIcons.square_grid_2x2_fill,
-            size: 20,
-          ),
-          onTap: () => setContentView(
-            currContentView == ContentView.list
-                ? ContentView.table
-                : ContentView.list,
-          ),
-        ),
-      ];
+  List<Widget> get _menuItems {
+    final scheme = Theme.of(context).colorScheme;
+    final divider = GlassMenuDivider(
+        color: scheme.onSurface.withValues(alpha: 0.12));
+    final items = <Widget>[];
+
+    if (!_isRecentBuiltin) {
+      items.add(GlassMenuItem(
+        title: '添加歌曲',
+        icon: const Icon(fill: 1, CupertinoIcons.plus, size: 20),
+        onTap: () => _showAddAudioSheet(context),
+      ));
+    }
+
+    if (items.isNotEmpty) items.add(divider);
+    items.add(GlassMenuLabel(
+      title: '排序方式',
+      style: TextStyle(
+        color: scheme.onSurfaceVariant,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.8,
+      ),
+    ));
+    final activeName = currSortMethod?.name;
+    items.addAll(
+      sortMethods.map((sm) => GlassMenuItem(
+            title: sm.name,
+            icon: Icon(fill: 1, sm.icon, size: 20),
+            trailing: sm.name == activeName
+                ? Icon(
+                    fill: 1,
+                    currSortOrder == SortOrder.ascending
+                        ? CupertinoIcons.arrow_up_circle_fill
+                        : CupertinoIcons.arrow_down_circle_fill,
+                    size: 14,
+                    color: scheme.primary,
+                  )
+                : null,
+            onTap: () => _onSortMethodTap(sm),
+          )),
+    );
+
+    items.add(divider);
+    items.add(GlassMenuItem(
+      title: currContentView == ContentView.list ? '列表视图' : '表格视图',
+      icon: Icon(fill: 1,
+          currContentView == ContentView.list
+              ? CupertinoIcons.square_list_fill
+              : CupertinoIcons.square_grid_2x2_fill,
+          size: 20),
+      onTap: () => setContentView(
+        currContentView == ContentView.list
+            ? ContentView.table
+            : ContentView.list,
+      ),
+    ));
+
+    return items;
+  }
 
   // ─── 构建 ───────────────────────────────────────────
 
@@ -296,20 +301,10 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage>
     );
   }
 
-  // ─── ① 沉浸式背景 ──────────────────────────────────
+  // ─── ① 背景（统一主题色玻璃背景，不使用专辑封面模糊）─────────────
 
   Widget _buildBackground() {
     final scheme = Theme.of(context).colorScheme;
-
-    // 封面深模糊背景：采样后拉伸铺满，不放全屏 BackdropFilter，
-    // 否则返回转场会抽掉一帧（表现为经过一页纯色）
-    if (_resolvedCover != null) {
-      return buildCoverBlurBackground(
-        scheme: scheme,
-        cover: _resolvedCover!,
-      );
-    }
-
     return buildGlassBackground(scheme);
   }
 

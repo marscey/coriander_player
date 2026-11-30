@@ -149,6 +149,7 @@ class UniPage<T> extends StatefulWidget {
     this.emptyStateBuilder,
     this.glassMenuItems = const [],
     this.headerActionButtons,
+    this.headerSearchField,
     this.showBackButton = true,
     this.showSettingsButton = false,
   });
@@ -185,6 +186,9 @@ class UniPage<T> extends StatefulWidget {
 
   /// Glass 模式下标题副标题下方展开的一排操作按钮（搜索 / 顺序播放 / 随机播放等）
   final List<Widget>? headerActionButtons;
+
+  /// Glass 模式下进入搜索状态时替换标题区的输入框
+  final Widget? headerSearchField;
 
   /// 是否显示返回按钮（tab 根页面应设为 false）
   final bool showBackButton;
@@ -275,7 +279,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
   /// 点击排序项：选中不同方法默认升序；再次点击当前方法则在升/降序间切换
   void _onSortMethodTap(SortMethodDesc<T> sm) {
-    if (currSortMethod == sm) {
+    if (currSortMethod?.name == sm.name) {
       if (widget.enableSortOrder) {
         setSortOrder(currSortOrder == SortOrder.ascending
             ? SortOrder.decending
@@ -292,17 +296,21 @@ class _UniPageState<T> extends State<UniPage<T>> {
     final scheme = Theme.of(context).colorScheme;
     final items = <Widget>[];
 
-    // 自定义菜单项（页面级，如"新建歌单"、"添加连接"等）
+    void addDivider() {
+      if (items.isNotEmpty) {
+        items.add(
+            GlassMenuDivider(color: scheme.onSurface.withValues(alpha: 0.12)));
+      }
+    }
+
+    // 自定义菜单项（页面级，如"新建歌单"、"定位播放文件"等）
     if (widget.glassMenuItems.isNotEmpty) {
       items.addAll(widget.glassMenuItems);
     }
 
     // 视图切换
     if (widget.enableContentViewSwitch) {
-      if (items.isNotEmpty) {
-        items.add(GlassMenuDivider(
-            color: scheme.onSurface.withValues(alpha: 0.12)));
-      }
+      addDivider();
       items.add(GlassMenuItem(
         title: currContentView == ContentView.list ? '列表视图' : '表格视图',
         icon: Icon(fill: 1,
@@ -321,6 +329,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 排序方式：活动项右侧显示升/降序箭头，再次点击当前项切换顺序
     if (widget.enableSortMethod && widget.sortMethods != null) {
+      addDivider();
       items.add(GlassMenuLabel(
         title: '排序方式',
         // 包内默认 caption 色 alpha 0.45，在玻璃底上太淡看不清，这里提亮一档
@@ -331,11 +340,12 @@ class _UniPageState<T> extends State<UniPage<T>> {
           letterSpacing: 0.8,
         ),
       ));
+      final activeName = currSortMethod?.name;
       items.addAll(
         widget.sortMethods!.map((sm) => GlassMenuItem(
               title: sm.name,
               icon: Icon(fill: 1, sm.icon, size: 20),
-              trailing: sm == currSortMethod
+              trailing: sm.name == activeName
                   ? Icon(
                       fill: 1,
                       currSortOrder == SortOrder.ascending
@@ -352,10 +362,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
 
     // 顺序播放 & 随机播放
     if (widget.enableShufflePlay) {
-      if (items.isNotEmpty) {
-        items.add(GlassMenuDivider(
-            color: scheme.onSurface.withValues(alpha: 0.12)));
-      }
+      addDivider();
       items.add(GlassMenuItem(
         title: '顺序播放',
         icon: const Icon(CupertinoIcons.list_number, fill: 1, size: 20),
@@ -773,6 +780,7 @@ class _UniPageState<T> extends State<UniPage<T>> {
               title: widget.title,
               subtitle: widget.subtitle,
               actionButtons: widget.headerActionButtons,
+              searchField: widget.headerSearchField,
             ),
           ),
           contentSliver,

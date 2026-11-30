@@ -1,5 +1,4 @@
 import 'package:coriander_player/app_preference.dart';
-import 'package:coriander_player/app_paths.dart' as app_paths;
 import 'package:coriander_player/component/audio_tile.dart';
 import 'package:coriander_player/component/header_action_button.dart';
 import 'package:coriander_player/component/playing_indicator.dart';
@@ -25,21 +24,60 @@ class _AudiosPageState extends State<AudiosPage> {
   final MultiSelectController<Audio> _multiSelectController =
       MultiSelectController<Audio>();
 
+  // 页内搜索：只过滤当前音乐库列表，不跳全局搜索
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
   @override
   void initState() {
     super.initState();
     PlayService.instance.playbackService.addListener(_onPlaybackChanged);
+    _searchFocusNode.addListener(_onSearchFocusChanged);
   }
 
   @override
   void dispose() {
     PlayService.instance.playbackService.removeListener(_onPlaybackChanged);
     _multiSelectController.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    // 失焦且输入为空时退出搜索模式（与云目录浏览器一致）
+    if (!_searchFocusNode.hasFocus &&
+        _searchController.text.isEmpty &&
+        _isSearching) {
+      setState(() => _isSearching = false);
+    }
   }
 
   void _onPlaybackChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _startSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.requestFocus();
+    });
+  }
+
+  void _exitSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _isSearching = false;
+    });
+  }
+
+  bool _matchesQuery(Audio audio, String query) {
+    return audio.title.toLowerCase().contains(query) ||
+        audio.artist.toLowerCase().contains(query) ||
+        audio.album.toLowerCase().contains(query);
   }
 
   bool get _hasPlayingAudioInLibrary {
@@ -55,13 +93,19 @@ class _AudiosPageState extends State<AudiosPage> {
     return ListenableBuilder(
       listenable: AudioLibrary.instance,
       builder: (context, _) {
-        final contentList =
-            List<Audio>.from(AudioLibrary.instance.audioCollection);
+        final all = AudioLibrary.instance.audioCollection;
+        final query = _searchQuery.trim().toLowerCase();
+        final contentList = (_isSearching && query.isNotEmpty)
+            ? all.where((a) => _matchesQuery(a, query)).toList()
+            : List<Audio>.from(all);
         return UniPage<Audio>(
           pref: AppPreference.instance.audiosPagePref,
           title: "音乐库",
-          subtitle: "${contentList.length} 首乐曲",
+          subtitle: _isSearching
+              ? "匹配 ${contentList.length} 首乐曲"
+              : "${contentList.length} 首乐曲",
           contentList: contentList,
+          headerSearchField: _isSearching ? _buildSearchField() : null,
           contentBuilder: (context, item, i, multiSelectController) =>
               AudioTile(
             audioIndex: i,
@@ -120,7 +164,7 @@ class _AudiosPageState extends State<AudiosPage> {
             ),
           ),
           glassMenuItems: [
-            if (_hasPlayingAudioInLibrary) ...[
+            if (_hasPlayingAudioInLibrary)
               GlassMenuItem(
                 title: '定位播放文件',
                 icon: const Icon(CupertinoIcons.scope, fill: 1, size: 20),
@@ -131,30 +175,30 @@ class _AudiosPageState extends State<AudiosPage> {
                   context.push('/audios', extra: nowPlaying);
                 },
               ),
-              GlassMenuDivider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
-            ],
           ],
-          headerActionButtons: [
-            HeaderActionButton(
-              icon: CupertinoIcons.search,
-              label: '搜索',
-              onTap: () => context.push(app_paths.SEARCH_PAGE),
-            ),
-            HeaderActionButton(
-              icon: CupertinoIcons.list_number,
-              label: '顺序播放',
-              onTap: () => PlayService.instance.playbackService.play(
-                0,
-                contentList,
-              ),
-            ),
-            HeaderActionButton(
-              icon: CupertinoIcons.shuffle_thick,
-              label: '随机播放',
-              onTap: () => PlayService.instance.playbackService
-                  .shuffleAndPlay(contentList),
-            ),
-          ],
+          headerActionButtons: _isSearching
+              ? null
+              : [
+                  HeaderActionButton(
+                    icon: CupertinoIcons.search,
+                    label: '搜索',
+                    onTap: _startSearch,
+                  ),
+                  HeaderActionButton(
+                    icon: CupertinoIcons.list_number,
+                    label: '顺序播放',
+                    onTap: () => PlayService.instance.playbackService.play(
+                      0,
+                      contentList,
+                    ),
+                  ),
+                  HeaderActionButton(
+                    icon: CupertinoIcons.shuffle_thick,
+                    label: '随机播放',
+                    onTap: () => PlayService.instance.playbackService
+                        .shuffleAndPlay(contentList),
+                  ),
+                ],
           sortMethods: [
             SortMethodDesc(
               icon: CupertinoIcons.textformat,
@@ -229,6 +273,66 @@ class _AudiosPageState extends State<AudiosPage> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildSearchField() {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(CupertinoIcons.search,
+                    size: 18, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    style:
+                        TextStyle(fontSize: 14, color: scheme.onSurface),
+                    cursorColor: scheme.primary,
+                    decoration: InputDecoration(
+                      hintText: '搜索当前音乐库...',
+                      hintStyle: TextStyle(
+                          fontSize: 14, color: scheme.onSurfaceVariant),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    onChanged: (value) =>
+                        setState(() => _searchQuery = value),
+                  ),
+                ),
+                if (_searchController.text.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                      _searchFocusNode.requestFocus();
+                    },
+                    child: Icon(CupertinoIcons.xmark,
+                        size: 16, color: scheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        GestureDetector(
+          onTap: _exitSearch,
+          child: Text('取消',
+              style: TextStyle(fontSize: 15, color: scheme.primary)),
+        ),
+      ],
     );
   }
 }
