@@ -8,6 +8,7 @@ import 'package:coriander_player/utils.dart';
 import 'package:coriander_player/page/uni_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 
 class GenresPage extends StatelessWidget {
@@ -123,8 +124,8 @@ class _GenreTile extends StatelessWidget {
                         : null,
                     borderRadius: BorderRadius.circular(8.0),
                   ),
-                  child: Icon(fill: 1, 
-                    CupertinoIcons.tag_fill,
+                  child: Icon(fill: 1,
+                    Symbols.category_rounded,
                     color: useGlass
                         ? scheme.onPrimary.withValues(alpha: 0.9)
                         : scheme.onPrimaryContainer,

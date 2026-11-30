@@ -1,7 +1,7 @@
 import 'package:coriander_player/library/audio_library.dart';
 import 'package:coriander_player/app_preference.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import 'package:coriander_player/app_paths.dart' as app_paths;
 
@@ -18,8 +18,8 @@ class AlbumTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final useGlass = AppPreference.instance.glassActive;
 
-    final placeholder = Icon(fill: 1, 
-      CupertinoIcons.music_albums_fill,
+    final placeholder = Icon(fill: 1,
+      Symbols.album_rounded,
       size: 36,
       color: scheme.onSurface,
     );
