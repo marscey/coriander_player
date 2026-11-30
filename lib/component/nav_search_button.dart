@@ -1,10 +1,10 @@
-import 'package:coriander_player/glass_theme/glass_presets.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:flutter/material.dart';
 
-/// 收进顶部标题栏右侧的搜索图标按钮。
+/// 收进大标题行右侧的搜索图标按钮。
 ///
-/// 与导航栏「⋯」更多按钮使用同一套玻璃质感；点击进入页内搜索，
+/// 外观与标题下方三按钮组（搜索 / 顺序播放 / 随机播放）保持同一套
+/// Material 浅色圆角样式，不使用玻璃质感；点击进入页内搜索，
 /// 输入框仍出现在标题下方（与按钮组同一槽位），不在标题上方另起一行。
 class NavSearchButton extends StatelessWidget {
   const NavSearchButton({
@@ -20,19 +20,27 @@ class NavSearchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassButton(
-      onTap: onTap,
-      icon: Icon(
-        fill: 1,
-        isActive ? CupertinoIcons.xmark : CupertinoIcons.search,
-        size: 20,
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.primary.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        splashColor: scheme.primary.withValues(alpha: 0.3),
+        highlightColor: scheme.primary.withValues(alpha: 0.15),
+        child: SizedBox(
+          width: 44.0,
+          height: 44.0,
+          child: Icon(
+            fill: 1,
+            isActive ? CupertinoIcons.xmark : CupertinoIcons.search,
+            size: 22.0,
+            color: scheme.primary,
+          ),
+        ),
       ),
-      iconSize: 20,
-      width: 44,
-      height: 44,
-      useOwnLayer: true,
-      quality: navButtonQuality,
-      settings: navButtonSettings(glassIsDark(context)),
     );
   }
 }

@@ -425,9 +425,9 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     // 胶囊高度：46（单行） → 60（两行）
     final pillHeight = 46 + (60 - 46) * progress;
 
-    // 胶囊 settings：统一走 searchPillSettings 预设
-    final pillSettings =
-        searchPillSettings(Theme.of(context).brightness == Brightness.dark);
+    // 胶囊 settings：与主 scaffold 顶栏统一走 navButtonSettings，
+    // 不再用 searchPillSettings（80% 白）导致整条胶囊泛白。
+    final pillSettings = navButtonSettings(glassIsDark(context));
 
     return Padding(
       padding: EdgeInsets.only(
@@ -839,16 +839,13 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
     final parts = <String>[];
     if (folderCount > 0) parts.add('$folderCount 个文件夹');
     if (audioCount > 0) parts.add('$audioCount 首音频');
-    final subtitle = parts.join(' · ');
+    // 搜索态：副标题显示当前匹配数量，与音乐库一致
+    final subtitle = (_isSearching && _searchQuery.isNotEmpty)
+        ? '匹配 ${filtered.length} 个文件'
+        : parts.join(' · ');
 
     final scheme = Theme.of(context).colorScheme;
-    final topPad = MediaQuery.of(context).padding.top;
-    // 顶部虚化高度 = 状态栏 + 胶囊导航栏(56) + 间距(6) + 缓冲(50)
-    final topFadeHeight = topPad + 56 + 6 + 50;
 
-    final fadeColor = scheme.secondaryContainer;
-    // 自定义渐变遮罩替代 GlassScrollEdgeEffect
-    // 使用与 GlassScrollEdgeStyle.soft 相同的曲线: alphas=[1.0,0.70,0.30,0.04,0.0], stops=[0.0,0.15,0.45,0.75,0.92]
     return Stack(
       children: [
         CustomScrollView(
@@ -908,31 +905,6 @@ class _GlassCloudFileBrowserState extends State<GlassCloudFileBrowser> {
                   : _buildListView(sorted),
             ),
           ],
-        ),
-        // 顶部渐变遮罩（直接使用 scheme 颜色，确保主题变化时同步更新）
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: topFadeHeight,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    fadeColor.withValues(alpha: fadeColor.a * 1.0),
-                    fadeColor.withValues(alpha: fadeColor.a * 0.70),
-                    fadeColor.withValues(alpha: fadeColor.a * 0.30),
-                    fadeColor.withValues(alpha: fadeColor.a * 0.04),
-                    fadeColor.withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.0, 0.15, 0.45, 0.75, 0.92],
-                ),
-              ),
-            ),
-          ),
         ),
       ],
     );

@@ -335,6 +335,9 @@ class _ArtistDetailPageV3State extends State<ArtistDetailPageV3>
       // 注意：不设 topEdgeFade/bottomEdgeFade。
       // edgeFade 的白色淡出在背景图未加载时会产生明显白色条带（见分析报告 v2）。
       // 如需边缘淡化效果，在 _buildBackground() 中手动添加暗色渐变。
+      // 顶部边缘淡出会在主题色背景上叠出一层泛白蒙版，与其他统一玻璃页不一致，
+      // 这里显式关闭顶部淡入淡出，仅保留底部（底栏上方）过渡。
+      topEdgeFade: false,
       edgeStyle: GlassScrollEdgeStyle.soft,
       appBarHeight: 56.0,
       bottomBarHeight: _kBarH,
